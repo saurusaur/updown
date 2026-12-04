@@ -112,6 +112,16 @@ create table if not exists fc_reports (
   unique (member_id, target_type, target_id)
 );
 
+-- 비번을 잃어버렸다는 요청. 로그인을 못 하는 사람이 보내는 것이라
+-- 토큰 없이 들어온다. 그래서 담는 건 닉네임과 한 줄 메모뿐이다.
+create table if not exists fc_help (
+  id         bigserial primary key,
+  nick_key   text        not null unique,   -- 한 사람당 한 건만 쌓인다
+  nick       text        not null,
+  memo       text,
+  created_at timestamptz not null default now()
+);
+
 -- --------------------------------------------- 예전 버전 정리 --
 -- 뷰와 함수의 모양이 바뀌었으므로 먼저 내린다. 스크립트를 다시 돌려도
 -- 깨지지 않게 하려는 것이고, 테이블의 데이터는 건드리지 않는다.
@@ -146,6 +156,9 @@ begin
   end if;
 end $$;
 alter table fc_members add column if not exists admin_hash text;
+-- 범쨩이 비번을 지운 시각. 비어 있지 않으면 그 사람은 다음 로그인 때
+-- 리셋 코드와 새 비번을 넣어야 한다.
+alter table fc_members add column if not exists reset_at timestamptz;
 -- 인사 카드는 보기만 하는 자리로 되돌렸다.
 -- 공감·댓글을 잠깐 깔았던 적이 있으면 여기서 치운다. 없으면 아무 일도 없다.
 drop function if exists fc_toggle_greeting_like(uuid,bigint);
@@ -174,6 +187,7 @@ alter table fc_notices enable row level security;
 alter table fc_links enable row level security;
 alter table fc_warnings enable row level security;
 alter table fc_reports enable row level security;
+alter table fc_help enable row level security;
 
 -- ------------------------------------------------------------------ 뷰 --
 -- 뷰는 소유자 권한으로 돌아서 RLS를 통과한다. 그래서 여기 적은 컬럼만,
@@ -251,6 +265,24 @@ $$;
 create or replace function fc_admin_nicks()
 returns text[] language sql immutable as $$ select array['범쨩','빵야씨','강다운'] $$;
 
+-- 범쨩이 사람에게 따로 알려주는 리셋 코드. 여기 한 줄만 고치면 바뀐다.
+-- 뷰에도 함수 결과에도 안 나가고, 서버에서 비교만 한다.
+create or replace function fc_reset_code()
+returns text language sql immutable as $$ select '2709' $$;
+revoke all on function fc_reset_code() from anon, authenticated, public;
+
+-- 비번 리셋은 범쨩만 할 수 있다. 다른 운영자는 안 된다.
+create or replace function fc_need_resetter(p_token uuid)
+returns fc_members language plpgsql stable security definer
+set search_path = public, extensions as $$
+declare v fc_members;
+begin
+  v := fc_auth(p_token);
+  if not v.is_admin or v.nick_key <> fc_norm('범쨩') then raise exception 'NOT_RESETTER'; end if;
+  return v;
+end $$;
+revoke all on function fc_need_resetter(uuid) from anon, authenticated, public;
+
 create or replace function fc_is_admin_nick(p_key text)
 returns boolean language sql stable as $$
   select exists (select 1 from unnest(fc_admin_nicks()) n where fc_norm(n) = p_key)
@@ -291,6 +323,7 @@ declare v fc_members;
 begin
   select * into v from fc_members where nick_key = fc_norm(p_nick);
   if v.id is null       then raise exception 'NO_MEMBER'; end if;
+  if v.reset_at is not null then raise exception 'NEED_RESET'; end if;
   if v.pin_hash is null then raise exception 'NO_PIN'; end if;
   if v.pin_hash <> crypt(p_pin, v.pin_hash) then raise exception 'BAD_PIN'; end if;
   return fc_profile(v);
@@ -330,6 +363,80 @@ begin
     update fc_members set pin_hash   = crypt(p_new, gen_salt('bf', 10)) where id = v.id;
   end if;
 end $$;
+
+-- 비번 분실 : 신청 → 범쨩이 리셋 → 코드로 새 비번 ------------------------
+
+-- 로그인을 못 하는 사람이 보내는 요청이라 토큰이 없다.
+-- 없는 이름이어도 조용히 받아 넘긴다 (있는 이름인지 떠보지 못하게).
+create or replace function fc_help_pin(p_nick text, p_memo text)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+declare k text; v fc_members;
+begin
+  k := fc_norm(p_nick);
+  select * into v from fc_members where nick_key = k;
+  if v.id is null then return; end if;
+  insert into fc_help (nick_key, nick, memo)
+  values (k, v.nick, nullif(btrim(coalesce(p_memo,'')),''))
+  on conflict (nick_key) do update set memo = excluded.memo, created_at = now();
+end $$;
+
+-- 범쨩 전용. 비번을 지우고 '리셋 중' 으로 세운다. 글과 토큰은 그대로 두되
+-- 다른 기기에 남은 세션은 끊는다 (토큰을 새로 뽑는다).
+create or replace function fc_admin_reset_pin(p_token uuid, p_member_id bigint)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+declare a fc_members; t fc_members;
+begin
+  a := fc_need_resetter(p_token);
+  select * into t from fc_members where id = p_member_id;
+  if t.id is null  then raise exception 'NOT_FOUND'; end if;
+  if t.id = a.id   then raise exception 'NOT_YOURSELF'; end if;
+  update fc_members
+     set pin_hash = null, admin_hash = null,
+         reset_at = now(), token = gen_random_uuid()
+   where id = p_member_id;
+  delete from fc_help where nick_key = t.nick_key;
+end $$;
+
+-- 리셋된 사람이 코드와 새 비번을 넣는 자리. 코드가 맞아야 걸린다.
+-- 운영자는 여덟 자리, 회원은 네 자리.
+create or replace function fc_reset_pin(p_nick text, p_code text, p_new text)
+returns json language plpgsql security definer
+set search_path = public, extensions as $$
+declare v fc_members; want text;
+begin
+  select * into v from fc_members where nick_key = fc_norm(p_nick);
+  if v.id is null           then raise exception 'NO_MEMBER'; end if;
+  if v.reset_at is null     then raise exception 'NO_RESET'; end if;
+  if p_code <> fc_reset_code() then raise exception 'BAD_CODE'; end if;
+  want := case when v.is_admin then '^\d{8}$' else '^\d{4}$' end;
+  if p_new !~ want then raise exception 'PIN_FORMAT'; end if;
+  if v.is_admin then
+    update fc_members set admin_hash = crypt(p_new, gen_salt('bf', 10)), reset_at = null
+     where id = v.id returning * into v;
+  else
+    update fc_members set pin_hash = crypt(p_new, gen_salt('bf', 10)), reset_at = null
+     where id = v.id returning * into v;
+  end if;
+  return fc_profile(v);
+end $$;
+
+-- 범쨩이 보는 비번 문의함
+create or replace function fc_admin_help(p_token uuid)
+returns setof json language plpgsql stable security definer
+set search_path = public, extensions as $$
+begin perform fc_need_resetter(p_token);
+  return query select json_build_object('id', h.id, 'nick', h.nick, 'nickKey', h.nick_key,
+    'memo', h.memo, 'createdAt', h.created_at,
+    'memberId', (select m.id from fc_members m where m.nick_key = h.nick_key))
+  from fc_help h order by h.created_at;
+end $$;
+
+create or replace function fc_admin_help_clear(p_token uuid, p_id bigint)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+begin perform fc_need_resetter(p_token); delete from fc_help where id = p_id; end $$;
 
 -- 이 기기에 남은 토큰으로 세션 복구 --------------------------------------
 -- 차단 중인 사람도 자기 상태(남은 기간, 경고 수)는 볼 수 있어야 하므로
@@ -382,8 +489,9 @@ set search_path = public, extensions as $$
 declare v fc_members;
 begin
   select * into v from fc_members where nick_key = fc_norm(p_nick);
-  if v.id is null          then raise exception 'NO_MEMBER'; end if;
-  if v.admin_hash is null  then raise exception 'NO_MEMBER'; end if;
+  if v.id is null           then raise exception 'NO_MEMBER'; end if;
+  if v.reset_at is not null then raise exception 'NEED_RESET'; end if;
+  if v.admin_hash is null   then raise exception 'NO_MEMBER'; end if;
   if v.admin_hash <> crypt(p_pin, v.admin_hash) then raise exception 'BAD_PIN'; end if;
   return fc_profile(v);
 end $$;
@@ -628,7 +736,9 @@ begin perform fc_need_admin(p_token);
       'joinedAt', m.joined_at, 'greetedAt', m.greeted_at, 'isAdmin', m.is_admin,
       'bannedUntil', case when m.banned_until > now() then m.banned_until end,
       'posts', (select count(*) from fc_posts p where p.member_id = m.id),
-      'warnings', (select count(*) from fc_warnings w where w.member_id = m.id))
+      'warnings', (select count(*) from fc_warnings w where w.member_id = m.id),
+      'resetAt', m.reset_at,
+      'helpAt', (select h.created_at from fc_help h where h.nick_key = m.nick_key))
     from fc_members m order by (m.banned_until > now()) desc nulls last, m.joined_at;
 end $$;
 
@@ -666,7 +776,7 @@ grant select on v_notice to anon, authenticated;
 grant select on v_links to anon, authenticated;
 
 revoke all on fc_members, fc_posts, fc_comments, fc_likes, fc_greetings,
-              fc_questions, fc_notices, fc_links, fc_reports, fc_warnings
+              fc_questions, fc_notices, fc_links, fc_reports, fc_warnings, fc_help
        from anon, authenticated;
 
 -- 내부용 보조 함수는 바깥에 노출하지 않는다
@@ -677,6 +787,11 @@ grant execute on function fc_join(text,text) to anon, authenticated;
 grant execute on function fc_login(text,text) to anon, authenticated;
 grant execute on function fc_set_pin(uuid,text) to anon, authenticated;
 grant execute on function fc_change_pin(uuid,text,text) to anon, authenticated;
+grant execute on function fc_help_pin(text,text) to anon, authenticated;
+grant execute on function fc_reset_pin(text,text,text) to anon, authenticated;
+grant execute on function fc_admin_reset_pin(uuid,bigint) to anon, authenticated;
+grant execute on function fc_admin_help(uuid) to anon, authenticated;
+grant execute on function fc_admin_help_clear(uuid,bigint) to anon, authenticated;
 grant execute on function fc_login_by_token(uuid) to anon, authenticated;
 grant execute on function fc_admin_claim(text,text) to anon, authenticated;
 grant execute on function fc_admin_login(text,text) to anon, authenticated;
