@@ -460,6 +460,12 @@ dialog::backdrop{
   overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:var(--s2);
   margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);}
 .greet-scroll > *{scroll-snap-align:start;}
+/* 인사 줄은 격자라 칸 높이가 제일 긴 카드에 맞춰진다. 그런데 그림자는 바깥
+   틀이 갖고 있고(픽셀 테두리가 그림자를 잘라먹어서 밖으로 뺐다) 안쪽 카드는
+   제 내용만큼만 커서, 짧은 카드 아래로 그림자 틀만 남았다.
+   카드가 칸을 끝까지 채우게 해서 그림자와 카드를 붙여둔다. */
+.greet-scroll .card-wrap{display:flex;}
+.greet-scroll .card-wrap > .card{flex:1;}
 @media (min-width:640px){
   .greet-scroll{grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;
     margin-inline:0;padding-inline:0;
