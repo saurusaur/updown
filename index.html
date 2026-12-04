@@ -633,6 +633,8 @@ dialog::backdrop{
              style="letter-spacing:.5em;text-align:center;font-size:20px">
       <span class="hint">다른 기기에서 이 이름표로 들어올 때 씁니다. 복구가 안 되니 기억해두세요.</span>
       <span class="hint" id="nickErr" style="color:var(--red)"></span>
+      <button class="btn btn--sm btn--ghost" type="button" id="forgotBtn"
+              style="margin-top:var(--s2);align-self:start">비번 까먹었어요</button>
     </div>
   </div>
   <div class="actions">
@@ -833,6 +835,11 @@ const isAdminNick=t=>ADMIN_NICKS.some(a=>nickKey(a)===nickKey(t));
 const isOwnerNick=t=>nickKey(t||'')===nickKey(OWNER_NICK);
 /** 지금 보고 있는 사람이 사장님인가. */
 const meIsOwner=()=>!!Me.row&&Me.row.isAdmin&&isOwnerNick(Me.nick);
+/* 비번 리셋은 운영자 중에서도 범쨩만 한다. 남의 비번을 지우는 일이라 한 사람에게만 둔다. */
+const RESETTER='범쨩';
+const meIsResetter=()=>!!Me.row&&Me.row.isAdmin&&nickKey(Me.nick)===nickKey(RESETTER);
+/** 비번 분실 처리는 서버가 있을 때만 쓴다. 이 기기 모드에선 의미가 없다. */
+const canReset=()=>Api&&Api.mode==='supabase';
 const BANNED=['관리자','운영자','어드민','admin','사장님','금샘탕','사우나범','범짱'];
 
 /* --- 시간: 전부 KST 기준 --------------------------------------- */
@@ -1028,6 +1035,11 @@ const ERR={
   NOT_YOURSELF:'운영자는 차단할 수 없어요.',
   GREET_SHORT:'앞의 두 개만 채워주시면 돼요. 정말 두 줄이면 끝납니다.',
   NOT_FOUND:'이미 사라진 글이에요.',
+  NEED_RESET:'비번이 초기화된 이름표예요. 범쨩에게 받은 리셋 코드로 새 비번을 정해주세요.',
+  BAD_CODE:'리셋 코드가 맞지 않아요. 범쨩에게 다시 확인해주세요.',
+  NO_RESET:'초기화된 이름표가 아니에요. 그냥 비번으로 들어오시면 됩니다.',
+  NOT_RESETTER:'비번 리셋은 범쨩만 할 수 있어요.',
+  NO_SERVER:'이 기기에만 저장되는 모드에서는 안 되는 기능이에요.',
 };
 /** 서버가 올린 코드를 사람 말로. 모르는 코드면 원문을 그대로 보여준다. */
 function errMsg(e){
@@ -1127,6 +1139,12 @@ const ApiSupabase={
   warn(mid,body){ return SB.rpc('fc_admin_warn',{p_token:this.token,p_member_id:mid,p_body:body}); },
   ban(mid,days){ return SB.rpc('fc_admin_ban',{p_token:this.token,p_member_id:mid,p_days:days}); },
   listMembers(){ return SB.rpc('fc_admin_members',{p_token:this.token}); },
+  helpPin(nick,memo){ return SB.rpc('fc_help_pin',{p_nick:nick,p_memo:memo}); },
+  resetPin:async (nick,code,pin)=>Api._save(await SB.rpc('fc_reset_pin',
+    {p_nick:nick,p_code:code,p_new:pin})),
+  adminResetPin(id){ return SB.rpc('fc_admin_reset_pin',{p_token:this.token,p_member_id:id}); },
+  listHelp(){ return SB.rpc('fc_admin_help',{p_token:this.token}); },
+  clearHelp(id){ return SB.rpc('fc_admin_help_clear',{p_token:this.token,p_id:id}); },
   myWarnings(){ return SB.rpc('fc_my_warnings',{p_token:this.token}); },
   ackWarning(id){ return SB.rpc('fc_ack_warning',{p_token:this.token,p_id:id}); },
   clearReport(id){ return SB.rpc('fc_admin_clear_report',{p_token:this.token,p_id:id}); },
@@ -1315,6 +1333,12 @@ const ApiDoc={
                 : Date.now()+days*86400000;
     await Store.patch('members',mid,{bannedUntil:until});
   },
+  /* 비번 분실 처리는 서버가 있을 때 이야기다. 이 기기 모드에선 쓰지 않는다. */
+  helpPin(){ throw new Error('NO_SERVER'); },
+  resetPin(){ throw new Error('NO_SERVER'); },
+  adminResetPin(){ throw new Error('NO_SERVER'); },
+  listHelp(){ return []; },
+  clearHelp(){ throw new Error('NO_SERVER'); },
   async listMembers(){
     return DB.members.map(m=>({id:m._id,nick:m.nick,nickKey:m.nickKey,joinedAt:m.joinedAt,
       greetedAt:m.greetedAt,isAdmin:!!m.isAdmin,
@@ -1777,6 +1801,9 @@ function openNick(){
   return new Promise(res=>{
     const d=$('#dlgNick'), inp=$('#nickIn'), pin=$('#pinIn'), err=$('#nickErr');
     inp.value=''; pin.value=''; err.textContent='';
+    const forgot=$('#forgotBtn');
+    forgot.hidden=!canReset();
+    forgot.onclick=()=>{ const n=inp.value; d.close('cancel'); askHelp(n); };
     const again=m=>{ err.textContent=m; toast(m,'bad'); setTimeout(()=>d.showModal(),0); };
     d.onclose=async()=>{
       if(d.returnValue!=='ok') return res(false);
@@ -1794,6 +1821,7 @@ function openNick(){
         try{ const me=await Api.login(v.nick,p);
              toast(me.nick+'님, 다시 오셨네요! '+daysSince(me.joinedDay)+'일째입니다.'); }
         catch(e2){
+          if(String(e2.message)==='NEED_RESET') return res(await openReset(v.nick,4));
           return again(String(e2.message)==='BAD_PIN'
             ? '그 이름은 이미 있어요. 본인이시면 비번을 다시 확인해주세요.'
             : errMsg(e2));
@@ -1828,12 +1856,57 @@ async function adminGate(nick){
       await Api.adminLogin(nick,a);
       lockClear('admin'); toast(nick+' 출근!','good'); await reload(); renderAll(); return true;
     }catch(e){
+      if(String(e.message)==='NEED_RESET') return await openReset(nick,8);
       if(String(e.message)!=='BAD_PIN'){ toast(errMsg(e),'bad'); return false; }
       const l=lockHit('admin',TRIES,ADMIN_LOCK);
       if(l.until>Date.now()){ toast('3번 틀렸어요. 10분 뒤에 다시 오세요. 그동안 냉탕이라도 다녀오시고요.','bad'); return false; }
       toast(nick+' 아니신 것 같은데요. 남은 시도 '+(TRIES-l.tries)+'번.','bad');
     }
   }
+}
+
+/* --- 비번 분실 --------------------------------------------------- */
+/** 범쨩이 비번을 지운 이름표에 새 비번을 거는 자리. 코드 네 자리 + 새 비번. */
+async function openReset(nick,n){
+  const code=await pinBox(4,{title:nick+' 비번 다시 정하기',
+    desc:'범쨩에게 받은 리셋 코드 네 자리를 먼저 넣어주세요.',okLabel:'다음'});
+  if(!code||code.length<4) return false;
+  const word=n===8?'여덟':'네';
+  const a=await pinBox(n,{title:'새 비번 '+word+' 자리',
+    desc:'앞으로 쓰실 번호를 정해주세요.',
+    warn:'복구가 안 됩니다. 이번엔 꼭 기억해두세요.',okLabel:'다음'});
+  if(!a||a.length<n) return false;
+  const b=await pinBox(n,{title:'한 번 더',desc:'확인을 위해 같은 번호를 다시 넣어주세요.',okLabel:'정하기'});
+  if(b!==a){ toast('두 번 넣은 번호가 달라요. 다시 해주세요.','bad'); return false; }
+  /* 코드가 틀렸다고 새 비번부터 다시 넣게 하지는 않는다. 코드만 다시 묻는다. */
+  let c=code;
+  for(let i=0;i<TRIES;i++){
+    try{
+      const me=await Api.resetPin(nick,c,a);
+      toast('새 비번으로 들어왔습니다. '+daysSince(me.joinedDay)+'일째예요.','good');
+      await reload(); renderAll(); checkWarnings(); return true;
+    }catch(e){
+      if(String(e.message)!=='BAD_CODE'){ toast(errMsg(e),'bad'); return false; }
+      if(i===TRIES-1){ toast('리셋 코드가 세 번 다 틀렸어요. 범쨩에게 다시 물어봐주세요.','bad'); return false; }
+      toast('리셋 코드가 맞지 않아요. 남은 시도 '+(TRIES-1-i)+'번.','bad');
+      c=await pinBox(4,{title:'리셋 코드 다시',
+        desc:'범쨩에게 받은 네 자리를 다시 넣어주세요. 새 비번은 방금 정하신 걸로 둡니다.',okLabel:'다시'});
+      if(!c||c.length<4) return false;
+    }
+  }
+  return false;
+}
+
+/** 로그인을 못 하는 사람이 범쨩에게 보내는 요청. */
+async function askHelp(nick){
+  const v=checkNick(nick||'');
+  if(v.err||!(v.nick)){ toast('어떤 이름표인지 먼저 적어주세요.','bad'); return; }
+  const memo=await textBox('비번 까먹었어요',
+    v.nick+' 이름표의 비번을 초기화해달라고 범쨩에게 보냅니다.\n하실 말씀이 있으면 한 줄 적어주세요 (안 적으셔도 됩니다).','',150);
+  if(memo===null) return;
+  try{ await Api.helpPin(v.nick,memo);
+       toast('범쨩에게 전했습니다. 초기화되면 리셋 코드를 알려드려요.','good'); }
+  catch(e){ toast(errMsg(e),'bad'); }
 }
 
 /* --- 인사해요 ---------------------------------------------------- */
@@ -2233,6 +2306,7 @@ const MEMBER_FILTERS=[
   ['banned','차단 중', m=>!!m.bannedUntil],
   ['warned','경고 있음', m=>m.warnings>0],
   ['quiet','인사 전',   m=>!m.greetedAt],
+  ['help','비번 문의',  m=>!!m.helpAt],
 ];
 let memberFilter='all';
 
@@ -2266,14 +2340,18 @@ function drawMembers(){
   const box=$('#memberBody'); box.innerHTML='';
   const q=nickKey($('#memberSearch').value||'');
   const pass=MEMBER_FILTERS.find(f=>f[0]===memberFilter)[2];
-  const hit=memberRows.filter(m=>pass(m)&&(!q||nickKey(m.nick).includes(q)));
+  const hit=memberRows.filter(m=>pass(m)&&(!q||nickKey(m.nick).includes(q)))
+    /* 비번 문의가 온 사람을 맨 위로 올린다. 기다리는 사람이니까. */
+    .sort((a,b)=>(b.helpAt?1:0)-(a.helpAt?1:0));
+  const helpN=memberRows.filter(m=>m.helpAt).length;
 
   if(!memberRows.length){ $('#memberCount').textContent='';
     box.appendChild(emptyBox('아직 아무도 안 왔어요.','','','sleep')); return; }
   $('#memberCount').textContent =
-    q||memberFilter!=='all'
+    (q||memberFilter!=='all'
       ? `전체 ${memberRows.length}명 중 ${hit.length}명`
-      : `모두 ${memberRows.length}명`;
+      : `모두 ${memberRows.length}명`)
+    + (helpN?` · 비번 문의 ${helpN}건`:'');
   if(!hit.length){
     box.appendChild(emptyBox(q?'그런 이름은 없어요. 띄어쓰기는 신경 안 쓰셔도 됩니다.'
                               :'여기 해당하는 분이 없네요.','','','sleep'));
@@ -2295,11 +2373,20 @@ function memberCard(m){
         ${m.isAdmin?`<span class="badge badge--admin">${isOwnerNick(m.nick)?'사장님':'운영자'}</span>`:''}
         ${m.bannedUntil?`<span class="badge badge--admin">차단 ${esc(banLeft(Date.parse(m.bannedUntil)||m.bannedUntil))}</span>`:''}
         ${m.warnings?`<span class="badge">경고 ${m.warnings}/3</span>`:''}
+        ${m.helpAt?'<span class="badge badge--admin">비번 문의</span>':''}
+        ${m.resetAt?'<span class="badge badge--wait">리셋 중</span>':''}
       </div>
       <p class="t-meta">${daysSince(kstDay(Date.parse(m.joinedAt)||m.joinedAt))}일째 ·
-        주접 ${m.posts}개 · ${m.greetedAt?'인사 완료':'인사 전'}</p>`;
+        주접 ${m.posts}개 · ${m.greetedAt?'인사 완료':'인사 전'}
+        ${m.resetAt?'<br>비번이 초기화됐어요. 이분이 리셋 코드로 새 비번을 정하면 풀립니다.':''}</p>`;
+    const foot=el('div','foot'); foot.style.marginTop='var(--s3)';
+    /* 비번 리셋은 범쨩만, 서버가 있을 때만, 그리고 자기 자신은 빼고 */
+    if(meIsResetter()&&canReset()&&nickKey(m.nick)!==Me.key){
+      const rs=el('button','btn btn--sm',m.resetAt?'리셋 다시':'비번 리셋'); rs.type='button';
+      rs.addEventListener('click',()=>resetMemberPin(m));
+      foot.appendChild(rs);
+    }
     if(!m.isAdmin){
-      const foot=el('div','foot'); foot.style.marginTop='var(--s3)';
       const warn=el('button','btn btn--sm','경고 보내기'); warn.type='button';
       warn.addEventListener('click',async()=>{
         const t=await textBox('경고 보내기','그분에게만 보입니다.','',150);
@@ -2317,10 +2404,29 @@ function memberCard(m){
              await reload(); await loadMembers(); }
         catch(e){ toast(errMsg(e),'bad'); }});
       foot.appendChild(ban);
-      c.appendChild(foot);
     }
+    if(foot.children.length) c.appendChild(foot);
     w.appendChild(c); return w;
   }
+}
+
+/** 남의 비번을 지우는 일이라 한 번 더 묻는다. */
+async function resetMemberPin(m){
+  const digits=m.isAdmin?'여덟':'네';
+  const ok=await confirmBox('비번 리셋 — 안전 확인',
+    m.nick+'님의 비번을 지웁니다.\n'+
+    '· 지금 쓰던 비번으로는 못 들어옵니다\n'+
+    '· 다른 기기에 남아 있던 로그인도 풀립니다\n'+
+    '· 다음에 들어올 때 리셋 코드와 새 '+digits+' 자리를 넣어야 합니다\n'+
+    '· 쓴 글과 공감, 인사는 그대로 남습니다\n\n'+
+    '리셋 코드는 범쨩이 따로 알려주셔야 해요.',
+    '확인, 리셋합니다','취소');
+  if(!ok) return;
+  try{
+    await Api.adminResetPin(m.id);
+    toast(m.nick+'님 비번을 초기화했습니다. 리셋 코드를 전해주세요.','good');
+    await reload(); await loadMembers();
+  }catch(e){ toast(errMsg(e),'bad'); }
 }
 
 /* --- 받은 경고 보여주기 ---------------------------------------------- */
