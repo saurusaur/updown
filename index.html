@@ -411,6 +411,23 @@ dialog::backdrop{
   display:flex;gap:var(--s2);align-items:flex-start;}
 .notice{border-radius:0;}
 
+/* 사장님에게만 뜨는 새 질문 띠. 공지와 같은 노란 띠지만 한 줄로 얇게. */
+.qalarm{display:flex;align-items:center;gap:var(--s2);background:var(--yolk);color:#141414;
+  border:var(--bd);box-shadow:var(--sh-sm);clip-path:var(--clip);
+  padding:var(--s2) var(--s3);margin-bottom:var(--s4);
+  font:400 var(--t-ui)/1.3 var(--font-body);}
+.qalarm .msg{flex:1 1 auto;min-width:0;}
+.qalarm .btn{flex:none;box-shadow:none;padding:6px 9px;}
+.qalarm .later{background:transparent;}
+
+/* 팬미팅 탭 */
+.tabs{display:flex;gap:var(--s2);margin:var(--s3) 0;flex-wrap:wrap;}
+.tab{font:500 var(--t-meta)/1 var(--font-body);padding:8px 11px;border:var(--bd);
+  background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--card);font-weight:700;}
+.tab .n{opacity:.65;margin-left:5px;}
+.tab[aria-selected="true"] .n{opacity:.85;}
+
 /* 접히는 패널 */
 .panel{padding:0;}
 /* 접었을 때가 기본 모습이다. 일수를 주인공으로 두고 한 줄로 읽히게. */
@@ -503,6 +520,7 @@ dialog::backdrop{
     </div>
 
     <div id="noticeSlot"></div>
+    <div id="qAlarmSlot"></div>
 
     <div class="cols">
       <div>
@@ -573,6 +591,7 @@ dialog::backdrop{
               </div>
             </div>
           </div>
+          <div class="tabs" id="qTabs" role="tablist"></div>
           <div class="stack" id="qList"></div>
         </section>
 
@@ -832,7 +851,7 @@ const SCHEMA=1;
 const LIM={POST:500,COMMENT:200,GREET:200,Q:200,NICK_MIN:2,NICK_MAX:12,Q_MIN:5,POST_MIN:1};
 const POST_COOLDOWN=60*1000, PAGE=20;
 const TRIES=3, PIN_LOCK=5*60*1000, ADMIN_LOCK=10*60*1000;
-const LS={nick:'udfc.nick',lock:'udfc.lock',data:'udfc.data'};
+const LS={nick:'udfc.nick',lock:'udfc.lock',data:'udfc.data',qSeen:'udfc.qseen'};
 /* 운영자 이름. 서버의 fc_admin_nicks() 와 같은 목록을 들고 있어야 한다.
    OWNER_NICK 은 사장님 본인 자리다 — 권한은 같고 문구만 달라진다. */
 const ADMIN_NICKS=['범쨩','빵야씨','강다운'];
@@ -1626,11 +1645,25 @@ function renderGreetings(){
     w.appendChild(c); box.appendChild(w);
   });
 }
+/* 팬미팅 탭. 탭으로 갈라지니 전체는 섞지 않고 최신순으로 둔다. */
+const Q_TABS=[['all','전체',()=>true],
+              ['wait','답변 대기',q=>!q.answer],
+              ['done','답변 완료',q=>!!q.answer]];
+let qTab='all';
+
 function renderQuestions(){
   const box=$('#qList'); box.innerHTML='';
-  const qs=DB.questions.filter(q=>!q.hidden)
-    .sort((a,b)=>(b.answer?1:0)-(a.answer?1:0)||b.createdAt-a.createdAt);
-  if(!qs.length){box.appendChild(emptyBox('아직 아무도 안 여쭤봤어요.<br>첫 질문의 영광을 가져가시죠.'));return;}
+  const all=DB.questions.filter(q=>!q.hidden).sort((a,b)=>b.createdAt-a.createdAt);
+  drawQTabs(all);
+  if(!all.length){box.appendChild(emptyBox('아직 아무도 안 여쭤봤어요.<br>첫 질문의 영광을 가져가시죠.'));
+    refreshQGate(); return;}
+  const pass=Q_TABS.find(t=>t[0]===qTab)[2];
+  const qs=all.filter(pass);
+  if(!qs.length){
+    const e=el('p','t-meta', qTab==='wait'?'기다리는 질문이 없어요. 다 답해주셨네요.'
+                                          :'아직 답변이 달린 질문이 없어요.');
+    e.style.textAlign='center'; box.appendChild(e); refreshQGate(); return;
+  }
   qs.forEach(q=>{
     const w=el('div','card-wrap'), c=el('div','card');
     c.innerHTML=`<div class="who"><span class="nick">${esc(q.nick)}</span>`+
@@ -1653,6 +1686,51 @@ function renderQuestions(){
     w.appendChild(c); box.appendChild(w);
   });
   refreshQGate();
+}
+
+/** 탭 줄. 개수는 숨긴 글을 뺀 전체에서 센다. */
+function drawQTabs(all){
+  const box=$('#qTabs'); box.innerHTML='';
+  box.hidden=all.length===0;
+  if(!all.length) return;
+  Q_TABS.forEach(([key,label,pass])=>{
+    const n=all.filter(pass).length;
+    const b=el('button','tab'); b.type='button'; b.setAttribute('role','tab');
+    b.setAttribute('aria-selected',String(key===qTab));
+    b.innerHTML=esc(label)+`<span class="n">${n}</span>`;
+    b.addEventListener('click',()=>{ qTab=key; renderQuestions(); });
+    box.appendChild(b);
+  });
+}
+
+/* --- 사장님에게 띄우는 새 질문 알림 ------------------------------
+   답변을 기다리는 질문이 있을 때만, 사장님으로 들어오셨을 때만 뜬다.
+   '나중에' 를 누르면 그때까지 온 질문 번호를 이 기기에 적어두고,
+   그보다 새 질문이 들어오면 다시 뜬다. */
+function qSeen(){ try{ return +localStorage.getItem(LS.qSeen)||0; }catch(e){ return 0; } }
+function markQSeen(n){ try{ localStorage.setItem(LS.qSeen,String(n)); }catch(e){} }
+
+function renderQAlarm(){
+  const slot=$('#qAlarmSlot'); slot.innerHTML='';
+  if(!meIsOwner()) return;
+  const wait=DB.questions.filter(q=>!q.hidden&&!q.answer);
+  if(!wait.length) return;
+  const top=wait.reduce((m,q)=>Math.max(m,+q.id||0),0);
+  if(top<=qSeen()) return;
+
+  const d=el('div','qalarm');
+  const msg=el('span','msg'); msg.innerHTML='🔔 <strong>답변 기다리는 질문 '+wait.length+'개</strong>';
+  d.appendChild(msg);
+  const go=el('button','btn btn--sm','보러 가기'); go.type='button';
+  go.addEventListener('click',()=>{
+    qTab='wait'; renderQuestions();
+    $('#qTabs').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  d.appendChild(go);
+  const later=el('button','btn btn--sm later','나중에'); later.type='button';
+  later.addEventListener('click',()=>{ markQSeen(top); renderQAlarm(); });
+  d.appendChild(later);
+  slot.appendChild(d);
 }
 function renderLinks(){
   const box=$('#linkList'); box.innerHTML='';
@@ -1755,7 +1833,7 @@ function renderMe(){
   renderMyStats();
 }
 function renderAll(){ renderNotice();renderPosts();renderGreetings();renderQuestions();
-  renderLinks();renderStats();renderMe(); }
+  renderQAlarm();renderLinks();renderStats();renderMe(); }
 
 /* 지금 어딘가에 타이핑 중인가.
    다시 그리면 입력창이 새 것으로 바뀌어 포커스가 날아간다.

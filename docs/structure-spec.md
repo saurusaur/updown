@@ -862,6 +862,7 @@ function hotScore(post, now = Date.now()) {
 | **글 삭제** | 댓글·공감까지 연쇄 삭제 (§5-3) | `delete` |
 | **댓글 숨김/삭제** | 동일 | `update` / `delete` |
 | **인사 삭제** | 인사 문서 삭제 + 해당 멤버 `greetedAt` 을 `null` 로 → **정회원 강등** | `delete` + `update('members', …, { greetedAt: null })` |
+| **새 질문 알림** | 사장님(강다운)으로 들어오면 공지 아래에 한 줄 띠: 「답변 기다리는 질문 N개 · 보러 가기 · 나중에」. 범쨩·빵야씨에게는 안 뜬다. '나중에' 는 그때까지의 질문 번호를 기기에 적어두고(`udfc.qseen`), 더 새 질문이 오면 다시 뜬다 | 화면에서만 셈 (서버 왕복 없음) |
 | **팬미팅 답변** | 질문 카드 `답변 달기` → 사장님 답변 입력 | `update('questions', qid, { answer, answeredAt: Date.now(), answeredBy: key })` |
 | **공지 작성/내리기** | 헤더 아래 배너 | `set('notices','notice_active',{ active, body, updatedAt, updatedBy })` |
 | **신고함** | `reports` 를 `targetId` 로 묶어 신고 많은 순 정렬. 대상 원문 바로 열기 | `list('reports')` + 클라이언트 그룹핑 |
