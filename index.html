@@ -862,7 +862,9 @@ const isOwnerNick=t=>nickKey(t||'')===nickKey(OWNER_NICK);
 const meIsOwner=()=>!!Me.row&&Me.row.isAdmin&&isOwnerNick(Me.nick);
 /* 비번 리셋은 운영자 중에서도 범쨩만 한다. 남의 비번을 지우는 일이라 한 사람에게만 둔다. */
 const RESETTER='범쨩';
-const meIsResetter=()=>!!Me.row&&Me.row.isAdmin&&nickKey(Me.nick)===nickKey(RESETTER);
+/** 지금 보고 있는 사람이 범쨩인가. */
+const meIsBum=()=>!!Me.row&&Me.row.isAdmin&&nickKey(Me.nick)===nickKey(RESETTER);
+const meIsResetter=meIsBum;
 /** 비번 분실 처리는 서버가 있을 때만 쓴다. 이 기기 모드에선 의미가 없다. */
 const canReset=()=>Api&&Api.mode==='supabase';
 const BANNED=['관리자','운영자','어드민','admin','사장님','금샘탕','사우나범','범짱'];
@@ -1703,8 +1705,9 @@ function drawQTabs(all){
   });
 }
 
-/* --- 사장님에게 띄우는 새 질문 알림 ------------------------------
-   답변을 기다리는 질문이 있을 때만, 사장님으로 들어오셨을 때만 뜬다.
+/* --- 새 질문 알림 띠 ----------------------------------------------
+   답변을 기다리는 질문이 있을 때, 사장님과 범쨩에게만 뜬다
+   (사장님은 답하시라고, 범쨩은 옮겨 적으라고). 빵야씨와 회원에게는 안 뜬다.
    '나중에' 를 누르면 그때까지 온 질문 번호를 이 기기에 적어두고,
    그보다 새 질문이 들어오면 다시 뜬다. */
 function qSeen(){ try{ return +localStorage.getItem(LS.qSeen)||0; }catch(e){ return 0; } }
@@ -1712,7 +1715,7 @@ function markQSeen(n){ try{ localStorage.setItem(LS.qSeen,String(n)); }catch(e){
 
 function renderQAlarm(){
   const slot=$('#qAlarmSlot'); slot.innerHTML='';
-  if(!meIsOwner()) return;
+  if(!meIsOwner()&&!meIsBum()) return;
   const wait=DB.questions.filter(q=>!q.hidden&&!q.answer);
   if(!wait.length) return;
   const top=wait.reduce((m,q)=>Math.max(m,+q.id||0),0);
