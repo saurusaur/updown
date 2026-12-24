@@ -1,5 +1,5 @@
 -- ===========================================================================
--- 온라인 목욕탕 : 지금 접속한 사람, 위치, 채팅, 캐릭터 색, 금샘탕 일정
+-- 온라인 목욕탕 : 지금 접속한 사람, 위치, 채팅, 캐릭터 색, 게시판(공지, 일정, 고정, 이용 수칙)
 -- schema.sql 다음에 SQL Editor 에 통째로 붙여넣고 실행합니다.
 -- 여러 번 실행해도 안전하고, 기존 글과 회원은 건드리지 않습니다.
 --
@@ -52,8 +52,9 @@ create table if not exists fc_events (
 create index if not exists fc_events_day on fc_events (day);
 alter table fc_events enable row level security;
 revoke all on fc_events from anon, authenticated;
+alter table fc_events add column if not exists body text not null default '';
 create or replace view v_events as
-  select id, day, title, updated_at from fc_events where day > current_date - 400 order by day, id;
+  select id, day, title, updated_at, body from fc_events where day > current_date - 400 order by day, id;
 
 -- 일정 올리기와 고치기. p_id 가 없으면 새로 올린다. 운영자만.
 create or replace function fc_admin_event(p_token uuid, p_id bigint, p_day date, p_title text)
@@ -76,7 +77,126 @@ set search_path = public, extensions as $$
 begin
   perform fc_need_admin(p_token);
   delete from fc_events where id = p_id;
+  perform fc_board_touch();
 end $$;
+
+-- 게시판 관리 -------------------------------------------------------------
+-- 공지, 일정, Q&A 고정, 탕 이용 수칙. 사장님과 범쨩만 고친다. 다른 운영자는 안 된다.
+create or replace function fc_need_keeper(p_token uuid)
+returns fc_members language plpgsql stable security definer
+set search_path = public, extensions as $$
+declare v fc_members;
+begin
+  v := fc_need_admin(p_token);
+  if v.nick_key <> fc_norm('강다운') and v.nick_key <> fc_norm('범쨩') then raise exception 'NOT_KEEPER'; end if;
+  return v;
+end $$;
+
+create table if not exists fc_board (
+  id         bigint generated always as identity primary key,
+  title      text        not null,
+  body       text        not null default '',
+  day        date,                                  -- 적으면 달력에도 보인다
+  pinned_at  timestamptz,                           -- 비어 있으면 고정 아님
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table fc_board enable row level security;
+revoke all on fc_board from anon, authenticated;
+
+-- 탕 이용 수칙은 한 줄짜리 표. touched_at 은 게시판이 마지막으로 바뀐 때 (지우기와 고정 포함)
+create table if not exists fc_rules (
+  id         int primary key default 1 check (id = 1),
+  body       text        not null default '',
+  updated_at timestamptz,
+  touched_at timestamptz not null default now()
+);
+insert into fc_rules (id) values (1) on conflict do nothing;
+alter table fc_rules enable row level security;
+revoke all on fc_rules from anon, authenticated;
+
+alter table fc_questions add column if not exists pinned_at timestamptz;
+
+create or replace view v_board as
+  select 'notice'::text as kind, id, title, body, day, pinned_at, created_at, updated_at from fc_board
+  union all
+  select 'question', id, null, null, null, pinned_at, null, null from fc_questions where pinned_at is not null and not hidden
+  union all
+  select 'rules', id, null, body, null, null, null, updated_at from fc_rules where body <> '';
+
+create or replace function fc_board_touch()
+returns void language sql security definer
+set search_path = public, extensions as $$
+  update fc_rules set touched_at = clock_timestamp() where id = 1
+$$;
+
+-- 공지와 일정이 같은 서식을 쓴다. p_kind 는 notice 나 event. p_id 가 없으면 새로 올린다.
+create or replace function fc_board_save(
+  p_token uuid, p_kind text, p_id bigint, p_title text, p_body text, p_day date, p_pin boolean)
+returns bigint language plpgsql security definer
+set search_path = public, extensions as $$
+declare t text; b text; k bigint;
+begin
+  perform fc_need_keeper(p_token);
+  t := btrim(regexp_replace(coalesce(p_title, ''), '[[:space:][:cntrl:]]+', ' ', 'g'));
+  b := btrim(replace(coalesce(p_body, ''), chr(13), ''), E' \n\t');
+  if t = '' or char_length(t) > 40 then raise exception 'BOARD_TITLE'; end if;
+  if char_length(b) > 1000 then raise exception 'BOARD_LONG'; end if;
+  if p_kind = 'event' then
+    if p_day is null then raise exception 'BOARD_DAY'; end if;
+    if p_id is null then insert into fc_events (day, title, body) values (p_day, t, b) returning id into k;
+    else update fc_events set day = p_day, title = t, body = b, updated_at = now() where id = p_id returning id into k; end if;
+  elsif p_kind = 'notice' then
+    if p_id is null then
+      insert into fc_board (title, body, day, pinned_at)
+      values (t, b, p_day, case when p_pin then now() end) returning id into k;
+    else
+      update fc_board set title = t, body = b, day = p_day, updated_at = now(),
+             pinned_at = case when p_pin then coalesce(pinned_at, now()) end
+       where id = p_id returning id into k;
+    end if;
+  else raise exception 'BAD_KIND'; end if;
+  if k is null then raise exception 'NOT_FOUND'; end if;
+  perform fc_board_touch();
+  return k;
+end $$;
+
+create or replace function fc_board_drop(p_token uuid, p_kind text, p_id bigint)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform fc_need_keeper(p_token);
+  if p_kind = 'event' then delete from fc_events where id = p_id;
+  elsif p_kind = 'notice' then delete from fc_board where id = p_id;
+  else raise exception 'BAD_KIND'; end if;
+  perform fc_board_touch();
+end $$;
+
+-- 고정하기와 풀기. 공지(notice)와 Q&A(question)
+create or replace function fc_board_pin(p_token uuid, p_kind text, p_id bigint, p_on boolean)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform fc_need_keeper(p_token);
+  if p_kind = 'notice' then update fc_board set pinned_at = case when p_on then now() end where id = p_id;
+  elsif p_kind = 'question' then update fc_questions set pinned_at = case when p_on then now() end where id = p_id;
+  else raise exception 'BAD_KIND'; end if;
+  if not found then raise exception 'NOT_FOUND'; end if;
+  perform fc_board_touch();
+end $$;
+
+create or replace function fc_board_rules(p_token uuid, p_body text)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+declare b text;
+begin
+  perform fc_need_keeper(p_token);
+  b := btrim(replace(coalesce(p_body, ''), chr(13), ''), E' \n\t');
+  if char_length(b) > 2000 then raise exception 'RULES_LONG'; end if;
+  update fc_rules set body = b, updated_at = now(), touched_at = clock_timestamp() where id = 1;
+end $$;
+
+revoke all on function fc_need_keeper(uuid), fc_board_touch() from anon, authenticated, public;
 
 -- 사장님 본인 계정인가
 create or replace function fc_is_owner(v fc_members)
@@ -132,8 +252,8 @@ begin
   end if;
 
   -- 게시판에 마지막으로 뭔가 올라온 때. 바뀌면 페이지가 공지, 질문, 일정을 다시 받아온다
-  select extract(epoch from greatest((select max(updated_at) from fc_notices), (select max(updated_at) from fc_events),
-         (select max(greatest(created_at, answered_at)) from fc_questions)))::bigint into news;
+  select (extract(epoch from greatest((select max(updated_at) from fc_notices), (select max(updated_at) from fc_events),
+         (select max(greatest(created_at, answered_at)) from fc_questions), (select touched_at from fc_rules))) * 1000)::bigint into news;
   select coalesce(json_agg(o), '[]'::json) into people from v_bathers o;
   select coalesce(json_agg(json_build_object('id', c.id, 'nick_key', m.nick_key, 'body', c.body,
            'age', round(extract(epoch from now() - c.created_at) * 1000)) order by c.id), '[]'::json),
@@ -190,9 +310,13 @@ end $$;
 
 -- 뷰 안에서 부르는 함수는 보는 사람에게도 실행 권한이 있어야 한다. 읽는 표가 없어 열어둬도 된다.
 grant execute on function fc_is_owner(fc_members), fc_color_of(fc_members), fc_colors() to anon, authenticated;
-grant select on v_bathers, v_events to anon, authenticated;
+grant select on v_bathers, v_events, v_board to anon, authenticated;
 grant execute on function fc_admin_event(uuid,bigint,date,text) to anon, authenticated;
 grant execute on function fc_admin_event_del(uuid,bigint) to anon, authenticated;
+grant execute on function fc_board_save(uuid,text,bigint,text,text,date,boolean) to anon, authenticated;
+grant execute on function fc_board_drop(uuid,text,bigint) to anon, authenticated;
+grant execute on function fc_board_pin(uuid,text,bigint,boolean) to anon, authenticated;
+grant execute on function fc_board_rules(uuid,text) to anon, authenticated;
 grant execute on function fc_bath(uuid,real,real,text) to anon, authenticated;
 grant execute on function fc_say(uuid,text) to anon, authenticated;
 grant execute on function fc_leave(uuid) to anon, authenticated;

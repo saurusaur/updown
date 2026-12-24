@@ -595,7 +595,38 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
 .swatch[aria-checked="true"]{outline:3px solid var(--ink);outline-offset:2px;}
 .swatch[aria-checked="true"]::after{content:'';position:absolute;inset:0;margin:auto;width:14px;height:14px;
   background:#fff;border:3px solid #0f1626;}
-
+/* 탭이 넷이 되면 폰에서는 두 줄로 */
+@media(max-width:479px){ #dlgBoard .tabs.four{display:grid;grid-template-columns:1fr 1fr;} }
+.board-item .ttl{font-weight:700;overflow-wrap:anywhere;}
+.board-item .who{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;}
+.cal-list .more{flex:1 0 100%;font-size:.88em;line-height:1.35;color:#3c4a66;white-space:pre-wrap;overflow-wrap:anywhere;}
+.board-pop .badge{font-family:var(--font-body);}
+/* 게시판 관리 */
+.mg-body{display:flex;flex-direction:column;gap:var(--s3);}
+.mg-body h3{font:400 var(--t-h3)/1.3 var(--font-head);margin:var(--s2) 0 0;}
+.mg-row{background:#fff;border:var(--bd);padding:var(--s3);display:flex;flex-direction:column;gap:6px;}
+.mg-row .ttl{font:500 var(--t-body,16px)/1.4 var(--font-body);overflow-wrap:anywhere;}
+.mg-row .cut{font:400 var(--t-meta)/1.5 var(--font-body);color:var(--grey);white-space:pre-line;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+.mg-row .t-meta{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin:0;}
+.mg-btns{display:flex;align-items:flex-start;gap:var(--s2);flex-wrap:wrap;margin-top:4px;}
+.mg-btns .btn{background:#fff;color:#0f1626;}
+.mg-body>.btn--primary,.mg-btns .btn--primary{background:var(--yolk);color:#141414;}
+.mg-body details summary{cursor:pointer;padding:8px 0;font:500 var(--t-ui)/1.4 var(--font-body);}
+.mg-body details .mg-row{margin-top:var(--s2);}
+.post-fields{display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3);}
+.post-fields .tabs{align-items:flex-start;justify-content:flex-start;margin:4px 0 0;}
+.board-pop .tab[aria-checked="true"]{background:#0f1626;color:#fff;}
+.board-pop input,.board-pop textarea{background:#fff;color:#0f1626;border-color:#0f1626;color-scheme:light;}
+.post-pin{display:flex;align-items:center;gap:var(--s2);min-height:44px;cursor:pointer;font:500 var(--t-ui)/1.4 var(--font-body);}
+.post-pin input{width:22px;height:22px;margin:0;accent-color:#0f1626;}
+.post-err{color:#b3161b;font:500 var(--t-ui)/1.4 var(--font-body);margin:0;}
+.post-err:empty{display:none;}
+.notice .go{border:0;background:transparent;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;flex:none;}
+.notice span{flex:1;min-width:0;overflow-wrap:anywhere;}
+#noticeSlot{display:flex;flex-direction:column;gap:var(--s2);}
+#noticeSlot:empty{display:none;}
+#noticeSlot:not(:empty)+#qAlarmSlot:not(:empty){margin-top:var(--s3);}
 /* --- 18. 모션 줄이기 --------------------------------------------- */
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;
@@ -755,6 +786,7 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
             <h3 style="font:400 var(--t-h3)/1.3 var(--font-head);margin-bottom:var(--s2)">운영 패널</h3>
             <div class="stack" style="gap:var(--s2)">
               <button class="btn btn--sm" type="button" id="noticeBtn">공지 올리기</button>
+              <button class="btn btn--sm" type="button" id="manageBtn" hidden>게시판 관리</button>
               <button class="btn btn--sm" type="button" id="reportBtn">신고함 열기</button>
               <button class="btn btn--sm" type="button" id="memberBtn">회원 관리</button>
             </div>
@@ -836,13 +868,53 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
     <button class="tab" type="button" role="tab" id="boardTabnotice" data-tab="notice" aria-controls="boardBody">공지사항</button>
     <button class="tab" type="button" role="tab" id="boardTabcal" data-tab="cal" aria-controls="boardBody">금샘탕 일정</button>
     <button class="tab" type="button" role="tab" id="boardTabqna" data-tab="qna" aria-controls="boardBody">Q&amp;A</button>
+    <button class="tab" type="button" role="tab" id="boardTabrules" data-tab="rules" aria-controls="boardBody" hidden>탕 이용 수칙</button>
   </div>
   <div class="board-white" id="boardBody" role="tabpanel" aria-labelledby="boardTabnotice"></div>
   <div class="actions">
     <button class="btn" type="button" id="calAdd" hidden>일정 올리기</button>
     <button class="btn btn--primary" type="button" id="boardMore">더 보기</button>
+    <button class="btn" type="button" id="boardManage" hidden>게시판 관리</button>
   </div>
 </div></dialog>
+
+<!-- 게시판 관리. 사장님과 범쨩에게만 열리고, 되는지는 서버가 한 번 더 본다 -->
+<dialog id="dlgManage"><div class="board-pop">
+  <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
+  <div class="board-sign"><h2>게시판 관리</h2></div>
+  <div class="tabs" role="tablist" aria-label="게시판 관리">
+    <button class="tab" type="button" role="tab" id="mgTabposts" data-mtab="posts" aria-controls="mgBody">공지와 일정</button>
+    <button class="tab" type="button" role="tab" id="mgTabqna" data-mtab="qna" aria-controls="mgBody">Q&amp;A 고정</button>
+    <button class="tab" type="button" role="tab" id="mgTabrules" data-mtab="rules" aria-controls="mgBody">탕 이용 수칙</button>
+  </div>
+  <div class="mg-body" id="mgBody" role="tabpanel" aria-labelledby="mgTabposts"></div>
+</div></dialog>
+
+<dialog id="dlgBpost"><form class="board-pop" id="bpForm" novalidate>
+  <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
+  <div class="board-sign"><h2 id="bpTitle">새로 올리기</h2></div>
+  <div class="post-fields">
+    <div class="field" id="bpKindField"><span class="field-label" id="bpKindL">어디에 올릴까요?</span>
+      <div class="tabs" role="radiogroup" aria-labelledby="bpKindL">
+        <button class="tab" type="button" role="radio" data-kind="notice">공지사항</button>
+        <button class="tab" type="button" role="radio" data-kind="event">금샘탕 일정</button>
+      </div></div>
+    <div class="field"><label for="bpName">제목</label>
+      <input id="bpName" type="text" maxlength="40" autocomplete="off">
+      <span class="hint">마흔 자까지 쓸 수 있어요</span></div>
+    <div class="field"><label for="bpDay">날짜</label>
+      <input id="bpDay" type="date"><span class="hint" id="bpDayNote"></span></div>
+    <div class="field"><label for="bpText">내용</label>
+      <textarea id="bpText" rows="5" maxlength="1000"></textarea>
+      <span class="hint">비워두셔도 돼요</span></div>
+    <label class="post-pin" id="bpPinRow"><input id="bpPin" type="checkbox"><span>맨 위에 고정하기</span></label>
+    <p class="post-err" id="bpErr" role="alert"></p>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" data-close>취소</button>
+    <button class="btn btn--primary" type="submit" id="bpSave">올리기</button>
+  </div>
+</form></dialog>
 
 <dialog id="dlgEvent"><form method="dialog" class="sheet">
   <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
@@ -1601,6 +1673,11 @@ const ERR={
   OWNER_COLOR:'노랑은 사장님만 쓰는 색이라 바꿀 수 없어요.',
   BAD_COLOR:'그 색은 고를 수 없어요. 다른 색으로 해주세요.',
   BAD_EVENT:'날짜와 내용을 모두 적어주세요. 내용은 마흔 자까지예요.',
+  NOT_KEEPER:'사장님과 범쨩만 할 수 있어요.',
+  BOARD_TITLE:'제목을 적어주세요. 마흔 자까지예요.',
+  BOARD_DAY:'일정은 날짜가 있어야 달력에 보여요.',
+  BOARD_LONG:'내용은 천 자까지예요.',
+  RULES_LONG:'이용 수칙은 이천 자까지예요.',
   CHAT_EMPTY:'할 말을 적어주세요.',
   CHAT_LONG:'한마디는 서른 자까지예요.',
   CHAT_FAST:'조금만 천천히 말해주세요.',
@@ -1669,7 +1746,7 @@ const ApiSupabase={
       answers:g.answers,createdAt:t(g.created_at),editedAt:t(g.edited_at),hidden:false}));
     DB.questions=qs.map(q=>({_id:q.id,id:q.id,nick:q.nick,nickKey:q.nick_key,day:q.day,body:q.body,
       createdAt:t(q.created_at),answer:q.answer,answeredAt:t(q.answered_at),hidden:false}));
-    DB.notices=(notice||[]).map(n=>({_id:'notice_active',active:n.active,body:n.body}));
+    DB.notices=(notice||[]).map(n=>({_id:'notice_active',active:n.active,body:n.body,at:Date.parse(n.updated_at)||0}));
     DB.links=(links||[]).map(l=>Object.assign({},l.urls));
     DB.members=members.map(m=>({_id:m.id,id:m.id,nick:m.nick,nickKey:m.nick_key,
       joinedDay:kstDay(Date.parse(m.joined_at)),greetedAt:t(m.greeted_at),isAdmin:m.is_admin}));
@@ -1726,6 +1803,11 @@ const ApiSupabase={
   events(){ return SB.sel('v_events'); },
   saveEvent(id,day,title){ return SB.rpc('fc_admin_event',{p_token:this.token,p_id:id,p_day:day,p_title:title}); },
   dropEvent(id){ return SB.rpc('fc_admin_event_del',{p_token:this.token,p_id:id}); },
+  board(){ return SB.sel('v_board'); },
+  saveBpost(kind,id,title,body,day,pin){ return SB.rpc('fc_board_save',{p_token:this.token,p_kind:kind,p_id:id,p_title:title,p_body:body,p_day:day,p_pin:pin}); },
+  dropBpost(kind,id){ return SB.rpc('fc_board_drop',{p_token:this.token,p_kind:kind,p_id:id}); },
+  pinPost(kind,id,on){ return SB.rpc('fc_board_pin',{p_token:this.token,p_kind:kind,p_id:id,p_on:on}); },
+  saveRules(t){ return SB.rpc('fc_board_rules',{p_token:this.token,p_body:t}); },
   setColor(c){ return SB.rpc('fc_set_color',{p_token:this.token,p_color:c}); },
   /* 창을 닫는 중에도 나가야 해서 keepalive. 못 가도 45초 뒤에는 서버가 뺀다 */
   leave(){ if(this.token) SB.call('/rest/v1/rpc/fc_leave',
@@ -1758,6 +1840,22 @@ const ApiDoc={
   async events(){ return this._ev(); },
   async saveEvent(id,day,title){ this._ev([...this._ev().filter(e=>e.id!==id),{id:id||Date.now(),day,title,updated_at:new Date().toISOString()}]); },
   async dropEvent(id){ this._ev(this._ev().filter(e=>e.id!==id)); },
+  /* 게시판 관리도 이 기기 안에서만 */
+  _bd(v){ try{ if(v) localStorage.setItem('udfc.board',JSON.stringify(v)); return JSON.parse(localStorage.getItem('udfc.board'))||[]; }catch(e){ return v||[]; } },
+  async board(){ return this._bd(); },
+  async saveBpost(kind,id,title,body,day,pin){
+    const now=new Date().toISOString();
+    if(kind==='event'){ this._ev([...this._ev().filter(e=>e.id!==id),{id:id||Date.now(),day,title,body,updated_at:now}]); return; }
+    const l=this._bd(), old=l.find(x=>x.kind==='notice'&&x.id===id);
+    this._bd([...l.filter(x=>x!==old),{kind:'notice',id:id||Date.now(),title,body,day,pinned_at:pin?(old&&old.pinned_at)||now:null,created_at:old?old.created_at:now,updated_at:now}]);
+  },
+  async dropBpost(kind,id){ if(kind==='event') this._ev(this._ev().filter(e=>e.id!==id)); else this._bd(this._bd().filter(x=>!(x.kind==='notice'&&x.id===id))); },
+  async pinPost(kind,id,on){
+    const l=this._bd(), now=on?new Date().toISOString():null;
+    if(kind==='notice') this._bd(l.map(x=>x.kind==='notice'&&x.id===id?{...x,pinned_at:now}:x));
+    else this._bd([...l.filter(x=>!(x.kind==='question'&&x.id===id)),...(on?[{kind:'question',id,pinned_at:now}]:[])]);
+  },
+  async saveRules(t){ this._bd([...this._bd().filter(x=>x.kind!=='rules'),...(t?[{kind:'rules',id:1,body:t,updated_at:new Date().toISOString()}]:[])]); },
   async say(t){ this._says=[...this._says.slice(-5),{key:myKey(),body:t,at:Date.now()}]; },
   async setColor(c){ try{ localStorage.setItem('udfc.color',c); }catch(e){} },
   leave(){},
@@ -2056,6 +2154,10 @@ const ICON={
   book:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--ink)" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 18H20v3H6.5A2.5 2.5 0 014 20.5z"/></svg>',
 };
 
+/* 창을 열 때마다 지난번 답을 비운다. 안 그러면 Esc 로 닫아도 전에 누른 '확인' 이 남아 그대로 실행된다 */
+{ const show=HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal=function(){ this.returnValue=''; return show.call(this); }; }
+
 /* --- 토스트 / 확인 / PIN 모달 ----------------------------------- */
 function toast(msg,kind){
   const host=$('#toastHost'); const t=el('div','toast'+(kind?' toast--'+kind:''),msg);
@@ -2226,7 +2328,7 @@ let qTab='all';
 
 function renderQuestions(){
   const box=$('#qList'); box.innerHTML='';
-  const all=DB.questions.filter(q=>!q.hidden).sort((a,b)=>b.createdAt-a.createdAt);
+  const all=DB.questions.filter(q=>!q.hidden).sort(byQ);
   drawQTabs(all);
   if(!all.length){box.appendChild(emptyBox('아직 아무도 안 여쭤봤어요.<br>첫 질문의 영광을 가져가시죠.'));
     refreshQGate(); return;}
@@ -2241,7 +2343,7 @@ function renderQuestions(){
     const w=el('div','card-wrap'), c=el('div','card');
     c.innerHTML=`<div class="who"><span class="nick">${esc(q.nick)}</span>`+
       `<span class="t-meta">${esc(q.day.replace(/-/g,'.'))}</span>`+
-      `<span class="who__tags">`+
+      `<span class="who__tags">`+(qPin(q)?'<span class="badge badge--pin">고정</span>':'')+
       (q.answer?'<span class="badge badge--done">답변 도착</span>'
                :'<span class="badge badge--wait">기다리는 중</span>')+
       `</span></div>
@@ -2331,10 +2433,18 @@ function renderLinks(){
 function renderNotice(){
   const slot=$('#noticeSlot'); slot.innerHTML='';
   const n=DB.notices.find(x=>x._id==='notice_active'&&x.active&&x.body);
-  if(!n) return;
-  const d=el('div','notice');
-  d.innerHTML=`<strong>공지</strong><span>${esc(n.body)}</span>`;
-  slot.appendChild(d);
+  if(n){
+    const d=el('div','notice');
+    d.innerHTML=`<strong>공지</strong><span>${esc(n.body)}</span>`;
+    slot.appendChild(d);
+  }
+  /* 게시판 공지는 고정한 것, 없으면 가장 최근 것 하나만 제목으로 */
+  const pins=Board.notices.filter(x=>x.pin);
+  (pins.length?pins:Board.notices.slice(0,1)).forEach(b=>{
+    const d=el('div','notice'); d.append(el('strong','','공지'),el('span','',b.title));
+    const go=el('button','go','보기'); go.type='button'; go.setAttribute('aria-label',b.title+' 보기');
+    go.addEventListener('click',()=>openBoard('notice')); d.append(go); slot.appendChild(d);
+  });
 }
 /** 내 입덕 기록. 받은 공감은 내 글에 올라온 돌을 전부 센다. */
 function renderMyStats(){
@@ -2404,6 +2514,7 @@ function renderStats(){
 function renderMe(){
   $('#meBtn').textContent = Me.row ? '로그아웃' : '이름표 달기';
   $('#adminCard').hidden=!Me.can('moderate');
+  $('#manageBtn').hidden=!canKeep(); $('#noticeBtn').hidden=canKeep();
   renderMyStats(); syncOnline();
 }
 function renderAll(){ renderNotice();renderPosts();renderGreetings();renderQuestions();
@@ -3252,6 +3363,9 @@ function startOnline(){
     $$('#dlgBoard [data-tab]').forEach(b=>b.addEventListener('click',()=>drawBoard(b.dataset.tab)));
     $('#boardMore').addEventListener('click',boardMore);
     $('#calAdd').addEventListener('click',()=>editEvent(null));
+    $('#boardManage').addEventListener('click',()=>openManage('posts')); $('#manageBtn').addEventListener('click',()=>openManage('posts'));
+    $$('#dlgManage [data-mtab]').forEach(b=>b.addEventListener('click',()=>{ mgTab=b.dataset.mtab; drawManage(true); }));
+    $$('#dlgBpost [data-kind]').forEach(b=>b.addEventListener('click',()=>bpKind(b.dataset.kind))); $('#bpForm').addEventListener('submit',saveBpost);
     $('#dlgBoard').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });   /* 바깥을 누르면 닫힌다 */
     darkMq.addEventListener('change',()=>{ if(Online.room){ bakeBath(); paintBath(true); } });
     stillMq.addEventListener('change',()=>paintBath(true));
@@ -3485,61 +3599,101 @@ async function openMember(key){
   if(!box.querySelector('.foot')) box.append(el('p','t-meta','운영자 계정이라 여기서 할 수 있는 관리가 없어요.'));
 }
 
-/* 게시판 창 : 공지사항, 금샘탕 일정, Q&A */
+/* 게시판 창 : 공지사항, 금샘탕 일정, Q&A, 탕 이용 수칙
+   공지 = 운영 패널의 한 줄 공지 + 게시판 관리에서 올린 글(Board.notices). 고정이 먼저, 그다음은 최근순. */
 let boardTab='notice', calMonth=null, events=[];
+const Board={on:false, notices:[], pins:new Map(), rules:null, sig:''};
+const ms=t=>t?Date.parse(t)||0:0;
+const canKeep=()=>Board.on&&!Me.banned&&(meIsOwner()||meIsBum());
 const boardNotice=()=>DB.notices.find(x=>x._id==='notice_active'&&x.active&&x.body);
+const byPin=(a,b)=>(b.pin||0)-(a.pin||0)||b.at0-a.at0;
+function allNotices(){
+  const n=boardNotice(), l=[...Board.notices];
+  if(n) l.push({kind:'line',id:0,title:'',body:n.body,day:'',pin:0,at0:n.at||0,at:n.at||0});
+  return l.sort(byPin);
+}
+/** Q&A 순서. 고정한 질문이 먼저, 그다음은 최근 질문 */
+const qPin=q=>Board.pins.get(+q.id)||0;
+const byQ=(a,b)=>qPin(b)-qPin(a)||b.createdAt-a.createdAt;
 async function loadEvents(){
-  try{ events=(await Api.events()).map(e=>({id:e.id,day:String(e.day).slice(0,10),title:e.title,at:Date.parse(e.updated_at)||0}))
-         .sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.id-b.id); }catch(e){}
-  if($('#dlgBoard').open&&boardTab==='cal') drawBoard('cal'); drawBoardNew();
+  const [ev,bd]=await Promise.all([Api.events().catch(()=>null),Api.board().catch(e=>({err:e}))]);
+  if(ev) events=ev.map(e=>({kind:'event',id:e.id,day:String(e.day).slice(0,10),title:e.title,body:e.body||'',at:ms(e.updated_at)}))
+         .sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.id-b.id);
+  if(bd.err){ if(bd.err.status===404) Board.on=false; }     /* 서버에 아직 관리 기능이 없으면 예전 게시판 그대로 */
+  else{
+    Board.on=true;
+    Board.notices=bd.filter(x=>x.kind==='notice').map(x=>({kind:'notice',id:x.id,title:x.title,body:x.body||'',day:x.day?String(x.day).slice(0,10):'',pin:ms(x.pinned_at),at0:ms(x.created_at),at:ms(x.updated_at)})).sort(byPin);
+    Board.pins=new Map(bd.filter(x=>x.kind==='question').map(x=>[+x.id,ms(x.pinned_at)]));
+    const r=bd.find(x=>x.kind==='rules'); Board.rules=r?{body:r.body,at:ms(r.updated_at)}:null;
+  }
+  const sig=JSON.stringify([Board.on,Board.notices,[...Board.pins],Board.rules]);
+  if(sig!==Board.sig){ Board.sig=sig; paintSoon(); }
+  if($('#dlgBoard').open) drawBoard(boardTab); drawBoardNew(); drawManage();
 }
 /** 서버가 새 소식이 올라왔다고 알리면 다시 받아온다. 쓰던 글이 있으면 그리기는 미뤄진다. */
 async function pullNews(){
-  try{ await Api.refresh(); paintSoon(); if($('#dlgBoard').open&&boardTab!=='cal') drawBoard(boardTab); }catch(e){}
+  try{ await Api.refresh(); paintSoon(); }catch(e){}
   loadEvents();
 }
 /* 새 소식 표시. 탭마다 마지막으로 본 것을 이 기기에 적어두고, 그 뒤에 올라온 게 있으면 켠다 */
 function boardMarks(){
-  const n=boardNotice(), mine=myKey();
-  return {notice:n?hash32(n.body):0, cal:events.reduce((m,e)=>Math.max(m,e.at),0),
-    qna:DB.questions.filter(q=>!q.hidden).reduce((m,q)=>Math.max(m,q.answeredAt||0,q.nickKey===mine?0:q.createdAt),0)};
+  const mine=myKey();
+  return {notice:allNotices().reduce((m,x)=>Math.max(m,x.at),0), cal:events.reduce((m,e)=>Math.max(m,e.at),0),
+    qna:DB.questions.filter(q=>!q.hidden).reduce((m,q)=>Math.max(m,q.answeredAt||0,q.nickKey===mine?0:q.createdAt),0),
+    rules:Board.rules?Board.rules.at:0};
 }
 const boardSeen=()=>{ try{ return JSON.parse(localStorage.getItem('udfc.bseen'))||{}; }catch(e){ return {}; } };
 function boardFresh(){
-  const m=boardMarks(), s=boardSeen();
-  return {notice:!!m.notice&&m.notice!==s.notice, cal:m.cal>(s.cal||0), qna:m.qna>(s.qna||0)};
+  const m=boardMarks(), s=boardSeen(), f={}; for(const k in m) f[k]=m[k]>(s[k]||0); return f;
 }
 function drawBoardNew(){
   if(!Online.room) return;
-  const f=boardFresh(), any=f.notice||f.cal||f.qna;
+  const f=boardFresh(), any=Object.values(f).some(Boolean);
   if($('#boardNew').hidden===any){ $('#boardNew').hidden=!any; $('#boardBtn').setAttribute('aria-label',any?'게시판 열기, 새 소식 있음':'게시판 열기'); }
   $$('#dlgBoard [data-tab]').forEach(b=>{ const on=f[b.dataset.tab], dot=b.querySelector('.new');
     if(on&&!dot){ const i=el('i','new'); i.setAttribute('role','img'); i.setAttribute('aria-label','새 소식'); b.append(i); } else if(!on&&dot) dot.remove(); });
 }
-function openBoard(){
-  const f=boardFresh(), order=['notice','cal','qna']; loadEvents();
-  drawBoard(f[boardTab]?boardTab:order.find(k=>f[k])||boardTab);   /* 새 소식이 있는 탭부터 편다 */
-  $('#dlgBoard').showModal();
+function openBoard(tab){
+  const f=boardFresh(), order=['notice','cal','qna','rules']; loadEvents();
+  drawBoard(tab||(f[boardTab]?boardTab:order.find(k=>f[k])||boardTab));   /* 새 소식이 있는 탭부터 편다 */
+  if(!$('#dlgBoard').open) $('#dlgBoard').showModal();
 }
 function drawBoard(tab){
+  if(tab==='rules'&&!Board.on) tab='notice';
   boardTab=tab; const box=$('#boardBody'); box.textContent='';
+  $('#boardTabrules').hidden=!Board.on; $('#dlgBoard .tabs').classList.toggle('four',Board.on);
   $$('#dlgBoard [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
   box.setAttribute('aria-labelledby','boardTab'+tab);
-  $('#boardMore').hidden=tab==='cal'||(tab==='notice'&&!boardNotice());
+  $('#boardMore').hidden=tab==='cal'||tab==='rules'||(tab==='notice'&&!allNotices().length);
   $('#calAdd').hidden=tab!=='cal'||!Me.can('moderate');
-  ({notice:drawNoticeTab,cal:drawCalTab,qna:drawQnaTab})[tab](box);
+  $('#boardManage').hidden=!canKeep();
+  ({notice:drawNoticeTab,cal:drawCalTab,qna:drawQnaTab,rules:drawRulesTab})[tab](box);
   try{ localStorage.setItem('udfc.bseen',JSON.stringify({...boardSeen(),[tab]:boardMarks()[tab]})); }catch(e){}
   drawBoardNew();
 }
+const pinBadge=()=>el('span','badge badge--pin','고정');
+const dots=t=>kstDay(t).replace(/-/g,'.');
+const dayText=d=>`${+d.slice(5,7)}/${+d.slice(8)} (${'일월화수목금토'[new Date(d+'T00:00:00Z').getUTCDay()]})`;
 function drawNoticeTab(box){
-  const n=boardNotice(); box.append(n?el('div','body',n.body):el('p','','지금은 걸려 있는 공지가 없어요.'));
-  if(n) box.firstChild.style.whiteSpace='pre-wrap';
+  const l=allNotices();
+  if(!l.length) box.append(el('p','','지금은 걸려 있는 공지가 없어요.'));
+  l.forEach(n=>{
+    const d=el('div','board-item'), who=el('div','who'); if(n.pin) who.append(pinBadge());
+    if(n.at0) who.append(el('span','t-meta',dots(n.at0)));
+    if(who.childNodes.length) d.append(who);
+    if(n.title) d.append(el('div','ttl',n.title)); if(n.day) d.append(el('div','body',dayText(n.day)));
+    if(n.body) d.append(el('div','body',n.body)); box.append(d);
+  });
+}
+function drawRulesTab(box){
+  box.append(Board.rules?el('div','body',Board.rules.body):el('p','','아직 적어둔 이용 수칙이 없어요.'));
+  if(Board.rules){ box.firstChild.style.whiteSpace='pre-wrap'; box.firstChild.style.overflowWrap='anywhere'; }
 }
 function drawQnaTab(box){
-  const qs=DB.questions.filter(q=>!q.hidden).sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+  const qs=DB.questions.filter(q=>!q.hidden).sort(byQ), pins=qs.filter(qPin).length;
   if(!qs.length) box.append(el('p','','아직 올라온 질문이 없어요.'));
-  qs.forEach(q=>{
-    const d=el('div','board-item'), who=el('div','who');
+  qs.slice(0,pins+5).forEach(q=>{
+    const d=el('div','board-item'), who=el('div','who'); if(qPin(q)) who.append(pinBadge());
     who.append(el('span','nick',q.nick),el('span','t-meta',q.day.replace(/-/g,'.')));
     d.append(who,el('div','body',q.body));
     if(q.answer){ const a=el('div','qa'); a.append(el('p','t-meta','사장님 답변'),el('div','body',q.answer)); d.append(a); }
@@ -3550,19 +3704,20 @@ function drawQnaTab(box){
 /** 화이트보드 달력. 위에는 그달 일정을 색색으로, 아래에는 달력을 그린다. */
 function drawCalTab(box){
   if(!calMonth) calMonth=kstDay().slice(0,7);
-  const [y,m]=calMonth.split('-').map(Number), two=n=>String(n).padStart(2,'0'), WD='일월화수목금토';
-  const list=events.filter(e=>e.day.startsWith(calMonth)), pens=['#1a8468','#2a4fa8','#c8304e'];
+  const [y,m]=calMonth.split('-').map(Number), two=n=>String(n).padStart(2,'0');
+  const list=[...events,...Board.notices.filter(n=>n.day)].filter(e=>e.day.startsWith(calMonth)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0), pens=['#1a8468','#2a4fa8','#c8304e'];
   const go=n=>{ const d=new Date(Date.UTC(y,m-1+n,1)); calMonth=d.toISOString().slice(0,7); drawBoard('cal'); };
   const head=el('div','cal-head'), arrow=(t,l,n)=>{ const b=el('button','',t); b.type='button'; b.setAttribute('aria-label',l); b.addEventListener('click',()=>{ go(n); $(`.cal-head [aria-label="${l}"]`).focus(); }); return b; };
   head.append(arrow('‹','이전 달',-1),el('span','',(y===+kstDay().slice(0,4)?'':y+'년 ')+m+'월 일정'),arrow('›','다음 달',1));
   const ul=el('ul','cal-list');
   list.forEach((e,i)=>{
-    const li=el('li'), d=+e.day.slice(8); li.style.setProperty('--pen',pens[i%3]);
-    li.append(el('span','',`${m}/${d} (${WD[new Date(e.day+'T00:00:00Z').getUTCDay()]})`),el('span','',e.title));
-    if(Me.can('moderate')){
+    const li=el('li'); li.style.setProperty('--pen',pens[i%3]);
+    li.append(el('span','',dayText(e.day)),el('span','',e.title));
+    if(canKeep()||(e.kind==='event'&&Me.can('moderate'))){
       const row=el('span','row'), ed=el('button','btn','고치기'), rm=el('button','btn','지우기'); ed.type=rm.type='button';
-      ed.addEventListener('click',()=>editEvent(e)); rm.addEventListener('click',()=>dropEvent(e)); row.append(ed,rm); li.append(row);
+      ed.addEventListener('click',()=>editEvent(e)); rm.addEventListener('click',()=>dropBpost(e)); row.append(ed,rm); li.append(row);
     }
+    if(e.body) li.append(el('span','more',e.body));
     ul.append(li);
   });
   if(!list.length) ul.append(el('li','','이달에는 아직 일정이 없어요.'));
@@ -3576,8 +3731,9 @@ function drawCalTab(box){
   }
   box.append(head,ul,t);
 }
-/** 운영자가 일정을 올리고 고치고 지운다. */
+/** 운영자가 일정을 올리고 고친다. 사장님과 범쨩은 공지와 같은 서식을 쓴다. */
 function editEvent(e){
+  if(canKeep()){ openBpost(e||{kind:'event',id:null,title:'',body:'',pin:0,day:calMonth===kstDay().slice(0,7)?kstDay():calMonth+'-01'}); return; }
   const d=$('#dlgEvent'), day=$('#evDay'), text=$('#evText');
   $('#evTitle').textContent=e?'일정 고치기':'일정 올리기'; text.value=e?e.title:'';
   day.value=e?e.day:(calMonth===kstDay().slice(0,7)?kstDay():calMonth+'-01'); d.returnValue='';
@@ -3589,9 +3745,95 @@ function editEvent(e){
   };
   d.showModal();
 }
-async function dropEvent(e){
-  if(!await confirmBox('일정 지우기',e.day.slice(5).replace('-','/')+' '+e.title+'\n이 일정을 지울까요?','네, 지울게요','취소')) return;
-  try{ await Api.dropEvent(e.id); toast('일정을 지웠어요'); await loadEvents(); }catch(x){ toast(errMsg(x),'bad'); }
+async function dropBpost(e){
+  const ev=e.kind==='event';
+  if(!await confirmBox(ev?'일정 지우기':'공지 지우기',(ev?dayText(e.day)+' ':'')+e.title+'\n지우면 되돌릴 수 없어요. 지울까요?','네, 지울게요','취소')) return;
+  try{ await (canKeep()?Api.dropBpost(e.kind,e.id):Api.dropEvent(e.id)); toast(ev?'일정을 지웠어요':'공지를 지웠어요'); await loadEvents(); }
+  catch(x){ toast(errMsg(x),'bad'); }
+}
+
+/* 게시판 관리 : 사장님과 범쨩. 공지와 일정은 한 서식(#dlgBpost)으로 올린다 */
+let mgTab='posts', bpNow=null, bpBusy=false;
+function openManage(tab){
+  if(!canKeep()) return;
+  mgTab=tab||mgTab; if(mgTab==='rules') $('#mgBody').textContent='';
+  if(!$('#dlgManage').open) $('#dlgManage').showModal();
+  drawManage(true); loadEvents();
+}
+function drawManage(force){
+  const d=$('#dlgManage'); if(!d.open) return;
+  if(!canKeep()){ d.close(); return; }
+  const box=$('#mgBody'), ta=$('#mgRules');
+  if(!force&&mgTab==='rules'&&ta) return;                  /* 적고 있는 수칙을 덮어쓰지 않는다 */
+  $$('#dlgManage [data-mtab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mtab===mgTab)));
+  box.setAttribute('aria-labelledby','mgTab'+mgTab); box.textContent='';
+  ({posts:mgPosts,qna:mgQna,rules:mgRules})[mgTab](box);
+}
+function mgButton(text,cls,fn){ const b=el('button','btn btn--sm'+(cls?' '+cls:''),text); b.type='button'; b.addEventListener('click',fn); return b; }
+function mgRow({pin,meta,title,body,btns}){
+  const d=el('div','mg-row'), m=el('p','t-meta'); if(pin) m.append(pinBadge()); m.append(el('span','',meta)); d.append(m);
+  if(title) d.append(el('div','ttl',title)); if(body) d.append(el('div','cut',body));
+  const row=el('div','mg-btns'); row.append(...btns); d.append(row); return d;
+}
+async function setPin(kind,id,on){
+  try{ await Api.pinPost(kind,id,on); toast(on?'맨 위에 고정했어요':'고정을 풀었어요','good'); await loadEvents(); }
+  catch(x){ toast(errMsg(x),'bad'); }
+}
+function mgPosts(box){
+  const add=el('button','btn btn--primary','새로 올리기'); add.type='button'; add.addEventListener('click',()=>openBpost(null)); box.append(add);
+  const row=e=>mgRow({pin:e.pin,title:e.title,body:e.body,
+    meta:e.kind==='event'?dayText(e.day):dots(e.at0)+(e.day?' · 달력 '+dayText(e.day):''),
+    btns:[...(e.kind==='notice'?[mgButton(e.pin?'고정 풀기':'고정하기','',()=>setPin('notice',e.id,!e.pin))]:[]),
+      mgButton('고치기','',()=>openBpost(e)),mgButton('지우기','',()=>dropBpost(e))]});
+  box.append(el('h3','','공지사항')); if(!Board.notices.length) box.append(el('p','t-meta','아직 올린 공지가 없어요.')); Board.notices.forEach(n=>box.append(row(n)));
+  const n=boardNotice(); if(n) box.append(mgRow({meta:'페이지 맨 위 한 줄 공지',body:n.body,btns:[mgButton('고치기','',editNotice)]}));
+  const today=kstDay(), next=events.filter(e=>e.day>=today), past=events.filter(e=>e.day<today).reverse();
+  box.append(el('h3','','금샘탕 일정')); if(!next.length) box.append(el('p','t-meta','앞으로 잡힌 일정이 없어요.')); next.forEach(e=>box.append(row(e)));
+  if(past.length){ const d=el('details'); d.append(el('summary','','지난 일정 '+past.length+'개')); past.forEach(e=>d.append(row(e))); box.append(d); }
+}
+function mgQna(box){
+  const qs=DB.questions.filter(q=>!q.hidden).sort(byQ);
+  box.append(el('p','t-meta',qs.length?'고정한 질문은 게시판과 팬미팅 칸에서 맨 위에 보여요.':'아직 올라온 질문이 없어요.'));
+  qs.forEach(q=>{ const on=!!qPin(q); box.append(mgRow({pin:on,meta:q.nick+' · '+q.day.replace(/-/g,'.')+(q.answer?' · 답변 도착':' · 답변 대기'),title:q.body,body:q.answer||'',
+    btns:[mgButton(on?'고정 풀기':'고정하기','',()=>setPin('question',+q.id,!on))]})); });
+}
+function mgRules(box){
+  const f=el('div','field'), l=el('label','','이용 수칙'), ta=el('textarea'); ta.id='mgRules'; ta.rows=12; ta.maxLength=2000; l.htmlFor='mgRules';
+  ta.value=Board.rules?Board.rules.body:''; ta.placeholder='한 줄에 하나씩 적으시면 보기 좋아요';
+  const save=el('button','btn btn--primary','저장'); save.type='button';
+  save.addEventListener('click',async()=>{
+    save.disabled=true;
+    try{ await Api.saveRules(ta.value.trim()); toast('이용 수칙을 저장했어요','good'); await loadEvents(); }
+    catch(x){ toast(errMsg(x),'bad'); } save.disabled=false;
+  });
+  f.append(l,ta,el('span','hint','비우고 저장하면 수칙이 내려가요. 사장님과 범쨩만 고칠 수 있어요.')); box.append(f,save);
+}
+/** 공지와 일정이 같이 쓰는 서식. e 가 없으면 새 공지로 시작한다. */
+function openBpost(e){
+  if(!canKeep()) return;
+  const neu=!e||!e.id; bpNow=e?{...e}:{kind:'notice',id:null,title:'',body:'',day:'',pin:0};
+  $('#bpTitle').textContent=neu?'새로 올리기':bpNow.kind==='event'?'일정 고치기':'공지 고치기'; $('#bpSave').textContent=neu?'올리기':'저장';
+  $('#bpKindField').hidden=!neu; $('#bpName').value=bpNow.title; $('#bpDay').value=bpNow.day||''; $('#bpText').value=bpNow.body; $('#bpPin').checked=!!bpNow.pin;
+  $('#bpErr').textContent=''; bpKind(bpNow.kind); $('#dlgBpost').showModal();
+}
+function bpKind(k){
+  bpNow.kind=k; const ev=k==='event';
+  $$('#dlgBpost [data-kind]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.kind===k)));
+  $('#bpName').placeholder=ev?'유연한사우나: 필라테스':'1월 1일은 새벽 5시에 문 열어요';
+  $('#bpDayNote').textContent=ev?'달력에 이 날짜로 보여요':'넣으시면 달력에도 같이 보여요. 없으면 비워두세요';
+  $('#bpPinRow').hidden=ev;
+}
+async function saveBpost(ev){
+  ev.preventDefault(); if(bpBusy||!bpNow) return;
+  const p=bpNow, title=$('#bpName').value.replace(/\s+/g,' ').trim(), day=$('#bpDay').value, body=$('#bpText').value.trim(), err=$('#bpErr');
+  err.textContent=!title?ERR.BOARD_TITLE:p.kind==='event'&&!day?ERR.BOARD_DAY:''; if(err.textContent){ $(title?'#bpDay':'#bpName').focus(); return; }
+  bpBusy=true; $('#bpSave').disabled=true;
+  try{
+    await Api.saveBpost(p.kind,p.id,title,body,day||null,p.kind==='notice'&&$('#bpPin').checked);
+    if(day) calMonth=day.slice(0,7);
+    $('#dlgBpost').close(); toast((p.kind==='event'?'일정을 ':'공지를 ')+(p.id?'고쳤어요':'올렸어요'),'good'); await loadEvents();
+  }catch(x){ err.textContent=errMsg(x); }                   /* 실패하면 적은 글을 그대로 둔다 */
+  bpBusy=false; $('#bpSave').disabled=false;
 }
 /** 페이지의 원래 칸으로 데려간다. */
 function boardMore(){
