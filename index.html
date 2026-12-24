@@ -520,12 +520,17 @@ dialog::backdrop{
 .bath-say{position:absolute;right:var(--s2);bottom:var(--s2);z-index:3;display:flex;gap:6px;
   justify-content:flex-end;max-width:calc(100% - var(--s4));line-height:1;}
 .bath-say.open{left:var(--s2);}
-.say-box{flex:1;min-width:0;display:flex;gap:6px;}
-.say-box input{flex:1;min-width:0;height:44px;padding:0 var(--s3);background:var(--card);}
-.say-box .btn{flex:none;min-height:44px;}
-.say-btn{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;cursor:pointer;
+.say-box{flex:1;min-width:0;position:relative;}
+.say-box input{display:block;width:100%;height:40px;min-height:0;padding:0 42px 0 var(--s3);background:var(--card);}
+/* 보내기는 입력창 안. 적은 게 있을 때만 켜진다 */
+.say-send{position:absolute;right:3px;top:3px;width:34px;height:34px;padding:0;border:0;display:grid;place-items:center;
+  cursor:pointer;background:var(--yolk);color:#141414;}
+.say-send:disabled{background:transparent;color:var(--ink);opacity:.35;cursor:default;}
+.say-send svg{width:16px;height:16px;display:block;shape-rendering:crispEdges;}
+.say-send::after,.say-btn::after{content:'';position:absolute;inset:-3px;}
+.say-btn{position:relative;flex:none;width:40px;height:40px;padding:0;display:grid;place-items:center;cursor:pointer;
   background:var(--card);color:var(--ink);border:var(--bd);}
-.say-btn svg{width:24px;height:22px;display:block;shape-rendering:crispEdges;}
+.say-btn svg{width:22px;height:20px;display:block;shape-rendering:crispEdges;}
 .say-btn[aria-expanded="true"]{background:var(--yolk);color:#141414;border-color:#141414;}
 .bath-foot{padding:var(--s2) var(--s3);border-top:var(--bd);}
 .bath-foot p{margin:0;word-break:keep-all;}
@@ -539,11 +544,11 @@ dialog::backdrop{
 .bath-foot dd{margin:0;overflow-wrap:anywhere;}
 #memberOne .foot,#memberBody .foot{display:flex;gap:var(--s2);flex-wrap:wrap;}
 #cfMsg{white-space:pre-line;}
-/* 게시판 팝업 : 화면 가운데 뜨는 하얀 타공판. 밤에도 하얗다 */
+/* 게시판 팝업 : 화면 가운데 뜨는 하얀 게시판. 밤에도 하얗다 */
 .board-pop{--ink:#0f1626;--line:#0f1626;--card:#fff;--card-2:#eef1f3;--grey:#4e5f78;--grey-line:#c3cdd9;--yolk:#ffc90e;
   position:fixed;inset:0;margin:auto;width:min(94vw,480px);height:fit-content;max-height:88svh;overflow:auto;
   overscroll-behavior:contain;padding:var(--s3) var(--s3) var(--s4);color:var(--ink);border:var(--bd-thick);box-shadow:var(--sh-lg);
-  background-color:#f7f8f6;background-image:radial-gradient(circle,#59606e 1.6px,transparent 2px);background-size:14px 14px;}
+  background:#f7f8f6;}
 dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
 @keyframes boardpop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .board-sign{width:fit-content;margin:0 auto;padding:6px 20px;background:#2c56b8;border:var(--bd);}
@@ -629,7 +634,9 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
             <div class="say-box" id="sayBox" hidden>
               <input type="text" id="sayIn" maxlength="30" autocomplete="off" enterkeyhint="send"
                      placeholder="한마디 하기" aria-label="한마디 하기">
-              <button class="btn btn--primary" type="submit">보내기</button>
+              <button class="say-send" type="submit" id="saySend" aria-label="보내기" disabled>
+                <svg viewBox="0 0 9 9" fill="currentColor" aria-hidden="true"><path d="M4 0h1v1h1v1h1v1h1v1h1v1H6v4H3V5H0V4h1V3h1V2h1V1h1z"/></svg>
+              </button>
             </div>
             <button class="say-btn" type="button" id="sayBtn" aria-expanded="false" aria-controls="sayBox" aria-label="채팅">
               <svg viewBox="0 0 12 11" fill="currentColor" aria-hidden="true"><path d="M1 0h10v1h1v6h-1v1H6v1H5v1H4v1H3V8H1V7H0V1h1zM3 3v2h1V3zm2.5 0v2h1V3zM8 3v2h1V3z" fill-rule="evenodd"/></svg>
@@ -1240,7 +1247,7 @@ function bake(mode){
  box(9.3,9.85,10.8,11.5,0,1.1,'mint',{top:['mint',.12],right:(a,b,z)=>(b-11.15)**2+(z-.72)**2<.045?['white',.2]:['mint',0]});
  cyl(9.55,9.55,.27,0,.75,(a,b,z)=>['p2',fr(z,.15)<1/Hz?-.16:.04],{top:['p2',.16]}); cyl(9.55,10.2,.27,0,.6,(a,b,z)=>['p1',fr(z,.15)<1/Hz?-.16:.04],{top:['p1',.16]});
  /* 탈의실 : 게시판, 평상, 제빙기, 체중계 */
- /* 게시판 : 금샘탕 벽의 하얀 타공판. 이름, 화이트보드 달력, 걸어둔 키링과 스티커 */
+ /* 게시판 : 금샘탕 벽의 하얀 게시판. 이름, 화이트보드 달력, 걸어둔 키링과 스티커 */
  const pegs=(c,k)=>{
   if(c<1||k<1||c>=BW-1||k>=BH-1) return ['steel',.04];
   if(c>=2&&c<BW-2&&k>=2&&k<13){ return bit(BOARD,c-5,k-4)==='#'?['white',.4]:['blue',k===12?-.14:0]; }
@@ -1251,7 +1258,7 @@ function bake(mode){
   if(c>=28&&c<BW-2){ if(k===14) return ['steel',-.08]; const x=c-28;                                                   /* 걸이와 키링 */
    if(k<22&&k>14){ const q=[[1,'red',4],[4,'logo',6],[7,'mat',3]].find(q=>x===q[0]||x===q[0]+1); if(q&&k===15) return x===q[0]?['steel',-.15]:['white',.2]; if(q&&k-16<q[2]) return [q[1],.04]; }
    for(const [k0,m] of [[23,'p2'],[BH-10,'p1']]) if(k>=k0&&k<k0+8&&x<9){ if(k===k0||k===k0+7||x===0||x===8) return ['steel',.1]; return k===k0+2&&x%2?['red',.05]:k===k0+4&&x>1&&x<7?['blue',.05]:[m,.2]; } }
-  return c%3===1&&k%3===0?['iron',.16]:['white',.14]; };
+  return ['white',.14]; };
  box(BD[0],BD[1],0,.14,BD[2],BD[3],'white',{shadow:false,top:['white',.2],left:(a,b,z)=>pegs(Math.floor((a-BD[0])*S),Math.floor((BD[3]-z)*Hz))});
  box(11.05,12.85,4.1,7.7,.12,.42,'wood',{top:planks('wood',.36,1),left:['wood',.02]}); box(12.55,12.8,7.4,7.65,0,.12,'wood',{shadow:false}); box(12.55,12.8,4.15,4.4,0,.12,'wood',{shadow:false});
  box(10.25,10.95,1.3,2.1,0,1.3,'white',{top:['white',.12],left:(a,b,z)=>z>.55&&z<.95&&a>10.38&&a<10.82?['cold',.1]:['white',.05]});
@@ -3239,6 +3246,7 @@ function startOnline(){
     $('#charBtn').addEventListener('click',openChar);
     $('#sayBtn').addEventListener('click',()=>openSay($('#sayBox').hidden));
     $('#sayIn').addEventListener('keydown',e=>{ if(e.key==='Escape') openSay(false); });
+    $('#sayIn').addEventListener('input',saySync);
     $('#sayForm').addEventListener('submit',e=>{ e.preventDefault(); sayBath(); });
     $('#boardBtn').addEventListener('click',()=>openBoard());
     $$('#dlgBoard [data-tab]').forEach(b=>b.addEventListener('click',()=>drawBoard(b.dataset.tab)));
@@ -3449,6 +3457,7 @@ function keyBath(e){
     if(Math.hypot(q[0]-r.a,q[1]-r.b)>.3){ goTo(...p); return; } }
 }
 /** 챗 아이콘. 누르면 켜지면서 입력칸이 펼쳐지고, 다시 누르면 접힌다. */
+function saySync(){ $('#saySend').disabled=!$('#sayIn').value.trim(); }
 async function openSay(open){
   if(open&&!await needFull()) return;
   $('#sayBox').hidden=!open; $('#sayForm').classList.toggle('open',open);
@@ -3458,7 +3467,7 @@ async function openSay(open){
 async function sayBath(){
   const box=$('#sayIn'), text=box.value.replace(/\s+/g,' ').trim(); if(!text) return;
   if(!await needFull()) return;
-  try{ await Api.say(text); if(box.value.replace(/\s+/g,' ').trim()===text) box.value=''; pollOnline(); }
+  try{ await Api.say(text); if(box.value.replace(/\s+/g,' ').trim()===text){ if(document.activeElement===$('#saySend')) box.focus({preventScroll:true}); box.value=''; saySync(); } pollOnline(); }
   catch(e){ toast(errMsg(e),'bad'); }
 }
 
