@@ -1,11 +1,12 @@
 -- ===========================================================================
--- 온라인 목욕탕 : 지금 접속한 사람과 캐릭터 색
+-- 온라인 목욕탕 : 지금 접속한 사람, 위치, 채팅, 캐릭터 색
 -- schema.sql 다음에 SQL Editor 에 통째로 붙여넣고 실행합니다.
 -- 여러 번 실행해도 안전하고, 기존 글과 회원은 건드리지 않습니다.
 --
--- 페이지가 보이는 동안 15초마다 fc_ping 을 부른다. 서버가 토큰으로 누구인지
--- 찾아서 출석을 적고, 지금 있는 사람 목록을 돌려준다. 이름과 색을 브라우저가
--- 보내지 않으므로 남의 이름이나 노란색으로 들어올 수 없다.
+-- 페이지가 보이는 동안 몇 초마다 fc_bath 하나만 부른다. 서버가 토큰으로 누구인지
+-- 찾아 출석을 적고, 누가 어디에 있는지와 방금 한 말을 돌려준다.
+-- 이름과 색은 서버가 정하고 위치도 서버가 들고 있어서 모든 사람에게 똑같이 보이고,
+-- 남의 이름이나 노란색으로 들어올 수 없다.
 -- ===========================================================================
 
 -- 고를 수 있는 색. 노랑(owner)은 사장님 자리라 여기에 없다.
@@ -15,24 +16,31 @@ returns text[] language sql immutable as $$
   select array['tomato','berry','plum','grape','navy','blue','sky','teal','green','brown','stone','white']
 $$;
 
--- 있을 수 있는 자리. (페이지 쪽 Bath.SPOTS 와 같은 이름)
-create or replace function fc_spots()
-returns text[] language sql immutable as $$
-  select array['hot','warm','bowl','cold','sauna','chair','wash','rest']
-$$;
-
 alter table fc_members add column if not exists color text;
 
 -- 한 사람에 한 줄. 기기를 여러 대 켜도 캐릭터는 하나다.
-create table if not exists fc_presence (
-  member_id bigint      primary key references fc_members(id) on delete cascade,
-  spot      text        not null default 'hot',
-  came_at   timestamptz not null default now(),   -- 이번에 들어온 시각. 자리 순서에 쓴다
-  seen_at   timestamptz not null default now()
+-- a, b 는 방 안의 위치. a 는 오른쪽 아래로, b 는 왼쪽 아래로 커진다. (페이지 쪽 Bath 와 같은 자)
+create table if not exists fc_bathers (
+  member_id bigint       primary key references fc_members(id) on delete cascade,
+  a         numeric(4,2) not null,
+  b         numeric(4,2) not null,
+  came_at   timestamptz  not null default now(),   -- 이번에 들어온 시각
+  seen_at   timestamptz  not null default now()
 );
-create index if not exists fc_presence_seen on fc_presence (seen_at);
-alter table fc_presence enable row level security;
-revoke all on fc_presence from anon, authenticated;
+create index if not exists fc_bathers_seen on fc_bathers (seen_at);
+alter table fc_bathers enable row level security;
+revoke all on fc_bathers from anon, authenticated;
+
+-- 채팅. 캐릭터 위에 8초 떠 있다가 사라지고, 하루 지난 말은 다음 사람이 말할 때 지운다.
+create table if not exists fc_chats (
+  id         bigint generated always as identity primary key,
+  member_id  bigint      not null references fc_members(id) on delete cascade,
+  body       text        not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists fc_chats_at on fc_chats (created_at);
+alter table fc_chats enable row level security;
+revoke all on fc_chats from anon, authenticated;
 
 -- 사장님 본인 계정인가
 create or replace function fc_is_owner(v fc_members)
@@ -51,28 +59,72 @@ $$;
 
 -- 지금 있는 사람. 45초 안에 소식이 있었던 사람만, 차단된 사람은 빼고.
 -- 시각과 토큰은 내보내지 않는다.
-create or replace view v_online as
-  select m.nick, m.nick_key, fc_color_of(m) as color, p.spot, fc_is_owner(m) as is_owner
-  from fc_presence p join fc_members m on m.id = p.member_id
+create or replace view v_bathers as
+  select m.nick, m.nick_key, fc_color_of(m) as color, fc_is_owner(m) as is_owner, p.a, p.b
+  from fc_bathers p join fc_members m on m.id = p.member_id
   where p.seen_at > now() - interval '45 seconds'
     and (m.banned_until is null or m.banned_until <= now())
   order by p.came_at, m.id;
 
--- 출석. 자리를 안 보내면 마지막에 있던 자리, 처음이면 아무 데나.
-create or replace function fc_ping(p_token uuid, p_spot text default null)
+-- 방 한 번 들여다보기. 토큰이 없으면 구경만 하고, 있으면 출석을 겸한다.
+-- p_a, p_b 를 보내면 그 위치로 옮긴다. 안 보내면 있던 곳, 처음이면 탕이나 평상 근처.
+-- p_rev 가 지금 모습과 같으면 짧게 rev 만 돌려줘서 전송량을 아낀다.
+create or replace function fc_bath(
+  p_token uuid default null, p_a real default null, p_b real default null, p_rev text default null)
 returns json language plpgsql security definer
 set search_path = public, extensions as $$
-declare v fc_members;
+declare
+  v fc_members; na numeric; nb numeric; k int;
+  people json; chats json; r text;
+begin
+  if p_token is not null then
+    v := fc_auth(p_token);
+    if p_a is not null and p_b is not null then
+      -- 방 밖으로는 못 나간다
+      na := round(least(greatest(p_a, 0.6), 12.9)::numeric, 2);
+      nb := round(least(greatest(p_b, 0.5), 11.5)::numeric, 2);
+    end if;
+    k := 1 + floor(random() * 6)::int;
+    insert into fc_bathers as p (member_id, a, b)
+    values (v.id,
+      coalesce(na, (array[3.4, 6.9, 6.8, 11.9, 8.9, 2.0])[k] + round((random() * 0.8 - 0.4)::numeric, 2)),
+      coalesce(nb, (array[7.0, 5.6, 1.2,  6.0, 8.2, 11.0])[k] + round((random() * 0.8 - 0.4)::numeric, 2)))
+    on conflict (member_id) do update
+       set a = coalesce(na, p.a), b = coalesce(nb, p.b), seen_at = now(),
+           came_at = case when p.seen_at > now() - interval '45 seconds' then p.came_at else now() end
+     where na is not null or p.seen_at < now() - interval '10 seconds';   -- 가만히 있으면 10초에 한 번만 적는다
+  end if;
+
+  select coalesce(json_agg(o), '[]'::json) into people from v_bathers o;
+  select coalesce(json_agg(json_build_object('id', c.id, 'nick_key', m.nick_key, 'body', c.body,
+           'age', round(extract(epoch from now() - c.created_at) * 1000)) order by c.id), '[]'::json),
+         md5(people::text || coalesce(string_agg(c.id::text, ',' order by c.id), ''))
+    into chats, r
+    from fc_chats c join fc_members m on m.id = c.member_id
+   where c.created_at > now() - interval '8 seconds'
+     and (m.banned_until is null or m.banned_until <= now());
+  if r = p_rev then return json_build_object('rev', r); end if;
+  return json_build_object('rev', r, 'online', people, 'chats', chats);
+end $$;
+
+-- 한마디. 인사를 마친 사람만, 예순 자까지, 1초에 한 번, 30초에 열 번까지.
+create or replace function fc_say(p_token uuid, p_body text)
+returns bigint language plpgsql security definer
+set search_path = public, extensions as $$
+declare v fc_members; b text; new_id bigint;
 begin
   v := fc_auth(p_token);
-  if p_spot is not null and not (p_spot = any (fc_spots())) then raise exception 'BAD_SPOT'; end if;
-  insert into fc_presence as p (member_id, spot)
-  values (v.id, coalesce(p_spot, (fc_spots())[1 + floor(random() * array_length(fc_spots(), 1))::int]))
-  on conflict (member_id) do update
-     set spot    = coalesce(p_spot, p.spot),
-         came_at = case when p.seen_at > now() - interval '45 seconds' then p.came_at else now() end,
-         seen_at = now();
-  return (select coalesce(json_agg(o), '[]'::json) from v_online o);
+  if v.greeted_at is null then raise exception 'NEED_GREET'; end if;
+  b := btrim(regexp_replace(coalesce(p_body, ''), '[[:space:][:cntrl:]]+', ' ', 'g'));
+  if b = '' then raise exception 'CHAT_EMPTY'; end if;
+  if char_length(b) > 60 then raise exception 'CHAT_LONG'; end if;
+  perform pg_advisory_xact_lock(hashtext('fc_say'), v.id::int);
+  if exists (select 1 from fc_chats where member_id = v.id and created_at > now() - interval '1 second')
+     or (select count(*) from fc_chats where member_id = v.id and created_at > now() - interval '30 seconds') >= 10
+  then raise exception 'CHAT_FAST'; end if;
+  delete from fc_chats where created_at < now() - interval '1 day';
+  insert into fc_chats (member_id, body) values (v.id, b) returning id into new_id;
+  return new_id;
 end $$;
 
 -- 나가기. 마지막 자리는 남겨둔다.
@@ -80,7 +132,7 @@ create or replace function fc_leave(p_token uuid)
 returns void language plpgsql security definer
 set search_path = public, extensions as $$
 begin
-  update fc_presence p set seen_at = now() - interval '1 day'
+  update fc_bathers p set seen_at = now() - interval '1 day'
     from fc_members m where m.token = p_token and p.member_id = m.id;
 end $$;
 
@@ -98,9 +150,10 @@ begin
 end $$;
 
 -- 뷰 안에서 부르는 함수는 보는 사람에게도 실행 권한이 있어야 한다. 읽는 표가 없어 열어둬도 된다.
-grant execute on function fc_is_owner(fc_members), fc_color_of(fc_members), fc_colors(), fc_spots() to anon, authenticated;
-grant select on v_online to anon, authenticated;
-grant execute on function fc_ping(uuid,text) to anon, authenticated;
+grant execute on function fc_is_owner(fc_members), fc_color_of(fc_members), fc_colors() to anon, authenticated;
+grant select on v_bathers to anon, authenticated;
+grant execute on function fc_bath(uuid,real,real,text) to anon, authenticated;
+grant execute on function fc_say(uuid,text) to anon, authenticated;
 grant execute on function fc_leave(uuid) to anon, authenticated;
 grant execute on function fc_set_color(uuid,text) to anon, authenticated;
 notify pgrst, 'reload schema';

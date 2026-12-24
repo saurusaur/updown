@@ -507,6 +507,26 @@ dialog::backdrop{
   background:rgb(15 22 38/.62);}
 .bath-names .own{color:#ffd83a;}
 .bath-names .me{background:#d42121;padding:0 4px;}
+/* 게시판 그림 위에 얹은 투명 단추. 위치와 모양은 그림에 맞춰 스크립트가 정한다 */
+.board-btn{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;}
+.board-btn:hover{background:rgb(255 255 255/.22);}
+.board-btn:focus-visible{outline:none;background:rgb(255 255 255/.45);}
+.bath-stage canvas:focus-visible{outline:3px solid var(--blue-ink);outline-offset:-3px;}
+.bath-names .say{z-index:2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;width:max-content;
+  padding:3px 6px;background:#fff;color:#0f1626;border:2px solid #0f1626;}
+.bath-names .say::after{content:'';position:absolute;left:var(--tail,50%);bottom:-6px;width:6px;height:6px;
+  margin-left:-3px;background:#fff;border:solid #0f1626;border-width:0 2px 2px 0;}
+/* 채팅. 접혀 있을 땐 아이콘만, 누르면 왼쪽으로 입력칸이 펼쳐진다 */
+.bath-say{position:absolute;right:var(--s2);bottom:var(--s2);z-index:3;display:flex;gap:6px;
+  justify-content:flex-end;max-width:calc(100% - var(--s4));line-height:1;}
+.bath-say.open{left:var(--s2);}
+.say-box{flex:1;min-width:0;display:flex;gap:6px;}
+.say-box input{flex:1;min-width:0;height:44px;padding:0 var(--s3);background:var(--card);}
+.say-box .btn{flex:none;min-height:44px;}
+.say-btn{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;cursor:pointer;
+  background:var(--card);color:var(--ink);border:var(--bd);}
+.say-btn svg{width:24px;height:22px;display:block;shape-rendering:crispEdges;}
+.say-btn[aria-expanded="true"]{background:var(--yolk);color:#141414;border-color:#141414;}
 .bath-foot{padding:var(--s2) var(--s3);border-top:var(--bd);}
 .bath-foot p{margin:0;word-break:keep-all;}
 .bath-foot summary{cursor:pointer;min-height:32px;display:flex;align-items:center;
@@ -517,6 +537,11 @@ dialog::backdrop{
   font:400 var(--t-meta)/1.5 var(--font-body);}
 .bath-foot dt{color:var(--grey);}
 .bath-foot dd{margin:0;overflow-wrap:anywhere;}
+#memberOne .foot,#memberBody .foot{display:flex;gap:var(--s2);flex-wrap:wrap;}
+#cfMsg{white-space:pre-line;}
+.board-item{border-top:2px dashed var(--grey-line);padding-top:var(--s3);margin-top:var(--s3);}
+.board-item:first-child{border-top:0;padding-top:0;margin-top:0;}
+.board-item .body{white-space:pre-wrap;overflow-wrap:anywhere;}
 #charPic{display:block;width:144px;height:132px;margin:0 auto;image-rendering:pixelated;
   background:var(--bg);border:var(--bd);}
 .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s2);}
@@ -555,11 +580,23 @@ dialog::backdrop{
           <button class="btn btn--sm" type="button" id="charBtn">내 캐릭터</button>
         </div>
         <div class="bath-stage" id="bathStage">
-          <canvas id="bathRoom" width="369" height="263" role="img" aria-label="온라인 목욕탕"></canvas>
+          <canvas id="bathRoom" width="369" height="263" role="application" tabindex="0" aria-label="온라인 목욕탕"></canvas>
+          <button class="board-btn" type="button" id="boardBtn" aria-label="게시판 열기"></button>
           <div class="bath-names" id="bathNames" aria-hidden="true"></div>
+          <form class="bath-say" id="sayForm">
+            <div class="say-box" id="sayBox" hidden>
+              <input type="text" id="sayIn" maxlength="60" autocomplete="off" enterkeyhint="send"
+                     placeholder="한마디 하기" aria-label="한마디 하기">
+              <button class="btn btn--primary" type="submit">보내기</button>
+            </div>
+            <button class="say-btn" type="button" id="sayBtn" aria-expanded="false" aria-controls="sayBox" aria-label="채팅">
+              <svg viewBox="0 0 12 11" fill="currentColor" aria-hidden="true"><path d="M1 0h10v1h1v6h-1v1H6v1H5v1H4v1H3V8H1V7H0V1h1zM3 3v2h1V3zm2.5 0v2h1V3zM8 3v2h1V3z" fill-rule="evenodd"/></svg>
+            </button>
+          </form>
         </div>
         <div class="bath-foot">
           <p class="t-meta" id="bathNote"></p>
+          <div class="sr" id="bathLog" role="log" aria-live="polite"></div>
           <details id="bathWho" hidden><summary>지금 있는 사람</summary><dl id="bathList"></dl></details>
         </div>
       </div>
@@ -695,8 +732,7 @@ dialog::backdrop{
   <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
   <h2>이름표 달기</h2>
   <p class="t-meta">구경은 이름표 없이도 되지만, 공감이나 주접은 이름이 있어야 해요.<br>
-     처음 보는 이름이면 새로 만들고, 쓰시던 이름이면 비번으로 들어옵니다.
-     <span id='nickBath' hidden><br>이름표를 달고 페이지를 보는 동안에는 온라인 목욕탕에 이름이 보여요.</span></p>
+     처음 보는 이름이면 새로 만들고, 쓰시던 이름이면 비번으로 들어옵니다.</p>
   <div class="body">
     <div class="field">
       <label for="nickIn">뭐라고 불러드릴까요?</label>
@@ -715,6 +751,12 @@ dialog::backdrop{
               style="margin-top:var(--s2);align-self:start">비번 까먹었어요</button>
     </div>
   </div>
+  <div class="field" id="nickBath" style="margin-top:var(--s4)" hidden>
+    <span class="field-label" id="nickColorL">최애 컬러</span>
+    <div class="swatches" id="nickColors" role="radiogroup" aria-labelledby="nickColorL"></div>
+    <span class="hint" id="nickColorNote"></span>
+    <span class="hint">이름표를 달고 페이지를 보는 동안에는 온라인 목욕탕에 이름이 보여요.</span>
+  </div>
   <div class="actions">
     <button class="btn" value="cancel" type="submit">그냥 구경할래요</button>
     <button class="btn btn--primary" value="ok" type="submit" id="nickOk">들어가기</button>
@@ -731,16 +773,29 @@ dialog::backdrop{
       <div class="swatches" id="charColors" role="radiogroup" aria-labelledby="charColorL"></div>
       <span class="hint" id="charNote"></span>
     </div>
-    <div class="field">
-      <span class="field-label" id="charSpotL">어디에 있을까요?</span>
-      <div class="chips" id="charSpots" role="radiogroup" aria-labelledby="charSpotL"></div>
-    </div>
   </div>
   <div class="actions">
     <button class="btn" value="cancel" type="submit">취소</button>
     <button class="btn btn--primary" value="ok" type="submit">이걸로 할게요</button>
   </div>
 </form></dialog>
+
+<dialog id="dlgBoard"><div class="sheet">
+  <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
+  <h2>게시판</h2>
+  <div class="tabs" role="tablist" aria-label="게시판">
+    <button class="tab" type="button" role="tab" id="boardTabN" data-tab="notice" aria-controls="boardBody">공지사항</button>
+    <button class="tab" type="button" role="tab" id="boardTabQ" data-tab="qna" aria-controls="boardBody">Q&amp;A</button>
+  </div>
+  <div id="boardBody" role="tabpanel" aria-labelledby="boardTabN"></div>
+  <div class="actions"><button class="btn btn--primary" type="button" id="boardMore">더 보기</button></div>
+</div></dialog>
+
+<dialog id="dlgMember"><div class="sheet">
+  <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
+  <h2>회원 정보</h2>
+  <div class="body" id="memberOne"></div>
+</div></dialog>
 
 <dialog id="dlgPin"><form method="dialog" class="sheet">
   <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
@@ -931,12 +986,12 @@ const fr=(v,s)=>{const r=v%s;return r<0?r+s:r;};
 const ROOMS={
  day:{back:'#5ac8e0',back2:'#4ebcd6',shade:'#27305f',light:'#fffdf2',edge:'#25365a',
    stone:'#a9b4b8',joint:'#6d8286',marble:'#ece2d8',gran:'#ab8f86',outer:'#f3efe9',teal:'#3aa79b',water:'#63cfc4',
-   blue:'#2c56b8',cold:'#5aaeea',navy:'#2743a0',bowl:'#3f6fe0',wood:'#c98450',heat:'#e8603c',lam:'#d9bfa6',shelf:'#dc8750',
+   blue:'#2c56b8',cold:'#5aaeea',navy:'#2743a0',bowl:'#3f6fe0',wood:'#c98450',brown:'#d9a873',heat:'#e8603c',lam:'#d9bfa6',
    white:'#f6f7f8',steel:'#b9c4cf',glass:'#9fe0dc',win:'#c4ecfb',red:'#d8262c',logo:'#2196dd',mat:'#2f9d62',p1:'#f29ab4',p2:'#7cc4ee',mint:'#8fd6c4',iron:'#59606e',
    sw:'#aeb6bd',vm:'#e3e9e1',vl:'#8fb09b',rw:'#e2dcd4',rb:'#a8714c',rg:'#878d92',fa:'#7fa08e',fb:'#a3aaa0',fc:'#5f7d72',fj:'#d3cabb',brick:'#c0492f',log:'#c08a63',lt:'#dcae88',hat:'#b06a38'},
  night:{back:'#0b1026',back2:'#0e1530',shade:'#070b24',light:'#cfe6ff',edge:'#050919',
    stone:'#46547e',joint:'#2c3860',marble:'#6d7aa8',gran:'#574c74',outer:'#7f8bb8',teal:'#1f7f8c',water:'#2fb0b4',
-   blue:'#24439c',cold:'#3a86d8',navy:'#1d2f82',bowl:'#3560d8',wood:'#9c5a44',heat:'#ff6a3c',lam:'#5d5478',shelf:'#8a5a5e',
+   blue:'#24439c',cold:'#3a86d8',navy:'#1d2f82',bowl:'#3560d8',wood:'#9c5a44',brown:'#7d5a58',heat:'#ff6a3c',lam:'#5d5478',
    white:'#aab6da',steel:'#7886b0',glass:'#5fc0d0',win:'#1a2a60',red:'#ff5c5c',logo:'#4fa9ff',mat:'#25745a',p1:'#c56a98',p2:'#4f86d0',mint:'#4f9a96',iron:'#343b5a',
    sw:'#6b769c',vm:'#96a3bd',vl:'#4f7a86',rw:'#8f94b4',rb:'#7a5148',rg:'#525c7e',fa:'#476a78',fb:'#5c6888',fc:'#354f66',fj:'#7f88a8',brick:'#93393a',log:'#8a6054',lt:'#a87c6c',hat:'#7c4a3c'}};
 
@@ -949,24 +1004,46 @@ const COLORS=[
  ['green','때수건초록','#3fae5a'],['brown','식혜갈색','#a87350'],['stone','돌멩이','#8a93a3'],['white','수건흰색','#f4f6f8']];
 const colorOf=k=>k==='owner'?OWNER:(COLORS.find(c=>c[0]===k)||COLORS[6])[2];
 
-/* ---------- 자리 ---------- [a,b,z,종류] 종류: w=물속 s=앉기 */
-const SPOTS={
- /* 고온탕 첫 자리는 사장님 자리로 비워둔다 */
- hot:{name:'고온탕',slots:[[4.1,7.5,.66,'w'],[2.95,5.5,.66,'w'],[2.95,9.05,.66,'w'],[4.1,5.6,.66,'w'],[2.95,7.5,.66,'w']]},
- warm:{name:'온탕',slots:[[7.5,5.0,.66,'w'],[6.3,6.3,.66,'w'],[7.5,6.4,.66,'w'],[6.4,5.1,.66,'w']]},
- bowl:{name:'바가지탕',slots:[[6.9,9.7,.48,'w']]},
- cold:{name:'냉탕',slots:[[7.9,1.2,.62,'w'],[5.9,1.1,.62,'w'],[6.9,1.2,.62,'w']]},
- sauna:{name:'사우나',slots:[[1.35,.55,.6,'s'],[2.65,.55,.6,'s'],[3.9,.55,.6,'s'],[2.75,2.35,.5,'s']]},
- chair:{name:'멍 의자',slots:[[6.0,3.12,.45,'s'],[7.3,3.12,.45,'s']]},
- wash:{name:'씻는 자리',slots:[[1.3,9.9,.35,'s'],[1.3,8.1,.35,'s'],[9.0,5.2,.35,'s'],[1.3,4.4,.35,'s'],[9.0,6.6,.35,'s']]},
- rest:{name:'평상',slots:[[11.8,4.9,.42,'s'],[12.0,6.9,.42,'s'],[11.7,5.9,.42,'s'],[12.5,9.1,0,'s'],[11.2,11.4,0,'s'],[12.3,2.6,0,'s'],[4.6,10.9,0,'s']]}};
+/* ---------- 방 안의 땅 ----------
+   어디든 걸어갈 수 있다. at 은 그 위치의 높이와 물인지, settle 은 멈춰 설 수 있는 가장 가까운 곳. */
+/* 탕 : 이름, a0,a1,b0,b1, 테두리 두께, 테두리 높이, 물 높이 */
+const TUBS=[['고온탕',2.1,4.95,4.5,9.8,.3,.85,.66],['온탕',5.4,8.4,3.95,7.1,.28,.85,.66],['냉탕',5.1,9.0,0,2.35,.26,.8,.62]];
+const BOWL={name:'바가지탕',a:6.9,b:9.7,r:.8,out:1.12,h:.62,w:.48};
+/* 앉는 곳 : 이름, a0,a1,b0,b1, 높이, 멈출 때 들어가는 범위 */
+const SEATS=[['사우나',0,4.6,0,1.05,.6,[.75,4.0,.55,.55]],['평상',11.05,12.85,4.1,7.7,.42,[11.5,12.4,4.6,7.2]],
+ ['멍 의자',5.65,6.37,2.7,3.45,.46,[6.0,6.0,3.12,3.12]],['멍 의자',6.95,7.67,2.7,3.45,.46,[7.3,7.3,3.12,3.12]],
+ ['사우나',2.35,3.15,1.95,2.75,.48,[2.75,2.75,2.35,2.35]]];
+/* 못 서는 것 : a0,a1,b0,b1,높이. 지나갈 때는 폴짝 넘어간다 */
+const SOLID=[[.0,1.43,1.2,3.1,1.12],[0,2.08,3.16,3.3,.62],[3.35,4.75,3.16,3.3,.62],[4.61,4.75,0,3.3,.5],[0,.6,3.5,12,.62],
+ [9.45,10.05,4.2,7.5,.6],[10.05,10.2,0,7.6,.8],[10.05,10.2,9.15,12,.8],[9.28,9.85,9.28,11.5,.9],[10.05,10.95,1.3,2.1,1.3],[10.05,11.1,2.9,3.5,.1],[12.26,12.94,10.86,11.54,.1]];
+const inBox=(a,b,q,o,p)=>a>q[o]-p&&a<q[o+1]+p&&b>q[o+2]-p&&b<q[o+3]+p;
+function at(a,b){
+ for(const t of TUBS) if(inBox(a,b,t,1,0)) return inBox(a,b,t,1,-t[5])?{z:t[7],water:true,name:t[0]}:{z:t[6],name:t[0]};
+ const d=Math.hypot(a-BOWL.a,b-BOWL.b); if(d<BOWL.out) return d<BOWL.r?{z:BOWL.w,water:true,name:BOWL.name}:{z:BOWL.h,name:BOWL.name};
+ for(const q of SEATS) if(inBox(a,b,q,1,0)) return {z:q[5],name:q[0]};
+ const inn=a<4.75&&b<3.3?'사우나':a>10.1?'탈의실':'욕실';
+ for(const q of SOLID) if(inBox(a,b,q,0,0)) return {z:q[4],name:inn};
+ return {z:inn==='사우나'?.05:0,name:inn}; }
+function settle(a,b){
+ for(let n=0;n<4;n++){
+  a=clamp(a,.6,12.9); b=clamp(b,.5,11.5); let hit=false;
+  for(const t of TUBS) if(inBox(a,b,t,1,0)){ const m=t[5]+.42; return [clamp(a,t[1]+m,t[2]-m),clamp(b,t[3]+m,t[4]-m)]; }
+  if(Math.hypot(a-BOWL.a,b-BOWL.b)<BOWL.out) return [BOWL.a,BOWL.b];
+  for(const q of SEATS) if(inBox(a,b,q,1,0)) return [clamp(a,q[6][0],q[6][1]),clamp(b,q[6][2],q[6][3])];
+  for(const q of SOLID) if(inBox(a,b,q,0,.33)){ hit=true;
+   const c=[[q[0]-.35,b],[q[1]+.35,b],[a,q[2]-.35],[a,q[3]+.35]].filter(p=>p[0]>=.6&&p[0]<=12.9&&p[1]>=.5&&p[1]<=11.5);
+   c.sort((u,v)=>Math.hypot(u[0]-a,u[1]-b)-Math.hypot(v[0]-a,v[1]-b)); if(c[0]) [a,b]=c[0]; }
+  if(!hit) break; }
+ return [a,b]; }
 
 const LOGO=['##### ##### r.r.r #..# #####','....# #...# r.r.r #..# #...#','....# #...# r.r.r #### #...#','..... #...# r.r.r #..# #...#','##### #...# r.r.r #..# #...#','##### ##### r.r.r #..# #####'];
 const SAUNA=['### ### # # ##. ###','#.. # # # # # # # #','### ### # # # # ###','..# # # # # # # # #','### # # ### # # # #'];
 
+const BOARD=['.####..#.#....#....#..#####.#..','....#..#.#....#....#...#.#..#..','....#.##.#...#.#...#...#.#..##.','...#...#.#...#.#...#...#.#..#..','..#....#.#..#...#..#..#####.#..','.#.....#.#..#...#..#...........','.......#.#.........#...#.......','.......#.#.........#...######..'];
+
 /* ---------- 방 굽기 ---------- */
 function bake(mode){
- const S=14, Hz=16, P=ROOMS[mode], sa=4.75, sb=3.3, /* 사우나실 크기 */ px=1/S;
+ const S=14, Hz=16, P=ROOMS[mode], BD=[10.35,13.25,.8,3.1], /* 게시판 */ sa=4.75, sb=3.3, /* 사우나실 크기 */ px=1/S;
  const W=Math.ceil(25.9*S)+6, ox=Math.round(12.2*S)+3, oy=Math.round(3.55*Hz)+Math.round(S*1.1), H=Math.ceil(oy+25.4*S/2+.5*Hz)+5;
  const N=W*H, dep=new Float32Array(N).fill(-99), id=new Int16Array(N), face=new Uint8Array(N), mat=new Array(N).fill(null), L=new Float32Array(N), wa=new Float32Array(N), wb=new Float32Array(N), wz=new Float32Array(N);
  let cur=0; const occ=[];
@@ -1101,10 +1178,13 @@ function bake(mode){
  box(9.45,10.05,4.2,7.5,0,.6,'gran',{top:['gran',.14]}); box(10.05,10.2,0,7.6,0,.8,'marble',{top:['white',.08]}); box(10.05,10.2,9.15,12,0,.8,'marble',{top:['white',.08]});
  box(9.3,9.85,10.8,11.5,0,1.1,'mint',{top:['mint',.12],right:(a,b,z)=>(b-11.15)**2+(z-.72)**2<.045?['white',.2]:['mint',0]});
  cyl(9.55,9.55,.27,0,.75,(a,b,z)=>['p2',fr(z,.15)<1/Hz?-.16:.04],{top:['p2',.16]}); cyl(9.55,10.2,.27,0,.6,(a,b,z)=>['p1',fr(z,.15)<1/Hz?-.16:.04],{top:['p1',.16]});
- /* 탈의실 : 바구니 칸, 평상, 제빙기, 체중계 */
- const bask=['p1','p2','mint','red','cold','teal','p1'];
- box(10.45,13.35,0,.7,0,2.3,'shelf',{top:['shelf',.1],left:(a,b,z)=>{ const u=fr(a-10.45,.58), v=fr(z,.46), c=Math.floor((a-10.45)/.58)*3+Math.floor(z/.46)*5; if(u<.09||v<.07) return ['shelf',.08]; return v<.33&&(c%4!==3)?[bask[c%7],v>.27?.14:0]:['shelf',-.24]; }});
- cur++; box(11.1,11.4,.15,.45,2.3,2.5,'white',{shadow:false}); box(11.05,11.45,.1,.5,2.5,2.85,'mat',{shadow:false});
+ /* 탈의실 : 게시판, 평상, 제빙기, 체중계 */
+ /* 게시판 : 나무 틀, 이름판, 압정으로 꽂은 종이들 */
+ const paper=[[10.62,11.3,1.2,2.12,'white'],[11.45,12.0,1.42,2.1,'p1'],[11.5,12.05,.98,1.3,'mint'],[12.2,12.95,1.28,2.12,'white']];
+ box(BD[0],BD[1],0,.14,BD[2],BD[3],'wood',{shadow:false,top:['wood',.2],left:(a,b,z)=>{ const e=Math.min(a-BD[0],BD[1]-a,(z-BD[2])*Hz/S,(BD[3]-z)*Hz/S); if(e<.13) return ['wood',e<px?-.1:.06];
+   if(z>2.24){ const c=Math.floor((a-BD[0]-.43)*S), k=Math.floor((BD[3]-.19-z)*Hz); if(z<2.24+1/Hz) return ['wood',-.12]; return bit(BOARD,c,k)==='#'?['white',.3]:['navy',-.02]; }
+   for(const [p0,p1,z0,z1,m] of paper) if(a>p0&&a<p1&&z>z0&&z<z1){ if(z1-z<.13&&Math.abs(a-(p0+p1)/2)<.08) return ['red',.05]; const row=Math.floor((z1-z)*Hz); return m!=='mint'&&row>3&&row%3===1&&a>p0+.12&&a<p1-.12-(row%2?.15:0)?['steel',-.05]:[m,.12]; }
+   return ['brown',((Math.floor(a*S)*7+Math.floor(z*Hz)*13)%11<2)?-.08:.04]; }});
  box(11.05,12.85,4.1,7.7,.12,.42,'wood',{top:planks('wood',.36,1),left:['wood',.02]}); box(12.55,12.8,7.4,7.65,0,.12,'wood',{shadow:false}); box(12.55,12.8,4.15,4.4,0,.12,'wood',{shadow:false});
  box(10.25,10.95,1.3,2.1,0,1.3,'white',{top:['white',.12],left:(a,b,z)=>z>.55&&z<.95&&a>10.38&&a<10.82?['cold',.1]:['white',.05]});
  box(10.5,11.1,2.9,3.5,0,.1,'steel'); box(10.5,10.6,3.15,3.25,.1,1.15,'steel',{shadow:false}); box(10.45,10.68,2.98,3.42,1.15,1.4,'white',{shadow:false});
@@ -1140,7 +1220,11 @@ function bake(mode){
    gl(sb-.05,0,2.0,.62,2.22,.2); gl(2.2,5.26,8.82,.95,1.7,.14); }
   const o=i*4; base[o]=c[0];base[o+1]=c[1];base[o+2]=c[2];base[o+3]=255;
   const mm=mat[g]; if(mm==='water'||mm==='cold'&&wz[g]<.7&&face[g]===0||mm==='bowl'||mm==='fall') wet.push([i,wa[g],wb[g],wz[g],mm==='fall'?2:mm==='water'?1:0,c]); }
- return {W,H,S,Hz,ox,oy,base,depth,wet,P,pal,X,Y,steam:[(f0+f1)/2,fb,1.15]}; }
+ return {W,H,S,Hz,ox,oy,base,depth,wet,P,pal,X,Y,steam:[(f0+f1)/2,fb,1.15],
+  board:[[BD[0],BD[3]],[BD[1],BD[3]],[BD[1],BD[2]],[BD[0],BD[2]]].map(([a,z])=>[X(a,.14),Y(a,.14,z)]),
+  /** 화면의 한 점이 방 안 어디인지. 벽이나 물건 옆면을 누르면 그 앞 바닥 */
+  pick(x,y){ x=Math.floor(x); y=Math.floor(y); if(x<0||y<0||x>=W||y>=H) return null; const i=y*W+x; if(!mat[i]) return null;
+   return face[i]===0?[wa[i],wb[i]]:face[i]===1?[wa[i],wb[i]+.5]:[wa[i]+.5,wb[i]]; }}; }
 
 /* ---------- 캐릭터 ---------- */
 const SH={}; for(const k in MASKS){ const m=MASKS[k], w=m.w,h=m.h,b=new Uint8Array(w*h); m.rows.forEach((r,y)=>{ for(let i=0;i<r.length;i+=2) b.fill(1,y*w+r[i],y*w+r[i+1]); }); SH[k]={w,h,b}; }
@@ -1186,6 +1270,7 @@ function pose(c,t,still){
  const per=4.5+(s*1.7)%4, ph=fr(t+s*1.37,per); let p=c.jump!=null&&t-c.jump<1.25?t-c.jump:ph;
  if(p>=0&&p<1.25){ if(p<.16) sy=1-.3*Math.sin(p/.16*Math.PI/2); else if(p<.56){ const k=(p-.16)/.4; up=Math.sin(k*Math.PI)*.62; sy=1+.22*Math.cos(k*Math.PI*.9); sway=.07*Math.cos(k*Math.PI); } else { const k=p-.56; sy=1-.34*Math.exp(-k*5.2)*Math.cos(k*21); sway=.06*Math.exp(-k*4)*Math.sin(k*19); } }
  return {sx:1/Math.sqrt(sy)*(sy<1?1.02:1),sy,sway,up,blink:fr(t*1+s*3.1,3.7)<.13}; }
+const s0=c=>(c.seed||0)%1;
 function frame(R,out,chars,t,still){
  const {W,H,S,Hz,base,depth,wet,pal}=R; out.set(base);
  /* 물결 */
@@ -1200,6 +1285,8 @@ function frame(R,out,chars,t,still){
    if(wat){ if(q>1&&q<1.45){ const w2=[255,255,255], k=.7; out[o]+=(w2[0]-out[o])*k;out[o+1]+=(w2[1]-out[o+1])*k;out[o+2]+=(w2[2]-out[o+2])*k; } }
    else if(q<1){ const w2=pal.shade||[20,20,50], k=.34; out[o]+=(w2[0]-out[o])*k;out[o+1]+=(w2[1]-out[o+1])*k;out[o+2]+=(w2[2]-out[o+2])*k; } }
   sprite(out,W,H,{x,y,w,type:c.type||'a',color:c.color,flip:c.flip,sx:p.sx,sy:p.sy,sway:p.sway,blink:p.blink,sweat:c.sweat,clip:wat?Math.round(gy+w*.06):0,depth:d0+.75,look:0},depth);
+  /* 탕에 들어가고 나올 때 튀는 물방울 */
+  const sp=c.splash==null?9:t-c.splash; if(!still&&sp>=0&&sp<.6) for(let n=0;n<10;n++){ const q=n/10*6.283+s0(c), px=Math.round(x+Math.cos(q)*(w*.35+sp*26)), py=Math.round(gy+Math.sin(q)*(w*.14+sp*9)-(52-n%3*9)*sp+98*sp*sp); for(let v=0;v<2;v++) for(let u=0;u<(sp<.35?2:1);u++){ if(px+u<0||py+v<0||px+u>=W||py+v>=H) continue; const o=((py+v)*W+px+u)*4, k=v?[150,225,240]:[255,255,255]; out[o]=k[0];out[o+1]=k[1];out[o+2]=k[2]; } }
   pos.push({c,x,y:y-w*(c.type==='b'?1:.74)*p.sy,top:gy+sink-w*(c.type==='b'?1:.74)}); }
  /* 김 */
  const src=[[3.4,5.4,.9],[3.1,7.2,.9],[3.7,8.9,.9],[6.6,5.4,.9],[7.2,6.4,.9],R.steam,[6.9,9.7,.7]];
@@ -1207,7 +1294,7 @@ function frame(R,out,chars,t,still){
 
   for(let k=0;k<3;k++){ const ph=fr(tt+k*.9,2.7)/2.7, r=(1.5+ph*3.2)*S/14*(1), cx=x+Math.sin(tt*2+k*2)*3+(k-1)*3, cy=y0-6-ph*S*1.7; const al=(1-ph)*.55; for(let yy=Math.floor(cy-r);yy<=cy+r;yy++) for(let xx=Math.floor(cx-r);xx<=cx+r;xx++){ if(xx<0||yy<0||xx>=W||yy>=H||(xx+.5-cx)**2+(yy+.5-cy)**2>r*r) continue; const o=(yy*W+xx)*4; { out[o]+=(255-out[o])*al*.6;out[o+1]+=(255-out[o+1])*al*.6;out[o+2]+=(255-out[o+2])*al*.6; } } } });
  return pos; }
-return {COLORS,OWNER,SPOTS,colorOf,bake,frame,sprite,pose}; })();
+return {COLORS,OWNER,at,settle,colorOf,bake,frame,sprite,pose}; })();
 </script>
 <script>
 /* ===================================================================
@@ -1438,7 +1525,9 @@ const ERR={
   NOT_RESETTER:'비번 리셋은 범쨩만 할 수 있어요.',
   OWNER_COLOR:'노랑은 사장님만 쓰는 색이라 바꿀 수 없어요.',
   BAD_COLOR:'그 색은 고를 수 없어요. 다른 색으로 해주세요.',
-  BAD_SPOT:'거기에는 자리가 없어요.',
+  CHAT_EMPTY:'할 말을 적어주세요.',
+  CHAT_LONG:'한마디는 예순 자까지예요.',
+  CHAT_FAST:'조금만 천천히 말해주세요.',
   NO_SERVER:'이 기기에만 저장되는 모드에서는 안 되는 기능이에요.',
 };
 /** 서버가 올린 코드를 사람 말로. 모르는 코드면 원문을 그대로 보여준다. */
@@ -1550,13 +1639,14 @@ const ApiSupabase={
   ackWarning(id){ return SB.rpc('fc_ack_warning',{p_token:this.token,p_id:id}); },
   clearReport(id){ return SB.rpc('fc_admin_clear_report',{p_token:this.token,p_id:id}); },
   /* 온라인 목욕탕. 이름표가 없거나 풀렸으면 구경만 한다 */
-  async online(spot){
+  async online(to,rev){
     if(this.token&&Me.row&&!Me.banned){
-      try{ return asList(await SB.rpc('fc_ping',{p_token:this.token,p_spot:spot||null})); }
-      catch(e){ if(spot||!/^(NO_SESSION|BANNED)$/.test(e.message)) throw e; }
+      try{ return await SB.rpc('fc_bath',{p_token:this.token,p_a:to?to[0]:null,p_b:to?to[1]:null,p_rev:rev||null}); }
+      catch(e){ if(to||!/^(NO_SESSION|BANNED)$/.test(e.message)) throw e; }
     }
-    return asList(await SB.sel('v_online'));
+    return await SB.rpc('fc_bath',{p_rev:rev||null});
   },
+  say(t){ return SB.rpc('fc_say',{p_token:this.token,p_body:t}); },
   setColor(c){ return SB.rpc('fc_set_color',{p_token:this.token,p_color:c}); },
   /* 창을 닫는 중에도 나가야 해서 keepalive. 못 가도 45초 뒤에는 서버가 뺀다 */
   leave(){ if(this.token) SB.call('/rest/v1/rpc/fc_leave',
@@ -1577,11 +1667,15 @@ const ApiDoc={
     return Me.row; },
   async refresh(){ /* watch 가 알아서 채운다 */ },
   /* 서버가 없으면 방에는 나 혼자다 */
-  async online(spot){
-    const ls=(k,v)=>{ try{ if(v) localStorage.setItem(k,v); return localStorage.getItem(k); }catch(e){ return v||null; } };
-    const s=ls('udfc.spot',spot)||'hot', own=meIsOwner();
-    return Me.row?[{nick:Me.nick,nick_key:myKey(),color:own?'owner':ls('udfc.color')||'sky',spot:s,is_owner:own}]:[];
+  _pos:[3.4,7], _says:[],
+  async online(to){
+    if(to) this._pos=to;
+    let c=null; try{ c=localStorage.getItem('udfc.color'); }catch(e){}
+    const own=meIsOwner(), now=Date.now();
+    return {rev:null, online:Me.row?[{nick:Me.nick,nick_key:myKey(),color:own?'owner':c||'sky',is_owner:own,a:this._pos[0],b:this._pos[1]}]:[],
+      chats:this._says.filter(m=>now-m.at<8000).map(m=>({id:m.at,nick_key:m.key,body:m.body,age:now-m.at}))};
   },
+  async say(t){ this._says=[...this._says.slice(-5),{key:myKey(),body:t,at:Date.now()}]; },
   async setColor(c){ try{ localStorage.setItem('udfc.color',c); }catch(e){} },
   leave(){},
   async restore(){
@@ -1889,7 +1983,7 @@ function confirmBox(title,msg,yes,no){
     const d=$('#dlgConfirm');
     $('#cfTitle').textContent=title; $('#cfMsg').textContent=msg;
     $('#cfYes').textContent=yes||'네'; $('#cfNo').textContent=no||'아니요';
-    d.onclose=()=>res(d.returnValue==='ok'); d.showModal();
+    d.returnValue=''; d.onclose=()=>res(d.returnValue==='ok'); d.showModal();
   });
 }
 /** 숫자 n칸 입력. 자동으로 다음 칸 이동, 붙여넣기/백스페이스 처리. */
@@ -1922,7 +2016,7 @@ function pinBox(n,{title,desc,warn,okLabel}){
         ins[Math.min(n-1,i+t.length)].focus();
       });
     });
-    d.onclose=()=>res(d.returnValue==='ok'?ins.map(x=>x.value).join(''):null);
+    d.returnValue=''; d.onclose=()=>res(d.returnValue==='ok'?ins.map(x=>x.value).join(''):null);
     d.showModal(); setTimeout(()=>ins[0].focus(),60);
   });
 }
@@ -2281,7 +2375,7 @@ async function reload(){ if(Api.mode==='supabase'){ try{ await Api.refresh(); re
 function openNick(){
   return new Promise(res=>{
     const d=$('#dlgNick'), inp=$('#nickIn'), pin=$('#pinIn'), err=$('#nickErr');
-    inp.value=''; pin.value=''; err.textContent='';
+    inp.value=''; pin.value=''; err.textContent=''; drawFirstColor(); d.returnValue='';
     const forgot=$('#forgotBtn');
     forgot.hidden=!canReset();
     forgot.onclick=()=>{ const n=inp.value; d.close('cancel'); askHelp(n); };
@@ -2294,7 +2388,7 @@ function openNick(){
       const p=pin.value.trim();
       if(!/^\d{4}$/.test(p)) return again('비밀번호는 숫자 네 자리로 해주세요.');
       try{
-        await Api.join(v.nick,p);
+        await Api.join(v.nick,p); await paintFirst();
         toast('입덕을 환영합니다. 오늘부터 01일째!','good');
       }catch(ex){
         if(String(ex.message)!=='NICK_TAKEN') return again(errMsg(ex));
@@ -2512,7 +2606,7 @@ async function toggleLike(p,btn){
 /* --- 공용 텍스트 입력 모달 --------------------------------------- */
 function textBox(title,desc,value,max){
   return new Promise(res=>{
-    const d=$('#dlgText'), ta=$('#txBody');
+    const d=$('#dlgText'), ta=$('#txBody'); d.returnValue='';
     $('#txTitle').textContent=title; $('#txDesc').textContent=desc||'';
     ta.value=value||''; ta.maxLength=max||500;
     d.onclose=()=>res(d.returnValue==='ok'?ta.value.trim():null);
@@ -2757,7 +2851,7 @@ function askBanDays(nick){
       box.appendChild(b);
     });
     $('#cfYes').textContent='차단할래요'; $('#cfNo').textContent='취소';
-    d.onclose=()=>res(d.returnValue==='ok'?pick:null);
+    d.returnValue=''; d.onclose=()=>res(d.returnValue==='ok'?pick:null);
     d.showModal();
   });
 }
@@ -2846,7 +2940,8 @@ function drawMembers(){
     box.appendChild(more);
   }
 }
-function memberCard(m){
+/** after: 처리한 뒤 다시 그릴 것. 회원 관리 창이면 목록, 캐릭터 팝업이면 그 카드 */
+function memberCard(m,after=loadMembers){
   {
     const w=el('div','card-wrap'), c=el('div','card');
     c.innerHTML=`<div class="rep-head">
@@ -2864,7 +2959,7 @@ function memberCard(m){
     /* 비번 리셋은 범쨩만, 서버가 있을 때만, 그리고 자기 자신은 빼고 */
     if(meIsResetter()&&canReset()&&nickKey(m.nick)!==Me.key){
       const rs=el('button','btn btn--sm',m.resetAt?'리셋 다시':'비번 리셋'); rs.type='button';
-      rs.addEventListener('click',()=>resetMemberPin(m));
+      rs.addEventListener('click',()=>resetMemberPin(m,after));
       foot.appendChild(rs);
     }
     if(!m.isAdmin){
@@ -2872,17 +2967,22 @@ function memberCard(m){
       warn.addEventListener('click',async()=>{
         const t=await textBox('경고 보내기','그분에게만 보입니다.','',150);
         if(t===null) return;
+        if(!await confirmBox('경고 보내기 — 확인',m.nick+'님에게 이 경고를 보낼까요?\n\n'+(t||'(내용 없음)')+
+          (m.warnings>=2&&!m.bannedUntil?'\n\n세 번째 경고부터는 7일 동안 저절로 차단돼요.':''),'네, 보낼게요','취소')) return;
         try{ await Api.warn(m.id,t); toast('경고를 보냈습니다','good');
-             await reload(); await loadMembers(); }
+             await reload(); await after(); }
         catch(e){ toast(errMsg(e),'bad'); }});
       foot.appendChild(warn);
       const ban=el('button','btn btn--sm btn--danger',m.bannedUntil?'차단 풀기':'계정 차단');
       ban.type='button';
       ban.addEventListener('click',async()=>{
         let days=0;
-        if(!m.bannedUntil){ days=await askBanDays(m.nick); if(days===null) return; }
+        if(!m.bannedUntil){
+          days=await askBanDays(m.nick); if(days===null) return;
+          if(!await confirmBox('계정 차단 — 확인',m.nick+'님을 '+(days<0?'영구히':days+'일 동안')+' 차단할까요?\n글과 댓글이 모두 가려지고 방에서도 나가요.','네, 차단할게요','취소')) return;
+        }else if(!await confirmBox('차단 풀기 — 확인',m.nick+'님의 차단을 풀까요?\n가려졌던 글과 댓글이 다시 보여요.','네, 풀게요','취소')) return;
         try{ await Api.ban(m.id,days); toast(days?'차단했습니다':'차단을 풀었습니다','good');
-             await reload(); await loadMembers(); }
+             await reload(); await after(); }
         catch(e){ toast(errMsg(e),'bad'); }});
       foot.appendChild(ban);
     }
@@ -2892,7 +2992,7 @@ function memberCard(m){
 }
 
 /** 남의 비번을 지우는 일이라 한 번 더 묻는다. */
-async function resetMemberPin(m){
+async function resetMemberPin(m,after=loadMembers){
   const digits=m.isAdmin?'여덟':'네';
   const ok=await confirmBox('비번 리셋 — 안전 확인',
     m.nick+'님의 비번을 지웁니다.\n'+
@@ -2906,7 +3006,7 @@ async function resetMemberPin(m){
   try{
     await Api.adminResetPin(m.id);
     toast(m.nick+'님 비번을 초기화했습니다. 리셋 코드를 전해주세요.','good');
-    await reload(); await loadMembers();
+    await reload(); await after();
   }catch(e){ toast(errMsg(e),'bad'); }
 }
 
@@ -3034,20 +3134,21 @@ async function retryBoot(){
 }
 
 /* --- 온라인 목욕탕 -----------------------------------------------
-   페이지가 보이는 동안 15초마다 출석을 부르고, 그 답으로 지금 있는
-   사람을 받아 방에 앉힌다. 누가 어떤 색인지는 서버가 정한다.
+   페이지가 보이는 동안 서버의 방(fc_bath)을 몇 초마다 들여다본다. 누가 어떤
+   색으로 어디에 있고 방금 무슨 말을 했는지 서버가 들고 있어서, 모두 같은 방을 본다.
    이 부분은 방만 다시 그린다 — 쓰던 글이 날아가지 않게 글 목록은 안 건드린다.
    그림 엔진은 위쪽 script 의 Bath. ---------------------------------- */
-const PING_MS=15000, DROP_S=.7, MOVE_S=.9;
-const Online={started:false, off:false, key:null, rows:null, seats:new Map(), chars:new Map(),
-  more:0, want:null, seq:0, fails:0, timer:0, shown:true, front:null,
-  room:null, img:null, raf:0, last:0};
+const PING_FAST=2000, PING_SLOW=6000, DROP_S=.7, WALK=5, SAY_MS=8000, SAY_MAX=60;
+const Online={started:false, off:false, key:null, rows:null, rev:null, chars:new Map(), says:new Map(), lastSay:0,
+  want:null, seq:0, fails:0, timer:0, sayTimer:0, shown:true, front:null, room:null, img:null, raf:0, last:0};
 const stillMq=matchMedia('(prefers-reduced-motion:reduce)'), darkMq=matchMedia('(prefers-color-scheme:dark)');
 const bathNow=()=>performance.now()/1000;
 const myKey=()=>Me.row?(Me.row.nickKey||Me.key):null;
 const myRow=()=>Online.rows&&Online.rows.find(r=>r.nick_key===myKey());
 const bathMode=()=>{ const t=document.documentElement.dataset.theme;
   return (t?t==='dark':darkMq.matches)?'night':'day'; };
+/* 캐릭터 모양은 사장님이 그리신 두 가지. 이름마다 하나로 정해져 있다 */
+const bathShape=(key,owner)=>owner||hash32(key)%2?'a':'b';
 
 function startOnline(){
   if(!Online.started){
@@ -3058,7 +3159,14 @@ function startOnline(){
     window.addEventListener('pagehide',()=>Api.leave());
     window.addEventListener('pageshow',e=>{ if(e.persisted) pollOnline(); });
     $('#bathRoom').addEventListener('click',tapBath);
+    $('#bathRoom').addEventListener('keydown',keyBath);
     $('#charBtn').addEventListener('click',openChar);
+    $('#sayBtn').addEventListener('click',()=>openSay($('#sayBox').hidden));
+    $('#sayIn').addEventListener('keydown',e=>{ if(e.key==='Escape') openSay(false); });
+    $('#sayForm').addEventListener('submit',e=>{ e.preventDefault(); sayBath(); });
+    $('#boardBtn').addEventListener('click',()=>openBoard());
+    $$('#dlgBoard [data-tab]').forEach(b=>b.addEventListener('click',()=>drawBoard(b.dataset.tab)));
+    $('#boardMore').addEventListener('click',boardMore);
     darkMq.addEventListener('change',()=>{ if(Online.room){ bakeBath(); paintBath(true); } });
     stillMq.addEventListener('change',()=>paintBath(true));
     if(window.IntersectionObserver) new IntersectionObserver(es=>{
@@ -3071,30 +3179,40 @@ function startOnline(){
 /** 이름표를 달거나 뗀 걸 알아채서 바로 방에 반영한다. renderMe 가 부른다. */
 function syncOnline(){
   if(!Online.started||Online.off||Online.key===myKey()) return;
-  const old=Online.key; Online.key=myKey(); Online.want=null; Online.seq++;
-  if(Online.rows){ Online.rows=Online.rows.filter(r=>r.nick_key!==old); seatOnline(); }
+  const old=Online.key; Online.key=myKey(); Online.want=null; Online.rev=null; Online.seq++;
+  if(Online.rows){ Online.rows=Online.rows.filter(r=>r.nick_key!==old); placeOnline(); }
   clearTimeout(Online.timer); Online.timer=setTimeout(pollOnline,old?800:0);
 }
 async function pollOnline(){
   clearTimeout(Online.timer);
   if(Online.off||document.hidden) return;   /* 돌아오면 visibilitychange 가 다시 부른다 */
-  Online.timer=setTimeout(pollOnline,PING_MS);
-  const n=++Online.seq, spot=Online.want;
+  const n=++Online.seq, want=Online.want; let slow;
   try{
-    const rows=await Api.online(spot);
+    const res=await Promise.race([Api.online(want,Online.rev),
+      new Promise((_,no)=>{ slow=setTimeout(()=>no(new Error('TIMEOUT')),10000); })]);
     if(n!==Online.seq) return;
-    Online.fails=0; if(Online.want===spot) Online.want=null;
-    if(!Online.room){ showBath(); bakeBath(); $('#nickBath').hidden=false; try{ localStorage.setItem('udfc.bath','1'); }catch(e){} }
-    const first=!Online.rows; Online.rows=rows; seatOnline(first);
+    if(Online.fails){ Online.fails=0; drawBathText(); }
+    if(Online.want===want) Online.want=null;
+    if(!Online.room){ showBath(); bakeBath(); try{ localStorage.setItem('udfc.bath','1'); }catch(e){} }
+    Online.rev=res.rev;
+    if(res.online){ const first=!Online.rows; Online.rows=res.online; hearBath(res.chats||[]); placeOnline(first); }
   }catch(e){
     if(n!==Online.seq) return;
     if(e.status===404){                       /* 서버에 아직 이 기능이 없다 */
-      Online.off=true; clearTimeout(Online.timer); $('#bathWrap').hidden=true;
+      Online.off=true; $('#bathWrap').hidden=true;
       try{ localStorage.removeItem('udfc.bath'); }catch(x){}
       return;
     }
-    if(spot&&Online.want===spot){ Online.want=null; toast('자리를 못 옮겼어요. 잠시 뒤에 다시 해주세요.','bad'); }
-    if(++Online.fails>=3) drawBathText();
+    Online.rev=null;
+    if(want&&Online.want===want){ Online.want=null; toast('못 움직였어요. 잠시 뒤에 다시 해주세요.','bad'); }
+    if(++Online.fails===3) drawBathText();
+  }finally{
+    clearTimeout(slow);
+    /* 누가 같이 있으면 자주, 혼자거나 끊겼으면 느긋하게 */
+    if(n===Online.seq&&!Online.off){
+      const others=Online.rows&&Online.rows.some(r=>r.nick_key!==myKey());
+      Online.timer=setTimeout(pollOnline,others&&!Online.fails?PING_FAST:PING_SLOW);
+    }
   }
 }
 function showBath(){ $('#bathWrap').hidden=false; }
@@ -3102,70 +3220,68 @@ function bakeBath(){
   Online.room=Bath.bake(bathMode());
   const cv=$('#bathRoom'); cv.width=Online.room.W; cv.height=Online.room.H;
   Online.img=cv.getContext('2d').createImageData(cv.width,cv.height);
+  /* 게시판 단추를 그림 속 게시판 모양 그대로 오려 얹는다 */
+  const p=Online.room.board, xs=p.map(q=>q[0]), ys=p.map(q=>q[1]), x0=Math.min(...xs), y0=Math.min(...ys),
+    w=Math.max(...xs)-x0, h=Math.max(...ys)-y0, pc=(v,all)=>(v/all*100).toFixed(2)+'%';
+  $('#boardBtn').style.cssText=`left:${pc(x0,cv.width)};top:${pc(y0,cv.height)};width:${pc(w,cv.width)};height:${pc(h,cv.height)};`+
+    `clip-path:polygon(${p.map(q=>pc(q[0]-x0,w)+' '+pc(q[1]-y0,h)).join(',')})`;
 }
 
-/** 서버는 어느 탕인지만 안다. 탕 안의 자리는 화면이 정하고, 한 번 앉으면 그대로 둔다.
-    고온탕 첫 자리는 사장님 자리라 비워둔다. */
-function seatOnline(first){
-  const mine=myKey(), used=new Set(), seats=new Map(), wait=[];
-  const spotOf=r=>Bath.SPOTS[r.spot]?r.spot:'rest';
-  const take=(r,spot,slot)=>{ used.add(spot+slot); seats.set(r.nick_key,{want:spotOf(r),spot,slot}); };
-  const rows=Online.rows.slice().sort((p,q)=>(q.nick_key===mine)-(p.nick_key===mine)||(!!q.is_owner)-(!!p.is_owner));
-  for(const r of rows){
-    const s=Online.seats.get(r.nick_key);
-    if(s&&s.want===spotOf(r)&&!used.has(s.spot+s.slot)) take(r,s.spot,s.slot); else wait.push(r);
-  }
-  let more=0;
-  for(const r of wait){
-    let put=false;
-    for(const spot of [spotOf(r),'rest','warm','hot',...Object.keys(Bath.SPOTS)]){
-      const slot=freeSlot(spot,used,r.is_owner);
-      if(slot>=0){ take(r,spot,slot); put=true; break; }
-    }
-    if(!put&&(r.nick_key===mine||r.is_owner)){    /* 꽉 찼어도 나와 사장님은 앉힌다 */
-      const out=[...seats].reverse().find(([k])=>k!==mine&&!Online.rows.some(q=>q.nick_key===k&&q.is_owner));
-      if(out){ seats.delete(out[0]); take(r,out[1].spot,out[1].slot); }
-    }
-    if(!put) more++;
-  }
-  Online.seats=seats; Online.more=more;
-
-  const t=bathNow(), next=new Map();
-  for(const r of rows){
-    const s=seats.get(r.nick_key); if(!s) continue;
-    const [a,b,z,kind]=Bath.SPOTS[s.spot].slots[s.slot], h=hash32(r.nick_key), was=Online.chars.get(r.nick_key);
-    const c=was||{key:r.nick_key,seed:h%97/7,flip:!!(h&1),a,b,z,lift:0};
-    if(!was&&!first&&!stillMq.matches) c.go={t,len:DROP_S,drop:true,from:[a,b,z]};
-    else if(was&&(was.spot!==s.spot||was.slot!==s.slot)&&!stillMq.matches) c.go={t,len:MOVE_S,from:[c.a,c.b,c.z]};
-    Object.assign(c,{name:r.nick,color:Bath.colorOf(r.color),owner:!!r.is_owner,me:r.nick_key===mine,
-      spot:s.spot,slot:s.slot,kind,to:[a,b,z],type:/^(cold|rest|chair)$/.test(s.spot)?'b':'a'});
-    if(!c.go) [c.a,c.b,c.z]=c.to;
+/** 서버가 준 위치로 캐릭터를 보낸다. 새로 온 사람은 위에서 떨어지고, 옮긴 사람은 걸어간다. */
+function placeOnline(first){
+  const mine=myKey(), t=bathNow(), next=new Map();
+  for(const r of Online.rows){
+    const to=Bath.settle(+r.a,+r.b), was=Online.chars.get(r.nick_key), h=hash32(r.nick_key);
+    const c=was||{key:r.nick_key,seed:h%97/7,flip:!!(h&2),a:to[0],b:to[1],lift:0,to,type:bathShape(r.nick_key,r.is_owner)};
+    Object.assign(c,{name:r.nick,color:Bath.colorOf(r.color),owner:!!r.is_owner,me:r.nick_key===mine});
+    if(!was){ ground(c,true); if(!first&&!stillMq.matches) c.go={t,len:DROP_S,drop:true,from:to}; }
+    else if(Math.hypot(to[0]-c.to[0],to[1]-c.to[1])>.05) walkTo(c,to);
     next.set(r.nick_key,c);
   }
   Online.chars=next;
   drawBathText(); drawNames(); paintBath(true); bathRun();
 }
-function freeSlot(spot,used,owner){
-  const n=Bath.SPOTS[spot].slots.length;
-  for(let i=spot==='hot'&&!owner?1:0;i<n;i++) if(!used.has(spot+i)) return i;
-  return -1;
+function walkTo(c,to){
+  const far=Math.hypot(to[0]-c.a,to[1]-c.b); c.to=to;
+  if(stillMq.matches||far<.05){ [c.a,c.b]=to; c.go=null; c.lift=0; ground(c,true); return; }
+  if(Math.abs((to[0]-to[1])-(c.a-c.b))>.4) c.flip=(to[0]-to[1])<(c.a-c.b);   /* 가는 쪽을 본다 */
+  c.go={t:bathNow(),len:Math.max(.35,far/WALK),hops:Math.max(1,Math.round(far/1.25)),from:[c.a,c.b]};
 }
-const usedSlots=()=>new Set([...Online.seats].filter(([k])=>k!==myKey()).map(([,s])=>s.spot+s.slot));
+/** 발밑 높이와 물을 맞춘다. 물에 들어가거나 나오는 순간 물이 튄다. */
+function ground(c,snap){
+  const g=Bath.at(c.a,c.b), kind=g.water?'w':'s';
+  if(c.kind&&c.kind!==kind) c.splash=bathNow();
+  c.kind=kind; c.z=snap||c.z==null?g.z:c.z+(g.z-c.z)*.6;
+}
+/** 새로 들은 말을 캐릭터에 달아둔다. 서버에서 말한 때부터 8초 뒤에 모두에게서 사라진다. */
+function hearBath(chats){
+  for(const m of chats){
+    if(m.id<=Online.lastSay) continue; Online.lastSay=m.id;
+    const r=Online.rows.find(q=>q.nick_key===m.nick_key); if(!r) continue;
+    Online.says.set(m.nick_key,{id:m.id,body:m.body,until:Date.now()+Math.max(1500,SAY_MS-m.age)});
+    const log=$('#bathLog'); log.append(el('p','',r.nick+': '+m.body)); while(log.childElementCount>5) log.firstChild.remove();
+  }
+  forgetSays();
+}
+function forgetSays(){
+  const now=Date.now(); let next=Infinity;
+  for(const [k,m] of Online.says) if(m.until<=now) Online.says.delete(k); else next=Math.min(next,m.until);
+  clearTimeout(Online.sayTimer);
+  if(next<Infinity) Online.sayTimer=setTimeout(()=>{ forgetSays(); drawNames(); },next-now+20);
+}
 
 function drawBathText(){
   const rows=Online.rows; if(!rows) return;
   $('#bathTitle').textContent=rows.length?`지금 ${rows.length}명 목욕 중`:'지금은 탕이 비어 있어요';
   $('#charBtn').textContent=Me.row?'내 캐릭터':'이름표 달고 입장';
-  const full=Online.more?` 자리가 모자라 ${Online.more}명은 그림에 안 보여요.`:'';
   $('#bathNote').textContent=Online.fails>=3?'연결이 잠깐 끊겼어요. 다시 부르는 중이에요.'
-    :(myRow()?'빈자리를 누르면 그리로 옮겨가요.'
-      :Me.row?'지금은 탕 밖에 계세요.':'이름표를 달면 내 캐릭터가 탕에 들어가요.')+full;
-  const by={}; for(const r of rows){ const s=Online.seats.get(r.nick_key), k=s?s.spot:'밖'; (by[k]=by[k]||[]).push(r.nick); }
+    :myRow()?'가고 싶은 곳을 누르면 걸어가요. 탕에도 들어가 보세요.'
+    :Me.row?'지금은 탕 밖에 계세요.':'이름표를 달면 내 캐릭터가 탕에 들어가요.';
+  const by=new Map(); for(const r of rows){ const k=Bath.at(...Bath.settle(+r.a,+r.b)).name; by.set(k,[...(by.get(k)||[]),r.nick]); }
   const dl=$('#bathList'); dl.textContent='';
-  for(const k of [...Object.keys(Bath.SPOTS),'밖']) if(by[k]){
-    dl.append(el('dt','',k==='밖'?'기다리는 중':Bath.SPOTS[k].name),el('dd','',by[k].join(', '))); }
+  for(const [k,who] of by) dl.append(el('dt','',k),el('dd','',who.join(', ')));
   $('#bathWho').hidden=!rows.length;
-  $('#bathRoom').setAttribute('aria-label','온라인 목욕탕. '+$('#bathTitle').textContent);
+  $('#bathRoom').setAttribute('aria-label','온라인 목욕탕. '+$('#bathTitle').textContent+'. 방향키로도 움직일 수 있어요.');
 }
 /** 이름은 캔버스가 아니라 글자로 올린다. 겹치면 조금씩 올려보고, 그래도 겹치면 뺀다.
     빠진 이름은 아래 목록에 있고, 캐릭터를 누르면 그 이름이 먼저 나온다. */
@@ -3176,8 +3292,8 @@ function drawNames(){
   const g=drawNames.g||(drawNames.g=document.createElement('canvas').getContext('2d')); g.font=fs+"px 'Do Hyeon',sans-serif";
   box.textContent='';
   const rank=c=>c.key===Online.front?3:c.me?2:c.owner?1:0;
-  [...Online.chars.values()].filter(c=>!c.go).sort((p,q)=>rank(q)-rank(p)||(q.a+q.b)-(p.a+p.b)).forEach(c=>{
-    const tw=g.measureText(c.name).width+(c.me?10:5), head=S*1.95*(c.owner?1.12:1)*((c.type==='b'?1:.74)-(c.kind==='w'?.2:0));
+  [...Online.chars.values()].sort((p,q)=>rank(q)-rank(p)||(q.a+q.b)-(p.a+p.b)).forEach(c=>{
+    const tw=g.measureText(c.name).width+(c.me?10:5), head=S*1.95*(c.owner?1.12:1)*((c.type==='b'?1:.74)-(c.kind==='w'?.2:0))+(c.go?c.lift*R.Hz*.6:0);
     const x=Math.max(2,Math.min(w-tw-2,R.X(c.a,c.b)*k-tw/2)), y0=(R.Y(c.a,c.b,c.z)-head)*k-lh-1;
     for(const d of [0,.4,.8,1.2,1.6]){
       const y=y0-d*lh; if(y<1) break;
@@ -3188,19 +3304,30 @@ function drawNames(){
       box.append(e); break;
     }
   });
+  /* 말풍선. 이름 위에 띄우고 화면 밖으로 나가지 않게 당긴다. 겹치면 나중 말이 앞에 온다 */
+  [...Online.says].sort((p,q)=>p[1].id-q[1].id).forEach(([key,m])=>{
+    const c=Online.chars.get(key); if(!c) return;
+    const e=el('span','say',m.body); e.style.cssText=`font-size:${fs+1}px;line-height:${fs+4}px;max-width:${Math.round(w*.5)}px`; box.append(e);
+    const bw=e.offsetWidth, bh=e.offsetHeight, cx=R.X(c.a,c.b)*k;
+    const top=(R.Y(c.a,c.b,c.z)-S*1.95*(c.owner?1.12:1)*(c.type==='b'?1:.74))*k-lh-7-bh;
+    const x=Math.max(3,Math.min(w-bw-3,cx-bw/2)), y=Math.max(3,top);
+    e.style.left=Math.round(x)+'px'; e.style.top=Math.round(y)+'px';
+    e.style.setProperty('--tail',Math.max(8,Math.min(bw-10,cx-x))+'px');
+  });
 }
 function paintBath(force){
   const R=Online.room; if(!R||!(force||Online.shown)) return;
-  const t=bathNow(), still=stillMq.matches; let landed=false;
+  const t=bathNow(), still=stillMq.matches; let moved=false;
   for(const c of Online.chars.values()) if(c.go){
-    const g=c.go, k=still?1:Math.min(1,(t-g.t)/g.len);
-    [c.a,c.b,c.z]=g.from.map((v,i)=>v+(c.to[i]-v)*k);
-    c.lift=g.drop?(1-k*k)*4:Math.abs(Math.sin(k*Math.PI*2))*1.1; c.fly=k<1;
-    if(k>=1){ c.go=null; c.lift=0; c.jump=t-.56; landed=true; }
+    const g=c.go, k=still?1:Math.min(1,(t-g.t)/g.len); moved=true;
+    c.a=g.from[0]+(c.to[0]-g.from[0])*k; c.b=g.from[1]+(c.to[1]-g.from[1])*k;
+    c.lift=g.drop?(1-k*k)*4:Math.abs(Math.sin(k*Math.PI*g.hops))*(c.kind==='w'?.3:.7);
+    if(!g.drop) ground(c,k>=1);
+    if(k>=1){ if(g.drop&&c.kind==='w') c.splash=t; c.go=null; c.lift=0; c.jump=t-.56; }
   }
   Bath.frame(R,Online.img.data,[...Online.chars.values()],t,still);
   $('#bathRoom').getContext('2d').putImageData(Online.img,0,0);
-  if(landed) drawNames();
+  if(moved) drawNames();
 }
 /** 보일 때만 1초에 열네 장쯤 그린다. 화면 밖이거나 모션 줄이기면 멈춘다. */
 function bathRun(){
@@ -3213,38 +3340,122 @@ function bathRun(){
   Online.raf=requestAnimationFrame(tick);
 }
 
-/** 자리 옮기기. 화면은 바로 움직이고 서버에는 조금 모아서 한 번 보낸다. */
-function moveTo(spot,slot){
-  const r=myRow(); if(!r) return;
-  if(slot==null) slot=freeSlot(spot,usedSlots(),r.is_owner);
-  if(slot<0){ toast(`지금은 ${Bath.SPOTS[spot].name}에 빈자리가 없어요.`); return; }
-  r.spot=spot; Online.seats.set(r.nick_key,{want:spot,spot,slot}); Online.want=spot; Online.seq++;
-  seatOnline(); clearTimeout(Online.timer); Online.timer=setTimeout(pollOnline,350);
+/** 걸어가기. 내 화면은 바로 움직이고 서버에는 마지막으로 누른 곳만 보낸다. */
+function goTo(a,b){
+  const r=myRow(), c=r&&Online.chars.get(r.nick_key); if(!c) return;
+  const to=Bath.settle(a,b).map(v=>Math.round(v*100)/100); [r.a,r.b]=to;
+  walkTo(c,to); Online.want=to; Online.seq++; drawBathText(); drawNames(); paintBath(true); bathRun();
+  clearTimeout(Online.timer); Online.timer=setTimeout(pollOnline,250);
 }
 function tapBath(e){
   const R=Online.room; if(!R) return;
   const box=e.currentTarget.getBoundingClientRect(), S=R.S;
   const x=(e.clientX-box.left)/box.width*R.W, y=(e.clientY-box.top)/box.height*R.H;
   const hit=[...Online.chars.values()].sort((p,q)=>(q.a+q.b)-(p.a+p.b)).find(c=>
-    Math.abs(R.X(c.a,c.b)-x)<S*.75&&y<R.Y(c.a,c.b,c.z)+2&&y>R.Y(c.a,c.b,c.z)-S*1.6);
-  if(hit){ hit.jump=bathNow(); Online.front=hit.key; drawNames(); return; }
+    Math.abs(R.X(c.a,c.b)-x)<S*.7&&y<R.Y(c.a,c.b,c.z)+1&&y>R.Y(c.a,c.b,c.z)-S*1.5);
+  if(hit){ hit.jump=bathNow(); Online.front=hit.key; drawNames();
+    if(Me.can('moderate')&&!hit.me) openMember(hit.key);   /* 운영자에게만 회원 정보가 뜬다 */
+    return; }
+  const p=R.pick(x,y); if(!p) return;
   if(!Me.row){ toast('이름표를 달면 내 캐릭터가 탕에 들어가요.'); return; }
-  const r=myRow(); if(!r) return;
-  const used=new Set([...Online.seats.values()].map(s=>s.spot+s.slot)); let best=null;
-  for(const spot in Bath.SPOTS) Bath.SPOTS[spot].slots.forEach(([a,b,z],i)=>{
-    if(used.has(spot+i)||(spot==='hot'&&!i&&!r.is_owner)) return;
-    const d=Math.hypot(R.X(a,b)-x,(R.Y(a,b,z)-6-y)*1.4);
-    if(d<S*4&&(!best||d<best.d)) best={d,spot,i};
+  goTo(p[0],p[1]);
+}
+function keyBath(e){
+  const d={ArrowUp:[-1,-1],ArrowDown:[1,1],ArrowLeft:[-1,1],ArrowRight:[1,-1]}[e.key]; if(!d) return;
+  const r=myRow(); if(!r) return; e.preventDefault();
+  /* 물건에 막혀 제자리면 넘어갈 때까지 조금 더 멀리 본다 */
+  for(let n=1;n<=4;n++){ const p=[+r.a+d[0]*n*.8,+r.b+d[1]*n*.8], q=Bath.settle(...p);
+    if(Math.hypot(q[0]-r.a,q[1]-r.b)>.3){ goTo(...p); return; } }
+}
+/** 챗 아이콘. 누르면 켜지면서 입력칸이 펼쳐지고, 다시 누르면 접힌다. */
+async function openSay(open){
+  if(open&&!await needFull()) return;
+  $('#sayBox').hidden=!open; $('#sayForm').classList.toggle('open',open);
+  $('#sayBtn').setAttribute('aria-expanded',String(open)); $('#sayBtn').setAttribute('aria-label',open?'채팅 닫기':'채팅');
+  if(open) $('#sayIn').focus({preventScroll:true}); else if($('#sayBox').contains(document.activeElement)) $('#sayBtn').focus();
+}
+async function sayBath(){
+  const box=$('#sayIn'), text=box.value.replace(/\s+/g,' ').trim(); if(!text) return;
+  if(!await needFull()) return;
+  try{ await Api.say(text); if(box.value.replace(/\s+/g,' ').trim()===text) box.value=''; pollOnline(); }
+  catch(e){ toast(errMsg(e),'bad'); }
+}
+
+/* 운영 : 캐릭터를 누르면 뜨는 회원 정보. 카드와 메뉴는 회원 관리 창과 같은 것을 쓴다 */
+async function openMember(key){
+  const box=$('#memberOne'), d=$('#dlgMember');
+  if(!d.open){ box.textContent=''; box.append(el('p','t-meta','불러오는 중…')); d.showModal(); }
+  let rows; try{ rows=asList(await Api.listMembers()); }
+  catch(e){ d.close(); toast(errMsg(e),'bad'); return; }
+  const m=rows.find(x=>x.nickKey===key); box.textContent='';
+  if(!m){ box.append(el('p','t-meta','회원 정보를 못 찾았어요.')); return; }
+  const c=Online.chars.get(key), joined=kstDay(Date.parse(m.joinedAt)||m.joinedAt).replace(/-/g,'.');
+  box.append(memberCard(m,async()=>{ pollOnline(); await openMember(key); }),
+    el('p','t-meta','입덕한 날 '+joined+(c?' · 지금 '+Bath.at(c.a,c.b).name:' · 지금은 방에 없어요')));
+  if(!box.querySelector('.foot')) box.append(el('p','t-meta','운영자 계정이라 여기서 할 수 있는 관리가 없어요.'));
+}
+
+/* 게시판 창 */
+let boardTab='notice';
+const boardNotice=()=>DB.notices.find(x=>x._id==='notice_active'&&x.active&&x.body);
+function openBoard(){ drawBoard(boardTab); $('#dlgBoard').showModal(); }
+function drawBoard(tab){
+  boardTab=tab; const box=$('#boardBody'); box.textContent='';
+  $$('#dlgBoard [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+  box.setAttribute('aria-labelledby',tab==='notice'?'boardTabN':'boardTabQ');
+  if(tab==='notice'){
+    const n=boardNotice(); $('#boardMore').hidden=!n;
+    box.append(n?el('div','body',n.body):el('p','t-meta','지금은 걸려 있는 공지가 없어요.'));
+    if(n) box.firstChild.style.whiteSpace='pre-wrap';
+    return;
+  }
+  $('#boardMore').hidden=false;
+  const qs=DB.questions.filter(q=>!q.hidden).sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+  if(!qs.length) box.append(el('p','t-meta','아직 올라온 질문이 없어요.'));
+  qs.forEach(q=>{
+    const d=el('div','board-item'), who=el('div','who');
+    who.append(el('span','nick',q.nick),el('span','t-meta',q.day.replace(/-/g,'.')));
+    d.append(who,el('div','body',q.body));
+    if(q.answer){ const a=el('div','qa'); a.append(el('p','t-meta','사장님 답변'),el('div','body',q.answer)); d.append(a); }
+    else d.append(el('p','t-meta','답변을 기다리는 중이에요.'));
+    box.append(d);
   });
-  if(best) moveTo(best.spot,best.i);
+}
+/** 페이지의 원래 칸으로 데려간다. */
+function boardMore(){
+  $('#dlgBoard').close();
+  const to=boardTab==='notice'?$('#noticeSlot'):$('#fanmeeting');
+  setTimeout(()=>to.scrollIntoView({behavior:stillMq.matches?'auto':'smooth',block:boardTab==='notice'?'center':'start'}),0);
 }
 
 /* 내 캐릭터 창 */
 let charPick=null;
+/** 색 고르는 칸. 고른 색 열쇠말을 onPick 으로 알려준다. */
+function colorBoxes(box,list,cur,onPick){
+  box.textContent='';
+  list.forEach(([v,name,hexv])=>{
+    const b=el('button','swatch'); b.type='button'; b.dataset.v=v; b.style.setProperty('--c',hexv);
+    b.setAttribute('role','radio'); b.setAttribute('aria-label',name); b.title=name;
+    b.setAttribute('aria-checked',String(v===cur));
+    b.addEventListener('click',()=>{ [...box.children].forEach(x=>x.setAttribute('aria-checked',String(x===b))); onPick(v); });
+    box.append(b);
+  });
+}
+const colorName=v=>(Bath.COLORS.find(c=>c[0]===v)||['',''])[1];
+/** 처음 이름표를 달 때 고르는 최애 컬러. 방이 켜져 있을 때만 보인다. */
+let firstColor=null;
+function drawFirstColor(){
+  $('#nickBath').hidden=!Online.room; if(!Online.room) { firstColor=null; return; }
+  const say=()=>{ $('#nickColorNote').textContent=colorName(firstColor)+' · 처음 만드는 이름표에 칠해져요. 나중에 내 캐릭터에서 바꿀 수 있어요.'; };
+  firstColor=Bath.COLORS[Math.floor(Math.random()*Bath.COLORS.length)][0];
+  colorBoxes($('#nickColors'),Bath.COLORS,firstColor,v=>{ firstColor=v; say(); }); say();
+}
+/** 새 이름표를 만든 직후에 부른다. 색이 안 먹어도 입장은 그대로 된다. */
+async function paintFirst(){ if(firstColor) try{ await Api.setColor(firstColor); }catch(e){} }
 function paintChar(){
   const cv=$('#charPic'), g=cv.getContext('2d'), im=g.createImageData(cv.width,cv.height); if(!charPick) return;
   const t=bathNow(), p=Bath.pose({seed:0,jump:charPick.jump},t,stillMq.matches);
-  Bath.sprite(im.data,cv.width,cv.height,{x:36,y:60-p.up*12,w:50,type:/^(cold|rest|chair)$/.test(charPick.spot)?'b':'a',
+  Bath.sprite(im.data,cv.width,cv.height,{x:36,y:60-p.up*12,w:50,type:charPick.type,
     color:Bath.colorOf(charPick.color),sx:p.sx,sy:p.sy,sway:p.sway,blink:p.blink});
   g.putImageData(im,0,0);
 }
@@ -3252,29 +3463,19 @@ async function openChar(){
   if(!Me.row){ await openNick(); return; }
   if(banBlocked()) return;
   const r=myRow(); if(!r){ pollOnline(); toast('탕에 들어가는 중이에요. 잠깐만 기다려주세요.'); return; }
-  const d=$('#dlgChar'), colors=$('#charColors'), spots=$('#charSpots'), old={color:r.color,spot:r.spot};
-  charPick={color:r.color,spot:r.spot,jump:bathNow()};
-  const mark=(box,v)=>[...box.children].forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===v)));
+  const d=$('#dlgChar'), colors=$('#charColors'), old=r.color;
+  charPick={color:r.color,type:bathShape(r.nick_key,r.is_owner),jump:bathNow()};
   const note=()=>{ $('#charNote').textContent=r.is_owner?'노랑은 사장님만 쓰는 색이에요.'
-    :(Bath.COLORS.find(c=>c[0]===charPick.color)||['',''])[1]+' · 노랑은 사장님 색이라 없어요.'; };
-  const radio=(b,box,k)=>{ b.type='button'; b.setAttribute('role','radio');
-    b.addEventListener('click',()=>{ charPick[k]=b.dataset.v; charPick.jump=bathNow(); mark(box,b.dataset.v); note(); paintChar(); });
-    box.append(b); };
-  colors.textContent=''; spots.textContent='';
-  (r.is_owner?[['owner','사장님 노랑',Bath.OWNER]]:Bath.COLORS).forEach(([v,name,hexv])=>{
-    const b=el('button','swatch'); b.dataset.v=v; b.style.setProperty('--c',hexv);
-    b.setAttribute('aria-label',name); b.title=name; radio(b,colors,'color'); });
-  Object.entries(Bath.SPOTS).forEach(([v,s])=>{ const b=el('button','chip',s.name); b.dataset.v=v; radio(b,spots,'spot'); });
-  mark(colors,charPick.color); mark(spots,charPick.spot); note();
+    :colorName(charPick.color)+' · 노랑은 사장님 색이라 없어요.'; };
+  colorBoxes(colors,r.is_owner?[['owner','사장님 노랑',Bath.OWNER]]:Bath.COLORS,r.color,v=>{
+    charPick.color=v; charPick.jump=bathNow(); note(); paintChar(); });
+  note();
   d.returnValue='';
   d.onclose=async()=>{
     const pick=charPick; charPick=null;
-    if(d.returnValue!=='ok') return;
-    if(pick.color!==old.color){
-      try{ await Api.setColor(pick.color); const me=myRow(); if(me){ me.color=pick.color; seatOnline(); } Online.seq++; }
-      catch(e){ toast(errMsg(e),'bad'); return; }
-    }
-    if(pick.spot!==old.spot) moveTo(pick.spot); else pollOnline();
+    if(d.returnValue!=='ok'||pick.color===old) return;
+    try{ await Api.setColor(pick.color); const me=myRow(); if(me){ me.color=pick.color; placeOnline(); } Online.seq++; pollOnline(); }
+    catch(e){ toast(errMsg(e),'bad'); }
   };
   d.showModal(); paintChar(); bathRun();
 }
