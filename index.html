@@ -539,6 +539,47 @@ dialog::backdrop{
 .bath-foot dd{margin:0;overflow-wrap:anywhere;}
 #memberOne .foot,#memberBody .foot{display:flex;gap:var(--s2);flex-wrap:wrap;}
 #cfMsg{white-space:pre-line;}
+/* 게시판 팝업 : 화면 가운데 뜨는 하얀 타공판. 밤에도 하얗다 */
+.board-pop{--ink:#0f1626;--line:#0f1626;--card:#fff;--card-2:#eef1f3;--grey:#4e5f78;--grey-line:#c3cdd9;--yolk:#ffc90e;
+  position:fixed;inset:0;margin:auto;width:min(94vw,480px);height:fit-content;max-height:88svh;overflow:auto;
+  overscroll-behavior:contain;padding:var(--s3) var(--s3) var(--s4);color:var(--ink);border:var(--bd-thick);box-shadow:var(--sh-lg);
+  background-color:#f7f8f6;background-image:radial-gradient(circle,#59606e 1.6px,transparent 2px);background-size:14px 14px;}
+dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
+@keyframes boardpop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.board-sign{width:fit-content;margin:0 auto;padding:6px 20px;background:#2c56b8;border:var(--bd);}
+.board-sign h2{margin:0;color:#fff;font:400 26px/1.1 var(--font-head);}
+.board-pop .sheet-close{background:#fff;border:var(--bd);top:var(--s3);right:var(--s3);}
+.board-pop .tabs{justify-content:center;margin:var(--s4) 0 var(--s3);}
+.board-pop .tab{min-height:40px;padding:8px 12px;background:#fff;color:#0f1626;font-size:var(--t-ui);}
+.board-pop .tab[aria-selected="true"]{background:#0f1626;color:#fff;}
+.tab .new{display:inline-block;width:8px;height:8px;margin-left:5px;background:#d42121;vertical-align:middle;}
+.board-white{background:#fff;border:3px solid #aeb8c4;border-radius:8px;padding:var(--s3) var(--s4);min-height:200px;
+  font:700 19px/1.5 'Gaegu','Do Hyeon',sans-serif;word-break:keep-all;overflow-wrap:anywhere;}
+.board-white .body,.board-white .nick{font:inherit;}
+.board-white .t-meta{font-family:var(--font-body);}
+.board-pop .actions{display:flex;justify-content:center;gap:var(--s2);margin-top:var(--s3);}
+.board-pop .actions .btn{background:#fff;color:#0f1626;}
+.board-pop .actions .btn--primary{background:var(--yolk);}
+.cal-head{display:flex;align-items:center;justify-content:space-between;font-size:26px;line-height:1.2;}
+.cal-head button{width:44px;height:44px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;}
+.cal-list{list-style:none;margin:var(--s2) 0 var(--s3);padding:0;}
+.cal-list li{color:var(--pen);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+.cal-list li>span:first-child{flex:none;}
+.cal-list li>span:nth-child(2){flex:1 1 55%;min-width:0;}
+.cal-list .row{gap:6px;margin-left:auto;}
+.cal-list .btn{min-height:32px;padding:0 8px;font-size:12px;background:#fff;color:#0f1626;box-shadow:none;}
+.cal{width:100%;table-layout:fixed;border-collapse:collapse;}
+.cal th{border:1px solid #8b95a3;font:700 11px/1.8 'Noto Sans KR',sans-serif;padding:0;}
+.cal td{border:1px solid #8b95a3;height:46px;padding:1px 2px;vertical-align:top;font-size:16px;line-height:1.25;}
+.cal .sun{color:#c8304e;}
+.cal td b{display:inline-block;min-width:22px;text-align:center;font-weight:700;}
+.cal td.on b{border:2px solid #2a4fa8;border-radius:50%;color:#2a4fa8;}
+.cal td.today{background:#fff3b8;}
+.cal td small{display:block;font-size:12px;line-height:1.1;color:#2a4fa8;white-space:nowrap;overflow:hidden;}
+.board-new{position:absolute;z-index:1;pointer-events:none;transform:translate(-50%,-70%);padding:2px 5px;background:#d42121;color:#fff;
+  border:2px solid #0f1626;font:400 11px/1.1 'Do Hyeon',sans-serif;animation:newhop 1.1s steps(6,end) infinite;}
+@keyframes newhop{0%,60%,100%{margin-top:0}30%{margin-top:-6px}}
+#evDay{width:100%;padding:var(--s3);background:var(--card-2);color:var(--ink);border:var(--bd);font:400 var(--t-body)/1.6 var(--font-body);}
 .board-item{border-top:2px dashed var(--grey-line);padding-top:var(--s3);margin-top:var(--s3);}
 .board-item:first-child{border-top:0;padding-top:0;margin-top:0;}
 .board-item .body{white-space:pre-wrap;overflow-wrap:anywhere;}
@@ -582,10 +623,11 @@ dialog::backdrop{
         <div class="bath-stage" id="bathStage">
           <canvas id="bathRoom" width="369" height="263" role="application" tabindex="0" aria-label="온라인 목욕탕"></canvas>
           <button class="board-btn" type="button" id="boardBtn" aria-label="게시판 열기"></button>
+          <span class="board-new" id="boardNew" aria-hidden="true" hidden>NEW</span>
           <div class="bath-names" id="bathNames" aria-hidden="true"></div>
           <form class="bath-say" id="sayForm">
             <div class="say-box" id="sayBox" hidden>
-              <input type="text" id="sayIn" maxlength="60" autocomplete="off" enterkeyhint="send"
+              <input type="text" id="sayIn" maxlength="30" autocomplete="off" enterkeyhint="send"
                      placeholder="한마디 하기" aria-label="한마디 하기">
               <button class="btn btn--primary" type="submit">보내기</button>
             </div>
@@ -780,16 +822,35 @@ dialog::backdrop{
   </div>
 </form></dialog>
 
-<dialog id="dlgBoard"><div class="sheet">
+<dialog id="dlgBoard"><div class="board-pop">
   <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
-  <h2>게시판</h2>
+  <div class="board-sign"><h2>게시판</h2></div>
   <div class="tabs" role="tablist" aria-label="게시판">
-    <button class="tab" type="button" role="tab" id="boardTabN" data-tab="notice" aria-controls="boardBody">공지사항</button>
-    <button class="tab" type="button" role="tab" id="boardTabQ" data-tab="qna" aria-controls="boardBody">Q&amp;A</button>
+    <button class="tab" type="button" role="tab" id="boardTabnotice" data-tab="notice" aria-controls="boardBody">공지사항</button>
+    <button class="tab" type="button" role="tab" id="boardTabcal" data-tab="cal" aria-controls="boardBody">금샘탕 일정</button>
+    <button class="tab" type="button" role="tab" id="boardTabqna" data-tab="qna" aria-controls="boardBody">Q&amp;A</button>
   </div>
-  <div id="boardBody" role="tabpanel" aria-labelledby="boardTabN"></div>
-  <div class="actions"><button class="btn btn--primary" type="button" id="boardMore">더 보기</button></div>
+  <div class="board-white" id="boardBody" role="tabpanel" aria-labelledby="boardTabnotice"></div>
+  <div class="actions">
+    <button class="btn" type="button" id="calAdd" hidden>일정 올리기</button>
+    <button class="btn btn--primary" type="button" id="boardMore">더 보기</button>
+  </div>
 </div></dialog>
+
+<dialog id="dlgEvent"><form method="dialog" class="sheet">
+  <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
+  <h2 id="evTitle">일정 올리기</h2>
+  <div class="body">
+    <div class="field"><label for="evDay">날짜</label><input id="evDay" type="date"></div>
+    <div class="field"><label for="evText">내용</label>
+      <input id="evText" type="text" maxlength="40" autocomplete="off" placeholder="유연한사우나: 필라테스">
+      <span class="hint">마흔 자까지 쓸 수 있어요</span></div>
+  </div>
+  <div class="actions">
+    <button class="btn" value="cancel" type="submit">취소</button>
+    <button class="btn btn--primary" value="ok" type="submit">저장</button>
+  </div>
+</form></dialog>
 
 <dialog id="dlgMember"><div class="sheet">
   <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
@@ -986,12 +1047,12 @@ const fr=(v,s)=>{const r=v%s;return r<0?r+s:r;};
 const ROOMS={
  day:{back:'#5ac8e0',back2:'#4ebcd6',shade:'#27305f',light:'#fffdf2',edge:'#25365a',
    stone:'#a9b4b8',joint:'#6d8286',marble:'#ece2d8',gran:'#ab8f86',outer:'#f3efe9',teal:'#3aa79b',water:'#63cfc4',
-   blue:'#2c56b8',cold:'#5aaeea',navy:'#2743a0',bowl:'#3f6fe0',wood:'#c98450',brown:'#d9a873',heat:'#e8603c',lam:'#d9bfa6',
+   blue:'#2c56b8',cold:'#5aaeea',navy:'#2743a0',bowl:'#3f6fe0',wood:'#c98450',heat:'#e8603c',lam:'#d9bfa6',
    white:'#f6f7f8',steel:'#b9c4cf',glass:'#9fe0dc',win:'#c4ecfb',red:'#d8262c',logo:'#2196dd',mat:'#2f9d62',p1:'#f29ab4',p2:'#7cc4ee',mint:'#8fd6c4',iron:'#59606e',
    sw:'#aeb6bd',vm:'#e3e9e1',vl:'#8fb09b',rw:'#e2dcd4',rb:'#a8714c',rg:'#878d92',fa:'#7fa08e',fb:'#a3aaa0',fc:'#5f7d72',fj:'#d3cabb',brick:'#c0492f',log:'#c08a63',lt:'#dcae88',hat:'#b06a38'},
  night:{back:'#0b1026',back2:'#0e1530',shade:'#070b24',light:'#cfe6ff',edge:'#050919',
    stone:'#46547e',joint:'#2c3860',marble:'#6d7aa8',gran:'#574c74',outer:'#7f8bb8',teal:'#1f7f8c',water:'#2fb0b4',
-   blue:'#24439c',cold:'#3a86d8',navy:'#1d2f82',bowl:'#3560d8',wood:'#9c5a44',brown:'#7d5a58',heat:'#ff6a3c',lam:'#5d5478',
+   blue:'#24439c',cold:'#3a86d8',navy:'#1d2f82',bowl:'#3560d8',wood:'#9c5a44',heat:'#ff6a3c',lam:'#5d5478',
    white:'#aab6da',steel:'#7886b0',glass:'#5fc0d0',win:'#1a2a60',red:'#ff5c5c',logo:'#4fa9ff',mat:'#25745a',p1:'#c56a98',p2:'#4f86d0',mint:'#4f9a96',iron:'#343b5a',
    sw:'#6b769c',vm:'#96a3bd',vl:'#4f7a86',rw:'#8f94b4',rb:'#7a5148',rg:'#525c7e',fa:'#476a78',fb:'#5c6888',fc:'#354f66',fj:'#7f88a8',brick:'#93393a',log:'#8a6054',lt:'#a87c6c',hat:'#7c4a3c'}};
 
@@ -1043,7 +1104,7 @@ const BOARD=['.####..#.#....#....#..#####.#..','....#..#.#....#....#...#.#..#..'
 
 /* ---------- 방 굽기 ---------- */
 function bake(mode){
- const S=14, Hz=16, P=ROOMS[mode], BD=[10.35,13.25,.8,3.1], /* 게시판 */ sa=4.75, sb=3.3, /* 사우나실 크기 */ px=1/S;
+ const S=14, Hz=16, P=ROOMS[mode], BD=[10.35,13.25,.55,3.1], BW=40, BH=40, /* 게시판 */ sa=4.75, sb=3.3, /* 사우나실 크기 */ px=1/S;
  const W=Math.ceil(25.9*S)+6, ox=Math.round(12.2*S)+3, oy=Math.round(3.55*Hz)+Math.round(S*1.1), H=Math.ceil(oy+25.4*S/2+.5*Hz)+5;
  const N=W*H, dep=new Float32Array(N).fill(-99), id=new Int16Array(N), face=new Uint8Array(N), mat=new Array(N).fill(null), L=new Float32Array(N), wa=new Float32Array(N), wb=new Float32Array(N), wz=new Float32Array(N);
  let cur=0; const occ=[];
@@ -1179,12 +1240,19 @@ function bake(mode){
  box(9.3,9.85,10.8,11.5,0,1.1,'mint',{top:['mint',.12],right:(a,b,z)=>(b-11.15)**2+(z-.72)**2<.045?['white',.2]:['mint',0]});
  cyl(9.55,9.55,.27,0,.75,(a,b,z)=>['p2',fr(z,.15)<1/Hz?-.16:.04],{top:['p2',.16]}); cyl(9.55,10.2,.27,0,.6,(a,b,z)=>['p1',fr(z,.15)<1/Hz?-.16:.04],{top:['p1',.16]});
  /* 탈의실 : 게시판, 평상, 제빙기, 체중계 */
- /* 게시판 : 나무 틀, 이름판, 압정으로 꽂은 종이들 */
- const paper=[[10.62,11.3,1.2,2.12,'white'],[11.45,12.0,1.42,2.1,'p1'],[11.5,12.05,.98,1.3,'mint'],[12.2,12.95,1.28,2.12,'white']];
- box(BD[0],BD[1],0,.14,BD[2],BD[3],'wood',{shadow:false,top:['wood',.2],left:(a,b,z)=>{ const e=Math.min(a-BD[0],BD[1]-a,(z-BD[2])*Hz/S,(BD[3]-z)*Hz/S); if(e<.13) return ['wood',e<px?-.1:.06];
-   if(z>2.24){ const c=Math.floor((a-BD[0]-.43)*S), k=Math.floor((BD[3]-.19-z)*Hz); if(z<2.24+1/Hz) return ['wood',-.12]; return bit(BOARD,c,k)==='#'?['white',.3]:['navy',-.02]; }
-   for(const [p0,p1,z0,z1,m] of paper) if(a>p0&&a<p1&&z>z0&&z<z1){ if(z1-z<.13&&Math.abs(a-(p0+p1)/2)<.08) return ['red',.05]; const row=Math.floor((z1-z)*Hz); return m!=='mint'&&row>3&&row%3===1&&a>p0+.12&&a<p1-.12-(row%2?.15:0)?['steel',-.05]:[m,.12]; }
-   return ['brown',((Math.floor(a*S)*7+Math.floor(z*Hz)*13)%11<2)?-.08:.04]; }});
+ /* 게시판 : 금샘탕 벽의 하얀 타공판. 이름, 화이트보드 달력, 걸어둔 키링과 스티커 */
+ const pegs=(c,k)=>{
+  if(c<1||k<1||c>=BW-1||k>=BH-1) return ['steel',.04];
+  if(c>=2&&c<BW-2&&k>=2&&k<13){ return bit(BOARD,c-5,k-4)==='#'?['white',.4]:['blue',k===12?-.14:0]; }
+  if(c>=2&&c<27&&k>=14&&k<BH-2){ if(c===2||c===26||k===14||k===BH-3) return ['steel',0]; const y=k-16, x=c-4;      /* 화이트보드 */
+   if(y>=0&&y<6&&y%2===0) return x>=0&&x<[13,18,16][y/2]&&x!==4?[['mat','blue','red'][y/2],.05]:['white',.3];
+   if(k>=22){ const h=(k-22)%3, v=(c-3)%3; if(!h||!v) return ['steel',.16]; const col=(c-3-v)/3, row=(k-22-h)/3; if(h===1&&v===1) return col===6&&row%2===0?['logo',0]:[col?'iron':'red',.12]; }
+   return ['white',.3]; }
+  if(c>=28&&c<BW-2){ if(k===14) return ['steel',-.08]; const x=c-28;                                                   /* 걸이와 키링 */
+   if(k<22&&k>14){ const q=[[1,'red',4],[4,'logo',6],[7,'mat',3]].find(q=>x===q[0]||x===q[0]+1); if(q&&k===15) return x===q[0]?['steel',-.15]:['white',.2]; if(q&&k-16<q[2]) return [q[1],.04]; }
+   for(const [k0,m] of [[23,'p2'],[BH-10,'p1']]) if(k>=k0&&k<k0+8&&x<9){ if(k===k0||k===k0+7||x===0||x===8) return ['steel',.1]; return k===k0+2&&x%2?['red',.05]:k===k0+4&&x>1&&x<7?['blue',.05]:[m,.2]; } }
+  return c%3===1&&k%3===0?['iron',.16]:['white',.14]; };
+ box(BD[0],BD[1],0,.14,BD[2],BD[3],'white',{shadow:false,top:['white',.2],left:(a,b,z)=>pegs(Math.floor((a-BD[0])*S),Math.floor((BD[3]-z)*Hz))});
  box(11.05,12.85,4.1,7.7,.12,.42,'wood',{top:planks('wood',.36,1),left:['wood',.02]}); box(12.55,12.8,7.4,7.65,0,.12,'wood',{shadow:false}); box(12.55,12.8,4.15,4.4,0,.12,'wood',{shadow:false});
  box(10.25,10.95,1.3,2.1,0,1.3,'white',{top:['white',.12],left:(a,b,z)=>z>.55&&z<.95&&a>10.38&&a<10.82?['cold',.1]:['white',.05]});
  box(10.5,11.1,2.9,3.5,0,.1,'steel'); box(10.5,10.6,3.15,3.25,.1,1.15,'steel',{shadow:false}); box(10.45,10.68,2.98,3.42,1.15,1.4,'white',{shadow:false});
@@ -1525,8 +1593,9 @@ const ERR={
   NOT_RESETTER:'비번 리셋은 범쨩만 할 수 있어요.',
   OWNER_COLOR:'노랑은 사장님만 쓰는 색이라 바꿀 수 없어요.',
   BAD_COLOR:'그 색은 고를 수 없어요. 다른 색으로 해주세요.',
+  BAD_EVENT:'날짜와 내용을 모두 적어주세요. 내용은 마흔 자까지예요.',
   CHAT_EMPTY:'할 말을 적어주세요.',
-  CHAT_LONG:'한마디는 예순 자까지예요.',
+  CHAT_LONG:'한마디는 서른 자까지예요.',
   CHAT_FAST:'조금만 천천히 말해주세요.',
   NO_SERVER:'이 기기에만 저장되는 모드에서는 안 되는 기능이에요.',
 };
@@ -1647,6 +1716,9 @@ const ApiSupabase={
     return await SB.rpc('fc_bath',{p_rev:rev||null});
   },
   say(t){ return SB.rpc('fc_say',{p_token:this.token,p_body:t}); },
+  events(){ return SB.sel('v_events'); },
+  saveEvent(id,day,title){ return SB.rpc('fc_admin_event',{p_token:this.token,p_id:id,p_day:day,p_title:title}); },
+  dropEvent(id){ return SB.rpc('fc_admin_event_del',{p_token:this.token,p_id:id}); },
   setColor(c){ return SB.rpc('fc_set_color',{p_token:this.token,p_color:c}); },
   /* 창을 닫는 중에도 나가야 해서 keepalive. 못 가도 45초 뒤에는 서버가 뺀다 */
   leave(){ if(this.token) SB.call('/rest/v1/rpc/fc_leave',
@@ -1672,9 +1744,13 @@ const ApiDoc={
     if(to) this._pos=to;
     let c=null; try{ c=localStorage.getItem('udfc.color'); }catch(e){}
     const own=meIsOwner(), now=Date.now();
-    return {rev:null, online:Me.row?[{nick:Me.nick,nick_key:myKey(),color:own?'owner':c||'sky',is_owner:own,a:this._pos[0],b:this._pos[1]}]:[],
+    return {rev:null, news:0, online:Me.row?[{nick:Me.nick,nick_key:myKey(),color:own?'owner':c||'sky',is_owner:own,a:this._pos[0],b:this._pos[1]}]:[],
       chats:this._says.filter(m=>now-m.at<8000).map(m=>({id:m.at,nick_key:m.key,body:m.body,age:now-m.at}))};
   },
+  _ev(v){ try{ if(v) localStorage.setItem('udfc.events',JSON.stringify(v)); return JSON.parse(localStorage.getItem('udfc.events'))||[]; }catch(e){ return v||[]; } },
+  async events(){ return this._ev(); },
+  async saveEvent(id,day,title){ this._ev([...this._ev().filter(e=>e.id!==id),{id:id||Date.now(),day,title,updated_at:new Date().toISOString()}]); },
+  async dropEvent(id){ this._ev(this._ev().filter(e=>e.id!==id)); },
   async say(t){ this._says=[...this._says.slice(-5),{key:myKey(),body:t,at:Date.now()}]; },
   async setColor(c){ try{ localStorage.setItem('udfc.color',c); }catch(e){} },
   leave(){},
@@ -3138,9 +3214,9 @@ async function retryBoot(){
    색으로 어디에 있고 방금 무슨 말을 했는지 서버가 들고 있어서, 모두 같은 방을 본다.
    이 부분은 방만 다시 그린다 — 쓰던 글이 날아가지 않게 글 목록은 안 건드린다.
    그림 엔진은 위쪽 script 의 Bath. ---------------------------------- */
-const PING_FAST=2000, PING_SLOW=6000, DROP_S=.7, WALK=5, SAY_MS=8000, SAY_MAX=60;
+const PING_BUSY=1000, PING_FAST=2000, PING_SLOW=5000, DROP_S=.7, WALK=5, SAY_MS=8000;
 const Online={started:false, off:false, key:null, rows:null, rev:null, chars:new Map(), says:new Map(), lastSay:0,
-  want:null, seq:0, fails:0, timer:0, sayTimer:0, shown:true, front:null, room:null, img:null, raf:0, last:0};
+  want:null, news:null, stir:0, seq:0, fails:0, timer:0, sayTimer:0, shown:true, front:null, room:null, img:null, raf:0, last:0};
 const stillMq=matchMedia('(prefers-reduced-motion:reduce)'), darkMq=matchMedia('(prefers-color-scheme:dark)');
 const bathNow=()=>performance.now()/1000;
 const myKey=()=>Me.row?(Me.row.nickKey||Me.key):null;
@@ -3167,6 +3243,8 @@ function startOnline(){
     $('#boardBtn').addEventListener('click',()=>openBoard());
     $$('#dlgBoard [data-tab]').forEach(b=>b.addEventListener('click',()=>drawBoard(b.dataset.tab)));
     $('#boardMore').addEventListener('click',boardMore);
+    $('#calAdd').addEventListener('click',()=>editEvent(null));
+    $('#dlgBoard').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });   /* 바깥을 누르면 닫힌다 */
     darkMq.addEventListener('change',()=>{ if(Online.room){ bakeBath(); paintBath(true); } });
     stillMq.addEventListener('change',()=>paintBath(true));
     if(window.IntersectionObserver) new IntersectionObserver(es=>{
@@ -3178,6 +3256,7 @@ function startOnline(){
 }
 /** 이름표를 달거나 뗀 걸 알아채서 바로 방에 반영한다. renderMe 가 부른다. */
 function syncOnline(){
+  drawBoardNew();
   if(!Online.started||Online.off||Online.key===myKey()) return;
   const old=Online.key; Online.key=myKey(); Online.want=null; Online.rev=null; Online.seq++;
   if(Online.rows){ Online.rows=Online.rows.filter(r=>r.nick_key!==old); placeOnline(); }
@@ -3195,7 +3274,8 @@ async function pollOnline(){
     if(Online.want===want) Online.want=null;
     if(!Online.room){ showBath(); bakeBath(); try{ localStorage.setItem('udfc.bath','1'); }catch(e){} }
     Online.rev=res.rev;
-    if(res.online){ const first=!Online.rows; Online.rows=res.online; hearBath(res.chats||[]); placeOnline(first); }
+    if(res.news!=null&&res.news!==Online.news){ const known=Online.news!=null; Online.news=res.news; if(known) pullNews(); else loadEvents(); }
+    if(res.online){ const first=!Online.rows; Online.rows=res.online; Online.stir=Date.now(); hearBath(res.chats||[]); placeOnline(first); }
   }catch(e){
     if(n!==Online.seq) return;
     if(e.status===404){                       /* 서버에 아직 이 기능이 없다 */
@@ -3208,10 +3288,10 @@ async function pollOnline(){
     if(++Online.fails===3) drawBathText();
   }finally{
     clearTimeout(slow);
-    /* 누가 같이 있으면 자주, 혼자거나 끊겼으면 느긋하게 */
+    /* 방금 누가 움직이거나 말했으면 1초, 같이 있기만 하면 2초, 혼자거나 끊겼으면 느긋하게 */
     if(n===Online.seq&&!Online.off){
       const others=Online.rows&&Online.rows.some(r=>r.nick_key!==myKey());
-      Online.timer=setTimeout(pollOnline,others&&!Online.fails?PING_FAST:PING_SLOW);
+      Online.timer=setTimeout(pollOnline,!others||Online.fails?PING_SLOW:Date.now()-Online.stir<20000?PING_BUSY:PING_FAST);
     }
   }
 }
@@ -3225,6 +3305,7 @@ function bakeBath(){
     w=Math.max(...xs)-x0, h=Math.max(...ys)-y0, pc=(v,all)=>(v/all*100).toFixed(2)+'%';
   $('#boardBtn').style.cssText=`left:${pc(x0,cv.width)};top:${pc(y0,cv.height)};width:${pc(w,cv.width)};height:${pc(h,cv.height)};`+
     `clip-path:polygon(${p.map(q=>pc(q[0]-x0,w)+' '+pc(q[1]-y0,h)).join(',')})`;
+  const nw=$('#boardNew'); nw.style.left=pc(p[0][0]+16,cv.width); nw.style.top=pc(p[0][1]-3,cv.height);
 }
 
 /** 서버가 준 위치로 캐릭터를 보낸다. 새로 온 사람은 위에서 떨어지고, 옮긴 사람은 걸어간다. */
@@ -3395,23 +3476,59 @@ async function openMember(key){
   if(!box.querySelector('.foot')) box.append(el('p','t-meta','운영자 계정이라 여기서 할 수 있는 관리가 없어요.'));
 }
 
-/* 게시판 창 */
-let boardTab='notice';
+/* 게시판 창 : 공지사항, 금샘탕 일정, Q&A */
+let boardTab='notice', calMonth=null, events=[];
 const boardNotice=()=>DB.notices.find(x=>x._id==='notice_active'&&x.active&&x.body);
-function openBoard(){ drawBoard(boardTab); $('#dlgBoard').showModal(); }
+async function loadEvents(){
+  try{ events=(await Api.events()).map(e=>({id:e.id,day:String(e.day).slice(0,10),title:e.title,at:Date.parse(e.updated_at)||0}))
+         .sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.id-b.id); }catch(e){}
+  if($('#dlgBoard').open&&boardTab==='cal') drawBoard('cal'); drawBoardNew();
+}
+/** 서버가 새 소식이 올라왔다고 알리면 다시 받아온다. 쓰던 글이 있으면 그리기는 미뤄진다. */
+async function pullNews(){
+  try{ await Api.refresh(); paintSoon(); if($('#dlgBoard').open&&boardTab!=='cal') drawBoard(boardTab); }catch(e){}
+  loadEvents();
+}
+/* 새 소식 표시. 탭마다 마지막으로 본 것을 이 기기에 적어두고, 그 뒤에 올라온 게 있으면 켠다 */
+function boardMarks(){
+  const n=boardNotice(), mine=myKey();
+  return {notice:n?hash32(n.body):0, cal:events.reduce((m,e)=>Math.max(m,e.at),0),
+    qna:DB.questions.filter(q=>!q.hidden).reduce((m,q)=>Math.max(m,q.answeredAt||0,q.nickKey===mine?0:q.createdAt),0)};
+}
+const boardSeen=()=>{ try{ return JSON.parse(localStorage.getItem('udfc.bseen'))||{}; }catch(e){ return {}; } };
+function boardFresh(){
+  const m=boardMarks(), s=boardSeen();
+  return {notice:!!m.notice&&m.notice!==s.notice, cal:m.cal>(s.cal||0), qna:m.qna>(s.qna||0)};
+}
+function drawBoardNew(){
+  if(!Online.room) return;
+  const f=boardFresh(), any=f.notice||f.cal||f.qna;
+  if($('#boardNew').hidden===any){ $('#boardNew').hidden=!any; $('#boardBtn').setAttribute('aria-label',any?'게시판 열기, 새 소식 있음':'게시판 열기'); }
+  $$('#dlgBoard [data-tab]').forEach(b=>{ const on=f[b.dataset.tab], dot=b.querySelector('.new');
+    if(on&&!dot){ const i=el('i','new'); i.setAttribute('role','img'); i.setAttribute('aria-label','새 소식'); b.append(i); } else if(!on&&dot) dot.remove(); });
+}
+function openBoard(){
+  const f=boardFresh(), order=['notice','cal','qna']; loadEvents();
+  drawBoard(f[boardTab]?boardTab:order.find(k=>f[k])||boardTab);   /* 새 소식이 있는 탭부터 편다 */
+  $('#dlgBoard').showModal();
+}
 function drawBoard(tab){
   boardTab=tab; const box=$('#boardBody'); box.textContent='';
   $$('#dlgBoard [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
-  box.setAttribute('aria-labelledby',tab==='notice'?'boardTabN':'boardTabQ');
-  if(tab==='notice'){
-    const n=boardNotice(); $('#boardMore').hidden=!n;
-    box.append(n?el('div','body',n.body):el('p','t-meta','지금은 걸려 있는 공지가 없어요.'));
-    if(n) box.firstChild.style.whiteSpace='pre-wrap';
-    return;
-  }
-  $('#boardMore').hidden=false;
+  box.setAttribute('aria-labelledby','boardTab'+tab);
+  $('#boardMore').hidden=tab==='cal'||(tab==='notice'&&!boardNotice());
+  $('#calAdd').hidden=tab!=='cal'||!Me.can('moderate');
+  ({notice:drawNoticeTab,cal:drawCalTab,qna:drawQnaTab})[tab](box);
+  try{ localStorage.setItem('udfc.bseen',JSON.stringify({...boardSeen(),[tab]:boardMarks()[tab]})); }catch(e){}
+  drawBoardNew();
+}
+function drawNoticeTab(box){
+  const n=boardNotice(); box.append(n?el('div','body',n.body):el('p','','지금은 걸려 있는 공지가 없어요.'));
+  if(n) box.firstChild.style.whiteSpace='pre-wrap';
+}
+function drawQnaTab(box){
   const qs=DB.questions.filter(q=>!q.hidden).sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
-  if(!qs.length) box.append(el('p','t-meta','아직 올라온 질문이 없어요.'));
+  if(!qs.length) box.append(el('p','','아직 올라온 질문이 없어요.'));
   qs.forEach(q=>{
     const d=el('div','board-item'), who=el('div','who');
     who.append(el('span','nick',q.nick),el('span','t-meta',q.day.replace(/-/g,'.')));
@@ -3420,6 +3537,52 @@ function drawBoard(tab){
     else d.append(el('p','t-meta','답변을 기다리는 중이에요.'));
     box.append(d);
   });
+}
+/** 화이트보드 달력. 위에는 그달 일정을 색색으로, 아래에는 달력을 그린다. */
+function drawCalTab(box){
+  if(!calMonth) calMonth=kstDay().slice(0,7);
+  const [y,m]=calMonth.split('-').map(Number), two=n=>String(n).padStart(2,'0'), WD='일월화수목금토';
+  const list=events.filter(e=>e.day.startsWith(calMonth)), pens=['#1a8468','#2a4fa8','#c8304e'];
+  const go=n=>{ const d=new Date(Date.UTC(y,m-1+n,1)); calMonth=d.toISOString().slice(0,7); drawBoard('cal'); };
+  const head=el('div','cal-head'), arrow=(t,l,n)=>{ const b=el('button','',t); b.type='button'; b.setAttribute('aria-label',l); b.addEventListener('click',()=>{ go(n); $(`.cal-head [aria-label="${l}"]`).focus(); }); return b; };
+  head.append(arrow('‹','이전 달',-1),el('span','',(y===+kstDay().slice(0,4)?'':y+'년 ')+m+'월 일정'),arrow('›','다음 달',1));
+  const ul=el('ul','cal-list');
+  list.forEach((e,i)=>{
+    const li=el('li'), d=+e.day.slice(8); li.style.setProperty('--pen',pens[i%3]);
+    li.append(el('span','',`${m}/${d} (${WD[new Date(e.day+'T00:00:00Z').getUTCDay()]})`),el('span','',e.title));
+    if(Me.can('moderate')){
+      const row=el('span','row'), ed=el('button','btn','고치기'), rm=el('button','btn','지우기'); ed.type=rm.type='button';
+      ed.addEventListener('click',()=>editEvent(e)); rm.addEventListener('click',()=>dropEvent(e)); row.append(ed,rm); li.append(row);
+    }
+    ul.append(li);
+  });
+  if(!list.length) ul.append(el('li','','이달에는 아직 일정이 없어요.'));
+  const t=el('table','cal'), tr0=el('tr'); ['SUN','MON','TUE','WED','THU','FRI','SAT'].forEach((w,i)=>{ const th=el('th',i?'':'sun',w); th.scope='col'; tr0.append(th); }); t.append(tr0);
+  const first=new Date(Date.UTC(y,m-1,1)).getUTCDay(), last=new Date(Date.UTC(y,m,0)).getUTCDate(), today=kstDay();
+  for(let c=0;c<first+last;c+=7){
+    const tr=el('tr'); for(let i=0;i<7;i++){ const n=c+i-first+1, td=el('td'); if(n>=1&&n<=last){
+      const day=calMonth+'-'+two(n), ev=list.filter(e=>e.day===day); td.className=[i?'':'sun',ev.length?'on':'',day===today?'today':''].join(' ').trim();
+      td.append(el('b','',n)); if(ev.length){ td.append(el('small','',ev[0].title.split(/[:：]/)[0]+(ev.length>1?' +'+(ev.length-1):''))); td.title=ev.map(e=>e.title).join('\n'); } }
+      tr.append(td); } t.append(tr);
+  }
+  box.append(head,ul,t);
+}
+/** 운영자가 일정을 올리고 고치고 지운다. */
+function editEvent(e){
+  const d=$('#dlgEvent'), day=$('#evDay'), text=$('#evText');
+  $('#evTitle').textContent=e?'일정 고치기':'일정 올리기'; text.value=e?e.title:'';
+  day.value=e?e.day:(calMonth===kstDay().slice(0,7)?kstDay():calMonth+'-01'); d.returnValue='';
+  d.onclose=async()=>{
+    if(d.returnValue!=='ok') return;
+    if(!day.value||!text.value.trim()){ toast(ERR.BAD_EVENT,'bad'); setTimeout(()=>d.showModal(),0); return; }
+    try{ await Api.saveEvent(e?e.id:null,day.value,text.value.trim()); calMonth=day.value.slice(0,7); toast(e?'일정을 고쳤어요':'일정을 올렸어요','good'); await loadEvents(); }
+    catch(x){ toast(errMsg(x),'bad'); }
+  };
+  d.showModal();
+}
+async function dropEvent(e){
+  if(!await confirmBox('일정 지우기',e.day.slice(5).replace('-','/')+' '+e.title+'\n이 일정을 지울까요?','네, 지울게요','취소')) return;
+  try{ await Api.dropEvent(e.id); toast('일정을 지웠어요'); await loadEvents(); }catch(x){ toast(errMsg(x),'bad'); }
 }
 /** 페이지의 원래 칸으로 데려간다. */
 function boardMore(){

@@ -1,5 +1,5 @@
 -- ===========================================================================
--- 온라인 목욕탕 : 지금 접속한 사람, 위치, 채팅, 캐릭터 색
+-- 온라인 목욕탕 : 지금 접속한 사람, 위치, 채팅, 캐릭터 색, 금샘탕 일정
 -- schema.sql 다음에 SQL Editor 에 통째로 붙여넣고 실행합니다.
 -- 여러 번 실행해도 안전하고, 기존 글과 회원은 건드리지 않습니다.
 --
@@ -42,6 +42,42 @@ create index if not exists fc_chats_at on fc_chats (created_at);
 alter table fc_chats enable row level security;
 revoke all on fc_chats from anon, authenticated;
 
+-- 금샘탕 일정. 게시판 달력에 보인다.
+create table if not exists fc_events (
+  id         bigint generated always as identity primary key,
+  day        date        not null,
+  title      text        not null,
+  updated_at timestamptz not null default now()
+);
+create index if not exists fc_events_day on fc_events (day);
+alter table fc_events enable row level security;
+revoke all on fc_events from anon, authenticated;
+create or replace view v_events as
+  select id, day, title, updated_at from fc_events where day > current_date - 400 order by day, id;
+
+-- 일정 올리기와 고치기. p_id 가 없으면 새로 올린다. 운영자만.
+create or replace function fc_admin_event(p_token uuid, p_id bigint, p_day date, p_title text)
+returns bigint language plpgsql security definer
+set search_path = public, extensions as $$
+declare t text; k bigint;
+begin
+  perform fc_need_admin(p_token);
+  t := btrim(regexp_replace(coalesce(p_title, ''), '[[:space:][:cntrl:]]+', ' ', 'g'));
+  if p_day is null or t = '' or char_length(t) > 40 then raise exception 'BAD_EVENT'; end if;
+  if p_id is null then insert into fc_events (day, title) values (p_day, t) returning id into k;
+  else update fc_events set day = p_day, title = t, updated_at = now() where id = p_id returning id into k; end if;
+  if k is null then raise exception 'NOT_FOUND'; end if;
+  return k;
+end $$;
+
+create or replace function fc_admin_event_del(p_token uuid, p_id bigint)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform fc_need_admin(p_token);
+  delete from fc_events where id = p_id;
+end $$;
+
 -- 사장님 본인 계정인가
 create or replace function fc_is_owner(v fc_members)
 returns boolean language sql stable as $$
@@ -75,7 +111,7 @@ returns json language plpgsql security definer
 set search_path = public, extensions as $$
 declare
   v fc_members; na numeric; nb numeric; k int;
-  people json; chats json; r text;
+  people json; chats json; r text; news bigint;
 begin
   if p_token is not null then
     v := fc_auth(p_token);
@@ -95,19 +131,22 @@ begin
      where na is not null or p.seen_at < now() - interval '10 seconds';   -- 가만히 있으면 10초에 한 번만 적는다
   end if;
 
+  -- 게시판에 마지막으로 뭔가 올라온 때. 바뀌면 페이지가 공지, 질문, 일정을 다시 받아온다
+  select extract(epoch from greatest((select max(updated_at) from fc_notices), (select max(updated_at) from fc_events),
+         (select max(greatest(created_at, answered_at)) from fc_questions)))::bigint into news;
   select coalesce(json_agg(o), '[]'::json) into people from v_bathers o;
   select coalesce(json_agg(json_build_object('id', c.id, 'nick_key', m.nick_key, 'body', c.body,
            'age', round(extract(epoch from now() - c.created_at) * 1000)) order by c.id), '[]'::json),
-         md5(people::text || coalesce(string_agg(c.id::text, ',' order by c.id), ''))
+         md5(people::text || coalesce(news, 0) || '/' || coalesce(string_agg(c.id::text, ',' order by c.id), ''))
     into chats, r
     from fc_chats c join fc_members m on m.id = c.member_id
    where c.created_at > now() - interval '8 seconds'
      and (m.banned_until is null or m.banned_until <= now());
   if r = p_rev then return json_build_object('rev', r); end if;
-  return json_build_object('rev', r, 'online', people, 'chats', chats);
+  return json_build_object('rev', r, 'online', people, 'chats', chats, 'news', news);
 end $$;
 
--- 한마디. 인사를 마친 사람만, 예순 자까지, 1초에 한 번, 30초에 열 번까지.
+-- 한마디. 인사를 마친 사람만, 서른 자까지, 1초에 한 번, 30초에 열 번까지.
 create or replace function fc_say(p_token uuid, p_body text)
 returns bigint language plpgsql security definer
 set search_path = public, extensions as $$
@@ -117,7 +156,7 @@ begin
   if v.greeted_at is null then raise exception 'NEED_GREET'; end if;
   b := btrim(regexp_replace(coalesce(p_body, ''), '[[:space:][:cntrl:]]+', ' ', 'g'));
   if b = '' then raise exception 'CHAT_EMPTY'; end if;
-  if char_length(b) > 60 then raise exception 'CHAT_LONG'; end if;
+  if char_length(b) > 30 then raise exception 'CHAT_LONG'; end if;
   perform pg_advisory_xact_lock(hashtext('fc_say'), v.id::int);
   if exists (select 1 from fc_chats where member_id = v.id and created_at > now() - interval '1 second')
      or (select count(*) from fc_chats where member_id = v.id and created_at > now() - interval '30 seconds') >= 10
@@ -151,7 +190,9 @@ end $$;
 
 -- 뷰 안에서 부르는 함수는 보는 사람에게도 실행 권한이 있어야 한다. 읽는 표가 없어 열어둬도 된다.
 grant execute on function fc_is_owner(fc_members), fc_color_of(fc_members), fc_colors() to anon, authenticated;
-grant select on v_bathers to anon, authenticated;
+grant select on v_bathers, v_events to anon, authenticated;
+grant execute on function fc_admin_event(uuid,bigint,date,text) to anon, authenticated;
+grant execute on function fc_admin_event_del(uuid,bigint) to anon, authenticated;
 grant execute on function fc_bath(uuid,real,real,text) to anon, authenticated;
 grant execute on function fc_say(uuid,text) to anon, authenticated;
 grant execute on function fc_leave(uuid) to anon, authenticated;
