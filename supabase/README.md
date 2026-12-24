@@ -174,12 +174,23 @@ update fc_members
 5. 그 사람이 다음에 들어올 때 **리셋 코드 + 새 비번** 을 넣으면 새 비번이 걸립니다
    (운영자는 여덟 자리, 회원은 네 자리)
 
-리셋 코드는 **`****`** 입니다. 페이지 어디에도 안 나가고 서버에서만 비교합니다.
-바꾸려면 스키마의 `fc_reset_code()` 한 줄만 고치고 다시 실행하세요.
+리셋 코드 값은 **여기에도, 스키마 파일에도 적지 않습니다.** 범쨩이 따로 들고 있다가
+그때그때 알려주는 값이고, 서버에만 있습니다. 페이지로도 안 나가고 서버에서 비교만 해요.
+
+정하거나 바꾸려면 SQL Editor 에서 이 한 줄을 실행하세요:
 
 ```sql
 create or replace function fc_reset_code()
-returns text language sql immutable as $$ select '새코드' $$;
+returns text language sql immutable as $x$ select '원하는코드' $x$;
+```
+
+`schema.sql` 을 다시 실행해도 **이미 정해둔 코드는 그대로 남습니다** — 함수가 있으면
+건드리지 않고, 없을 때만 아무도 맞힐 수 없는 임시 값으로 만들어 둡니다. 그러니
+위 한 줄을 돌리기 전까지는 어떤 코드를 넣어도 리셋이 되지 않습니다.
+지금 서버에 무엇이 들어 있는지 확인하려면:
+
+```sql
+select fc_reset_code();
 ```
 
 리셋하면 그 사람의 **다른 기기 로그인도 전부 풀립니다** (토큰을 새로 뽑습니다).
@@ -510,10 +521,25 @@ $$;
 create or replace function fc_admin_nicks()
 returns text[] language sql immutable as $$ select array['범쨩','빵야씨','강다운'] $$;
 
--- 범쨩이 사람에게 따로 알려주는 리셋 코드. 여기 한 줄만 고치면 바뀐다.
+-- 범쨩이 사람에게 따로 알려주는 리셋 코드. 값은 이 파일에 적지 않는다.
+-- 서버에만 두고, 범쨩이 따로 들고 있다가 사람에게 알려준다.
 -- 뷰에도 함수 결과에도 안 나가고, 서버에서 비교만 한다.
-create or replace function fc_reset_code()
-returns text language sql immutable as $$ select '****' $$;
+--
+-- 이 파일을 다시 실행해도 서버에 있는 코드는 그대로 둔다: 함수가 이미 있으면
+-- 손대지 않고, 없을 때만 아무도 맞힐 수 없는 임시 값을
+-- 넣어 둔다. 코드를 정하기 전까지는 어떤 입력으로도 리셋이 되지 않는다.
+--
+-- 코드를 정하거나 바꾸려면 아래 한 줄을 SQL Editor 에서 실행한다:
+--   create or replace function fc_reset_code()
+--   returns text language sql immutable as $x$ select '원하는코드' $x$;
+do $$
+begin
+  if to_regprocedure('public.fc_reset_code()') is null then
+    execute format(
+      'create function fc_reset_code() returns text language sql immutable as $f$ select %L $f$',
+      'unset-' || gen_random_uuid());
+  end if;
+end $$;
 revoke all on function fc_reset_code() from anon, authenticated, public;
 
 -- 비번 리셋은 범쨩만 할 수 있다. 다른 운영자는 안 된다.
@@ -548,6 +574,7 @@ set search_path = public, extensions as $$
 declare v fc_members; k text; n text;
 begin
   n := btrim(p_nick); k := fc_norm(n);
+  n := coalesce(n,''); p_pin := coalesce(p_pin,'');
   if char_length(n) < 2 or char_length(n) > 12 then raise exception 'NICK_LEN'; end if;
   if p_pin !~ '^\d{4}$' then raise exception 'PIN_FORMAT'; end if;
   if n !~ '^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9._-]+$'                then raise exception 'NICK_CHARS'; end if;
@@ -570,7 +597,7 @@ begin
   if v.id is null       then raise exception 'NO_MEMBER'; end if;
   if v.reset_at is not null then raise exception 'NEED_RESET'; end if;
   if v.pin_hash is null then raise exception 'NO_PIN'; end if;
-  if v.pin_hash <> crypt(p_pin, v.pin_hash) then raise exception 'BAD_PIN'; end if;
+  if v.pin_hash is distinct from crypt(p_pin, v.pin_hash) then raise exception 'BAD_PIN'; end if;
   return fc_profile(v);
 end $$;
 
@@ -581,7 +608,7 @@ set search_path = public, extensions as $$
 declare v fc_members;
 begin
   v := fc_auth(p_token);
-  if p_pin !~ '^\d{4}$' then raise exception 'PIN_FORMAT'; end if;
+  if coalesce(p_pin,'') !~ '^\d{4}$' then raise exception 'PIN_FORMAT'; end if;
   if v.pin_hash is not null then raise exception 'PIN_EXISTS'; end if;
   update fc_members set pin_hash = crypt(p_pin, gen_salt('bf', 10))
    where id = v.id returning * into v;
@@ -600,8 +627,8 @@ begin
   else               cur := v.pin_hash;   want := '^\d{4}$';
   end if;
   if cur is null then raise exception 'NO_PIN'; end if;
-  if cur <> crypt(p_old, cur) then raise exception 'BAD_PIN'; end if;
-  if p_new !~ want then raise exception 'PIN_FORMAT'; end if;
+  if cur is distinct from crypt(p_old, cur) then raise exception 'BAD_PIN'; end if;
+  if coalesce(p_new,'') !~ want then raise exception 'PIN_FORMAT'; end if;
   if v.is_admin then
     update fc_members set admin_hash = crypt(p_new, gen_salt('bf', 10)) where id = v.id;
   else
@@ -654,9 +681,9 @@ begin
   select * into v from fc_members where nick_key = fc_norm(p_nick);
   if v.id is null           then raise exception 'NO_MEMBER'; end if;
   if v.reset_at is null     then raise exception 'NO_RESET'; end if;
-  if p_code <> fc_reset_code() then raise exception 'BAD_CODE'; end if;
+  if p_code is distinct from fc_reset_code() then raise exception 'BAD_CODE'; end if;
   want := case when v.is_admin then '^\d{8}$' else '^\d{4}$' end;
-  if p_new !~ want then raise exception 'PIN_FORMAT'; end if;
+  if coalesce(p_new,'') !~ want then raise exception 'PIN_FORMAT'; end if;
   if v.is_admin then
     update fc_members set admin_hash = crypt(p_new, gen_salt('bf', 10)), reset_at = null
      where id = v.id returning * into v;
@@ -704,9 +731,11 @@ declare v fc_members; k text;
 begin
   k := fc_norm(p_nick);
   if not fc_is_admin_nick(k) then raise exception 'NOT_ADMIN'; end if;
-  if p_pin !~ '^\d{8}$'      then raise exception 'PIN_FORMAT'; end if;
+  if coalesce(p_pin,'') !~ '^\d{8}$' then raise exception 'PIN_FORMAT'; end if;
   select * into v from fc_members where nick_key = k;
   if v.id is not null then
+    -- 비번이 리셋된 자리는 리셋 코드로만 되찾는다
+    if v.reset_at is not null then raise exception 'NEED_RESET'; end if;
     -- 8자리가 이미 걸려 있으면 주인이 있는 것이다
     if v.admin_hash is not null then raise exception 'ADMIN_EXISTS'; end if;
     -- 예약어가 되기 전에 그 이름으로 가입한 계정이 있으면 그 자리를 그대로 쓴다.
@@ -737,7 +766,7 @@ begin
   if v.id is null           then raise exception 'NO_MEMBER'; end if;
   if v.reset_at is not null then raise exception 'NEED_RESET'; end if;
   if v.admin_hash is null   then raise exception 'NO_MEMBER'; end if;
-  if v.admin_hash <> crypt(p_pin, v.admin_hash) then raise exception 'BAD_PIN'; end if;
+  if v.admin_hash is distinct from crypt(p_pin, v.admin_hash) then raise exception 'BAD_PIN'; end if;
   return fc_profile(v);
 end $$;
 
