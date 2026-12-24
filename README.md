@@ -13,12 +13,14 @@
 |---|---|
 | `index.html` | 페이지 전체. HTML·CSS·JS가 한 파일에 들어 있고 빌드 과정이 없습니다. |
 | `supabase/schema.sql` | 데이터베이스 스키마. 테이블·뷰·함수·권한 전부. |
+| `supabase/online.sql` | 온라인 목욕탕용 추가 스키마. `schema.sql` 다음에 실행합니다. |
 | `supabase/README.md` | 수파베이스 연결 절차와 운영 안내. |
 | `docs/design-spec.md` | 디자인 토큰, 레터링, 픽셀 캐릭터 SVG. |
 | `docs/structure-spec.md` | 정보구조, 데이터 모델, 카피 확정본. |
 
 ## 기능
 
+- **온라인 목욕탕** — 지금 접속한 사람이 픽셀 목욕탕에 슬라임으로 나타납니다. 색은 각자 고르고, 노랑은 사장님 색
 - **주접** — 글 올리고 공감하고 댓글 달기. 인기글은 공감·댓글에 시간 감쇠를 걸어 뽑습니다
 - **인사해요** — 인사를 남겨야 글을 쓸 수 있습니다. 질문 네 개에 답하는 형식
 - **팬미팅** — 사장님께 질문. 아이디당 하루 한 장
@@ -54,6 +56,7 @@
 ## 띄우기
 
 1. 수파베이스 프로젝트를 만들고 `supabase/schema.sql` 을 SQL Editor 에서 실행
+   온라인 목욕탕까지 쓰려면 이어서 `supabase/online.sql` 도 실행 (안 하면 그 칸만 안 보입니다)
 2. `index.html` 의 `SUPABASE.url` 과 `SUPABASE.anonKey` 를 채우기
 3. 아무 정적 호스팅에나 올리기 (GitHub Pages, Vercel, Netlify)
 

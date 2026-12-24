@@ -491,6 +491,40 @@ dialog::backdrop{
 .greet dt{font:500 var(--t-meta)/1.4 var(--font-body);color:var(--grey);margin-top:var(--s2);}
 .greet dd{margin:2px 0 0;font:400 var(--t-body)/1.6 var(--font-body);}
 
+/* --- 17-1. 온라인 목욕탕 ------------------------------------------ */
+.bath-wrap{max-width:640px;margin:var(--s5) auto 0;}
+.bath{padding:0;overflow:hidden;}
+.bath-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
+  padding:var(--s2) var(--s3);border-bottom:var(--bd);}
+.bath-head h2{margin:0;font:400 var(--t-h3)/1.3 var(--font-head);word-break:keep-all;}
+.bath-head .btn{flex:none;}
+.bath-stage{position:relative;background:var(--bg);line-height:0;}
+.bath-stage canvas{display:block;width:100%;height:auto;image-rendering:pixelated;
+  cursor:pointer;touch-action:manipulation;}
+.bath-names{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.bath-names span{position:absolute;left:0;top:0;white-space:nowrap;padding:0 2px;
+  font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;color:#fff;
+  background:rgb(15 22 38/.62);}
+.bath-names .own{color:#ffd83a;}
+.bath-names .me{background:#d42121;padding:0 4px;}
+.bath-foot{padding:var(--s2) var(--s3);border-top:var(--bd);}
+.bath-foot p{margin:0;word-break:keep-all;}
+.bath-foot summary{cursor:pointer;min-height:32px;display:flex;align-items:center;
+  font:500 var(--t-meta)/1.4 var(--font-body);}
+.bath-foot summary::before{content:'+';width:1.2em;flex:none;}
+.bath-foot details[open] summary::before{content:'-';}
+.bath-foot dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px var(--s3);
+  font:400 var(--t-meta)/1.5 var(--font-body);}
+.bath-foot dt{color:var(--grey);}
+.bath-foot dd{margin:0;overflow-wrap:anywhere;}
+#charPic{display:block;width:144px;height:132px;margin:0 auto;image-rendering:pixelated;
+  background:var(--bg);border:var(--bd);}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s2);}
+.swatch{height:44px;padding:0;border:var(--bd);cursor:pointer;background:var(--c);position:relative;}
+.swatch[aria-checked="true"]{outline:3px solid var(--ink);outline-offset:2px;}
+.swatch[aria-checked="true"]::after{content:'';position:absolute;inset:0;margin:auto;width:14px;height:14px;
+  background:#fff;border:3px solid #0f1626;}
+
 /* --- 18. 모션 줄이기 --------------------------------------------- */
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;
@@ -512,6 +546,24 @@ dialog::backdrop{
       <div class="steam steam-r" aria-hidden="true" data-steam></div>
     </div>
     <p class="hero-sub">금샘탕을 운영하시는 강다운 사장님을 좋아하는 사람들이 모여 주접 떠는 곳이에요.</p>
+
+    <!-- 온라인 목욕탕. 서버에 supabase/online.sql 이 들어가기 전에는 숨어 있다 -->
+    <div class="card-wrap bath-wrap" id="bathWrap" hidden>
+      <div class="card bath">
+        <div class="bath-head">
+          <h2 id="bathTitle">탕 문을 여는 중이에요</h2>
+          <button class="btn btn--sm" type="button" id="charBtn">내 캐릭터</button>
+        </div>
+        <div class="bath-stage" id="bathStage">
+          <canvas id="bathRoom" width="369" height="263" role="img" aria-label="온라인 목욕탕"></canvas>
+          <div class="bath-names" id="bathNames" aria-hidden="true"></div>
+        </div>
+        <div class="bath-foot">
+          <p class="t-meta" id="bathNote"></p>
+          <details id="bathWho" hidden><summary>지금 있는 사람</summary><dl id="bathList"></dl></details>
+        </div>
+      </div>
+    </div>
 
     <div class="toolbar">
       <button class="btn btn--sm" type="button" id="rulesBtn">활동 규칙</button>
@@ -643,7 +695,8 @@ dialog::backdrop{
   <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
   <h2>이름표 달기</h2>
   <p class="t-meta">구경은 이름표 없이도 되지만, 공감이나 주접은 이름이 있어야 해요.<br>
-     처음 보는 이름이면 새로 만들고, 쓰시던 이름이면 비번으로 들어옵니다.</p>
+     처음 보는 이름이면 새로 만들고, 쓰시던 이름이면 비번으로 들어옵니다.
+     <span id='nickBath' hidden><br>이름표를 달고 페이지를 보는 동안에는 온라인 목욕탕에 이름이 보여요.</span></p>
   <div class="body">
     <div class="field">
       <label for="nickIn">뭐라고 불러드릴까요?</label>
@@ -665,6 +718,27 @@ dialog::backdrop{
   <div class="actions">
     <button class="btn" value="cancel" type="submit">그냥 구경할래요</button>
     <button class="btn btn--primary" value="ok" type="submit" id="nickOk">들어가기</button>
+  </div>
+</form></dialog>
+
+<dialog id="dlgChar"><form method="dialog" class="sheet">
+  <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
+  <h2>내 캐릭터</h2>
+  <div class="body">
+    <canvas id="charPic" width="72" height="66" role="img" aria-label="내 캐릭터 미리보기"></canvas>
+    <div class="field">
+      <span class="field-label" id="charColorL">색</span>
+      <div class="swatches" id="charColors" role="radiogroup" aria-labelledby="charColorL"></div>
+      <span class="hint" id="charNote"></span>
+    </div>
+    <div class="field">
+      <span class="field-label" id="charSpotL">어디에 있을까요?</span>
+      <div class="chips" id="charSpots" role="radiogroup" aria-labelledby="charSpotL"></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" value="cancel" type="submit">취소</button>
+    <button class="btn btn--primary" value="ok" type="submit">이걸로 할게요</button>
   </div>
 </form></dialog>
 
@@ -839,6 +913,302 @@ dialog::backdrop{
   <div id="reportBody" style="margin-top:var(--s4)"></div>
 </div></dialog>
 
+<script>
+/* 업다운 목욕탕: 방과 캐릭터를 그리는 엔진.
+   화면 라이브러리 없이 픽셀 버퍼에 직접 그린다. 좌표는 a(오른쪽 아래), b(왼쪽 아래), z(위).
+   캐릭터 외곽선은 사장님이 그리신 두 그림을 그대로 옮긴 것이다. */
+const MASKS={"a":{"w":96,"h":71,"rows":[[30,38],[28,39],[26,40],[25,41,58,67],[24,42,56,69],[23,42,54,70],[22,43,53,71],[22,43,52,71],[21,44,51,72],[21,44,50,72],[20,44,50,72],[19,44,49,72],[19,44,49,72,83,88],[19,44,48,72,80,91],[19,44,47,72,78,92],[18,44,47,72,77,93],[18,44,46,72,76,94],[18,43,46,72,74,95],[18,43,45,72,73,96],[17,43,45,96],[17,96],[17,96],[17,96],[17,96],[17,96],[17,95],[17,95],[17,94],[16,94],[16,94],[15,93],[14,93],[13,92],[12,91],[11,91],[10,90],[9,89],[9,88],[8,87],[7,86],[6,85],[6,85],[5,85],[4,85],[4,85],[3,86],[2,87],[2,87],[2,88],[1,88],[1,88],[1,88],[0,89],[0,89],[0,89],[0,89],[0,89],[0,89],[0,89],[0,89],[0,89],[1,89],[1,89],[2,88],[3,88],[3,87],[4,87],[6,86],[7,85],[9,84],[11,83]]},"b":{"w":96,"h":96,"rows":[[32,37],[31,40],[30,42],[30,43,68,74],[30,44,66,75],[30,45,65,76],[29,46,64,77],[29,47,63,78],[30,48,63,79],[30,49,62,79],[30,50,61,80],[30,51,61,80],[7,14,30,51,60,81],[5,16,30,52,60,81],[3,18,30,52,59,82],[2,19,30,53,59,82],[2,20,30,53,59,82],[1,20,30,54,58,83],[1,21,30,54,58,83],[0,22,30,55,58,83],[0,22,31,56,58,83],[0,23,31,84],[0,23,31,84],[0,23,31,84],[0,24,31,84],[0,24,31,84],[0,25,32,84],[0,25,32,85],[1,25,32,85],[1,26,32,85],[1,26,32,85],[2,27,32,85],[2,27,32,85],[2,28,33,85],[3,28,33,85],[3,29,33,84],[3,30,33,84],[4,31,33,84],[4,84],[5,84],[5,84],[6,84],[6,84],[7,85],[7,85],[8,86],[9,87],[9,88],[10,89],[11,90],[11,91],[12,92],[13,92],[13,93],[13,93],[13,94],[12,95],[11,95],[10,95],[9,95],[9,96],[8,96],[7,96],[7,96],[6,96],[6,96],[6,96],[5,96],[5,95],[5,95],[4,95],[4,94],[4,94],[4,94],[4,93],[4,92],[4,92],[5,91],[5,90],[5,90],[5,89],[6,88],[6,87],[7,87],[7,85],[8,84],[9,83],[10,81],[11,79],[13,77],[14,74],[17,70],[20,67],[23,63],[27,58],[33,52]]}};
+const Bath=(()=>{
+/* ---------- 색 ---------- */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+const fr=(v,s)=>{const r=v%s;return r<0?r+s:r;};
+
+/* ---------- 방 색 ----------
+   노랑은 사장님 색이라 방에는 쓰지 않는다. */
+const ROOMS={
+ day:{back:'#5ac8e0',back2:'#4ebcd6',shade:'#27305f',light:'#fffdf2',edge:'#25365a',
+   stone:'#a9b4b8',joint:'#6d8286',marble:'#ece2d8',gran:'#ab8f86',outer:'#f3efe9',teal:'#3aa79b',water:'#63cfc4',
+   blue:'#2c56b8',cold:'#5aaeea',navy:'#2743a0',bowl:'#3f6fe0',wood:'#c98450',heat:'#e8603c',lam:'#d9bfa6',shelf:'#dc8750',
+   white:'#f6f7f8',steel:'#b9c4cf',glass:'#9fe0dc',win:'#c4ecfb',red:'#d8262c',logo:'#2196dd',mat:'#2f9d62',p1:'#f29ab4',p2:'#7cc4ee',mint:'#8fd6c4',iron:'#59606e',
+   sw:'#aeb6bd',vm:'#e3e9e1',vl:'#8fb09b',rw:'#e2dcd4',rb:'#a8714c',rg:'#878d92',fa:'#7fa08e',fb:'#a3aaa0',fc:'#5f7d72',fj:'#d3cabb',brick:'#c0492f',log:'#c08a63',lt:'#dcae88',hat:'#b06a38'},
+ night:{back:'#0b1026',back2:'#0e1530',shade:'#070b24',light:'#cfe6ff',edge:'#050919',
+   stone:'#46547e',joint:'#2c3860',marble:'#6d7aa8',gran:'#574c74',outer:'#7f8bb8',teal:'#1f7f8c',water:'#2fb0b4',
+   blue:'#24439c',cold:'#3a86d8',navy:'#1d2f82',bowl:'#3560d8',wood:'#9c5a44',heat:'#ff6a3c',lam:'#5d5478',shelf:'#8a5a5e',
+   white:'#aab6da',steel:'#7886b0',glass:'#5fc0d0',win:'#1a2a60',red:'#ff5c5c',logo:'#4fa9ff',mat:'#25745a',p1:'#c56a98',p2:'#4f86d0',mint:'#4f9a96',iron:'#343b5a',
+   sw:'#6b769c',vm:'#96a3bd',vl:'#4f7a86',rw:'#8f94b4',rb:'#7a5148',rg:'#525c7e',fa:'#476a78',fb:'#5c6888',fc:'#354f66',fj:'#7f88a8',brick:'#93393a',log:'#8a6054',lt:'#a87c6c',hat:'#7c4a3c'}};
+
+/* ---------- 캐릭터 색 : 노랑은 사장님 자리 ---------- */
+const OWNER='#ffc90e';
+/* 열쇠말은 DB 의 fc_colors() 와 같아야 한다 */
+const COLORS=[
+ ['tomato','토마토','#ea4b3c'],['berry','딸기우유','#f78fb0'],['plum','자두','#c2185b'],['grape','포도','#8b5bd6'],
+ ['navy','남색','#3a4aa8'],['blue','금샘파랑','#2f6eb5'],['sky','하늘','#5bb8ee'],['teal','타일청록','#27a096'],
+ ['green','때수건초록','#3fae5a'],['brown','식혜갈색','#a87350'],['stone','돌멩이','#8a93a3'],['white','수건흰색','#f4f6f8']];
+const colorOf=k=>k==='owner'?OWNER:(COLORS.find(c=>c[0]===k)||COLORS[6])[2];
+
+/* ---------- 자리 ---------- [a,b,z,종류] 종류: w=물속 s=앉기 */
+const SPOTS={
+ /* 고온탕 첫 자리는 사장님 자리로 비워둔다 */
+ hot:{name:'고온탕',slots:[[4.1,7.5,.66,'w'],[2.95,5.5,.66,'w'],[2.95,9.05,.66,'w'],[4.1,5.6,.66,'w'],[2.95,7.5,.66,'w']]},
+ warm:{name:'온탕',slots:[[7.5,5.0,.66,'w'],[6.3,6.3,.66,'w'],[7.5,6.4,.66,'w'],[6.4,5.1,.66,'w']]},
+ bowl:{name:'바가지탕',slots:[[6.9,9.7,.48,'w']]},
+ cold:{name:'냉탕',slots:[[7.9,1.2,.62,'w'],[5.9,1.1,.62,'w'],[6.9,1.2,.62,'w']]},
+ sauna:{name:'사우나',slots:[[1.35,.55,.6,'s'],[2.65,.55,.6,'s'],[3.9,.55,.6,'s'],[2.75,2.35,.5,'s']]},
+ chair:{name:'멍 의자',slots:[[6.0,3.12,.45,'s'],[7.3,3.12,.45,'s']]},
+ wash:{name:'씻는 자리',slots:[[1.3,9.9,.35,'s'],[1.3,8.1,.35,'s'],[9.0,5.2,.35,'s'],[1.3,4.4,.35,'s'],[9.0,6.6,.35,'s']]},
+ rest:{name:'평상',slots:[[11.8,4.9,.42,'s'],[12.0,6.9,.42,'s'],[11.7,5.9,.42,'s'],[12.5,9.1,0,'s'],[11.2,11.4,0,'s'],[12.3,2.6,0,'s'],[4.6,10.9,0,'s']]}};
+
+const LOGO=['##### ##### r.r.r #..# #####','....# #...# r.r.r #..# #...#','....# #...# r.r.r #### #...#','..... #...# r.r.r #..# #...#','##### #...# r.r.r #..# #...#','##### ##### r.r.r #..# #####'];
+const SAUNA=['### ### # # ##. ###','#.. # # # # # # # #','### ### # # # # ###','..# # # # # # # # #','### # # ### # # # #'];
+
+/* ---------- 방 굽기 ---------- */
+function bake(mode){
+ const S=14, Hz=16, P=ROOMS[mode], sa=4.75, sb=3.3, /* 사우나실 크기 */ px=1/S;
+ const W=Math.ceil(25.9*S)+6, ox=Math.round(12.2*S)+3, oy=Math.round(3.55*Hz)+Math.round(S*1.1), H=Math.ceil(oy+25.4*S/2+.5*Hz)+5;
+ const N=W*H, dep=new Float32Array(N).fill(-99), id=new Int16Array(N), face=new Uint8Array(N), mat=new Array(N).fill(null), L=new Float32Array(N), wa=new Float32Array(N), wb=new Float32Array(N), wz=new Float32Array(N);
+ let cur=0; const occ=[];
+ const put=(x,y,d,f,m,l,a,b,z)=>{ if(x<0||y<0||x>=W||y>=H||!m) return; const i=y*W+x; if(d<dep[i]-1e-4) return; dep[i]=d;id[i]=cur;face[i]=f;mat[i]=m;L[i]=l;wa[i]=a;wb[i]=b;wz[i]=z; };
+ const X=(a,b)=>ox+(a-b)*S, Y=(a,b,z)=>oy+(a+b)*S/2-z*Hz;
+ const FL=[.62,.5,.36]; // 윗면, 왼면, 오른면 밝기
+ const sh=(m,f,a,b,z)=>{ const r=typeof m==='function'?m(a,b,z,f):m; return Array.isArray(r)?r:[r,0]; // null 이면 안 그린다
+  };
+ function top(a0,a1,b0,b1,z,m,test){
+  for(let y=Math.floor(Y(a0,b0,z));y<=Math.ceil(Y(a1,b1,z));y++) for(let x=Math.floor(X(a0,b1));x<=Math.ceil(X(a1,b0));x++){
+   const k=(x+.5-ox)/S, s=(y+.5-oy+z*Hz)*2/S, a=(s+k)/2, b=(s-k)/2;
+   if(a<a0||a>=a1||b<b0||b>=b1||(test&&!test(a,b))) continue;
+   const r=sh(m,0,a,b,z); put(x,y,s,0,r[0],FL[0]+r[1],a,b,z); } }
+ function left(a0,a1,b,z0,z1,m){ // b 고정, 왼쪽 아래를 보는 면
+  for(let x=Math.floor(X(a0,b));x<=Math.ceil(X(a1,b));x++){ const a=b+(x+.5-ox)/S; if(a<a0||a>=a1) continue;
+   for(let y=Math.floor(Y(a,b,z1));y<=Math.ceil(Y(a,b,z0));y++){ const z=((a+b)*S/2-(y+.5-oy))/Hz; if(z<z0||z>=z1) continue;
+    const r=sh(m,1,a,b,z); put(x,y,a+b,1,r[0],FL[1]+r[1],a,b,z); } } }
+ function right(a,b0,b1,z0,z1,m){
+  for(let x=Math.floor(X(a,b1));x<=Math.ceil(X(a,b0));x++){ const b=a-(x+.5-ox)/S; if(b<b0||b>=b1) continue;
+   for(let y=Math.floor(Y(a,b,z1));y<=Math.ceil(Y(a,b,z0));y++){ const z=((a+b)*S/2-(y+.5-oy))/Hz; if(z<z0||z>=z1) continue;
+    const r=sh(m,2,a,b,z); put(x,y,a+b,2,r[0],FL[2]+r[1],a,b,z); } } }
+ function box(a0,a1,b0,b1,z0,z1,m,o={}){ if(!o.same) cur++; const t=o.top||m,l=o.left||m,r=o.right||m;
+  if(o.shadow!==false&&z0<=.2&&z1>.1&&z1<3) occ.push([a0,a1,b0,b1,z1]);
+  top(a0,a1,b0,b1,z1,t); left(a0,a1,b1,z0,z1,l); right(a1,b0,b1,z0,z1,r); }
+ function cyl(ca,cb,r,z0,z1,m,o={}){ if(!o.same) cur++; if(o.shadow!==false&&z0<=.2) occ.push([ca-r*.8,ca+r*.8,cb-r*.8,cb+r*.8,z1]);
+  if(!o.inner) top(ca-r,ca+r,cb-r,cb+r,z1,o.top||m,(a,b)=>(a-ca)**2+(b-cb)**2<r*r&&(!o.hole||(a-ca)**2+(b-cb)**2>=o.hole**2));
+  for(let x=Math.floor(X(ca,cb)-r*S*1.5);x<=X(ca,cb)+r*S*1.5;x++){ const k=(x+.5-ox)/S, p=k/2-ca, q=-k/2-cb, B=p+q, C=p*p+q*q-r*r, D=B*B-2*C; if(D<0) continue;
+   const mm=(-B+(o.inner?-1:1)*Math.sqrt(D))/2, a=mm+k/2, b=mm-k/2, nl=((b-cb)-(a-ca))/r*(o.inner?-1:1);
+   for(let y=Math.floor(Y(a,b,z1));y<=Math.ceil(Y(a,b,z0));y++){ const z=((a+b)*S/2-(y+.5-oy))/Hz; if(z<z0||z>=z1) continue; const q2=sh(m,1,a,b,z); put(x,y,a+b,1,q2[0],.43+nl*.09+q2[1],a,b,z); } } }
+
+ /* 재질 */
+ const grid=(m,j,s,u,v)=>(fr(u,s)<px||fr(v,s)<1/Hz)?[j,0]:[m,0];
+ const stone=(a,b)=>{ const c=Math.sin(Math.floor(a/1.02)*12.9+Math.floor(b/1.02)*78.2)*43758.5, v=c-Math.floor(c);
+  if(fr(a,1.02)<px*1.05||fr(b,1.02)<px*1.05) return ['joint',-.02]; return ['stone',(v-.5)*.1]; };
+ const lam=(a,b)=>fr(a,.55)<px?['lam',-.13]:(fr(b+Math.floor(a/.55)*1.3,2.9)<px?['lam',-.13]:['lam',0]);
+ const tile=(m)=>(a,b,z,f)=>{ const s=.29, u=f===2?b:a, v=f===0?b:z; return (fr(u,s)<px||fr(v,s)<1/Hz)?[m,.16]:[m,0]; };
+ const planks=(m,s,ax)=>(a,b,z,f)=>{ const u=f===0?(ax?a:b):z; return fr(u,s)<1/S?[m,-.16]:[m,0]; };
+ const rnd=(i,j)=>{ const c=Math.sin(i*127.1+j*311.7)*43758.5453; return c-Math.floor(c); };
+ /* 깨진 돌 바닥 : 조각마다 색이 다르고 사이는 밝은 줄눈 */
+ const flag=(u,v,k)=>{ const p=u/k,q=v/k,i=Math.floor(p),j=Math.floor(q); let d1=9,d2=9,ci=0,cj=0; for(let x=i-1;x<=i+1;x++) for(let y=j-1;y<=j+1;y++){ const d=Math.hypot(x+.15+.7*rnd(x,y)-p,y+.15+.7*rnd(y+9,x)-q); if(d<d1){d2=d1;d1=d;ci=x;cj=y;} else if(d<d2) d2=d; }
+  if(d2-d1<.13) return ['fj',-.04]; const h=rnd(ci+3,cj+5); return [h<.38?'fa':h<.78?'fb':'fc',(rnd(cj,ci)-.5)*.14]; };
+ const flagTop=(a,b)=>flag(a,b,.62), flagSide=(a,b,z,f)=>flag(f===2?b:a,z*1.1+3,.5);
+ /* 초록 결이 흐르는 대리석 */
+ const vein=(a,b,z,f)=>{ const u=f===2?b:a, v=f===0?b:z, w=Math.sin(u*2.3+v*3.1+Math.sin(u*1.1+v*2)*1.4)+.4*Math.sin(u*7+v*5); if(fr(u,1.5)<px) return ['vl',-.06]; const e=f===1?-.07:f===2?-.02:0; return w>.98?['vl',.02+e]:w>.74?['vl',.2+e]:['vm',(f===0?.03:.06)+e]; };
+ /* 층층이 쌓은 거친 돌 */
+ const rough=(m,a,z)=>{ const p=a/.42, q=z/.2, i=Math.floor(p), j=Math.floor(q); let d1=9,d2=9,ci=0,cj=0; for(let x=i-1;x<=i+1;x++) for(let y=j-1;y<=j+1;y++){ const d=Math.hypot(x+.1+.8*rnd(x,y+31)-p,y+.2+.6*rnd(y+17,x)-q); if(d<d1){d2=d1;d1=d;ci=x;cj=y;} else if(d<d2) d2=d; }
+  return d2-d1<.17?[m,-.26]:[m,(rnd(ci,cj)-.45)*.42]; };
+ const steelP=(u,z)=>fr(u,1.35)<px*1.2?['sw',-.2]:['sw',(Math.sin(u*2.1+z*.5)*.09)+(z<.5?-.06:0)];
+ const bricks=(a,b,z,f)=>{ const u=f===2?b:a, j=Math.floor(z/.19); return fr(z,.19)<1/Hz||fr(u+(j&1)*.17,.36)<px?['brick',-.16]:['brick',(rnd(Math.floor((u+(j&1)*.17)/.36),j)-.4)*.16]; };
+ const hotTop=(a,b)=>{ const h=rnd(Math.floor(a*S/2),Math.floor(b*S/2)); return h<.2?['heat',.14]:['rg',h*.5-.12]; };
+ const bit=(rows,c,r)=>r>=0&&r<rows.length&&c>=0&&c<rows[0].length?rows[r][c]:'.';
+ /* 뒷벽 왼쪽 (a=0) : 거울, 샤워기, 창, 시계, 로고 */
+ const wallA=(a,b,z)=>{
+  if(b<sb-.02){ /* 스텐 벽, 온도계, 주의사항 */
+   const tb=1.05, q=(b-tb)**2+((z-2.72)*Hz/S)**2; if(q<.09) return q>.05?['iron',.02]:(Math.abs(b-tb)<px*.7&&z>2.72)?['red',0]:['white',.2];
+   if(Math.abs(b-tb)<.34&&z>1.5&&z<2.32) return z>2.17?['red',.06]:fr(z,.17)<1/Hz&&Math.abs(b-tb)<.24?['iron',.14]:['white',.16]; return steelP(b,z); }
+  const ck=sb+.52;
+  const zc=2.42; if((b-ck)**2+((z-zc)*Hz/S)**2<.17) return (b-ck)**2+((z-zc)*Hz/S)**2<.075?((Math.abs(b-ck)<px*.6&&z>zc-.02)||(Math.abs(z-zc)<.6/Hz&&b<ck)?['iron',0]:['white',.2]):['red',.12];
+  const lw=28, u=Math.floor((8.75-b)*S/(1.12)), v=Math.floor((3.02-z)*Hz/(1.55));
+  if(b>6.35&&b<8.95&&z>2.3&&z<3.12){ const c=bit(LOGO,u,v); return c==='#'?['logo',.16]:c==='r'?['red',.16]:['white',.22]; }
+  for(const [w0,w1] of [[Math.max(3.85,sb+1.05),6.1],[9.2,11.7]]) if(b>w0&&b<w1&&z>2.38&&z<3.05) return (b<w0+px*1.3||b>w1-px*1.3||z<2.38+1.2/Hz||z>3.05-1.2/Hz||Math.abs(b-(w0+w1)/2)<px)?['white',.12]:['win',.2+((b*S-z*Hz*1)%9<2?.1:0)];
+  if(z<.95) return z>.95-1.4/Hz?['gran',.1]:['gran',.04];
+  const m=fr(b-3.0,1.16); if(b>sb+.75&&z>1.12&&z<1.9&&m>.28&&m<.9) return (m<.28+px||m>.9-px||z<1.12+1/Hz||z>1.9-1/Hz)?['steel',-.05]:['win',(m-.28+(z-1.1)*.7)%.5<.14?.26:.06];
+  if(b>sb+.75&&m<.2&&m>.2-px*1.1&&z>1.05&&z<2.05) return ['steel',.02];
+  if(b>sb+.75&&m<.24&&m>.05&&z>1.98&&z<2.12) return ['steel',-.1];
+  return grid('marble',null,1.16,b,z*1)[0]===null||fr(z-.95,.72)<1/Hz?['marble',-.1]:['marble',.1]; };
+ /* 뒷벽 오른쪽 (b=0) : 사우나 나무벽, 냉탕 창, 탈의실 벽 */
+ const wallB=(a,b,z)=>{
+  if(a<sa-.05){ const h=1.36; /* 등받이 대리석 위로 액자처럼 짠 돌벽 */
+   if(z<h){ const v=vein(a,b,z,1); return [v[0],v[1]+.1]; } if(z<h+.09||z>3.16) return ['sw',.08]; const mid=(h+3.2)/2; if(Math.abs(z-mid)<.05) return ['sw',.06];
+   if(z<h+.24&&a>2.2&&a<3.1) return z<h+.12?['red',0]:fr(a,.18)<px*1.2?['red',.1]:['white',.2];
+   const up=z>mid, cutA=up?[1.7]:[1.35,2.9]; for(const c of cutA) if(Math.abs(a-c)<px*.9) return ['sw',.1]; return rough(up?(a<1.7?'rw':'rb'):(a<1.35?'rb':a<2.9?'rw':'rg'),a,z); }
+  if(a>=sa-.05&&a<5.0) return ['marble',.02];
+  if(a>10.05) return z<.12?['wood',0]:['marble',.04];
+  if(a>5.35&&a<9.5&&z>2.3&&z<3.0) return (a<5.35+px*1.3||a>9.5-px*1.3||z<2.3+1.2/Hz||z>3.0-1.2/Hz||fr(a-5.35,1.38)<px)?['white',.08]:['win',.18+((a*S+z*Hz)%9<2?.1:0)];
+  return fr(a,.95)<px||fr(z,.72)<1/Hz?['marble',-.12]:['marble',.02]; };
+
+ /* 바닥과 벽 */
+ box(0,10.05,0,12,-.5,0,'stone',{top:stone,left:'joint',right:'joint',shadow:false});
+ box(10.05,13.4,0,12,-.5,0,'lam',{top:lam,left:['lam',-.05],right:['lam',-.08],shadow:false});
+ box(-.3,0,-.3,12,-.5,3.3,'marble',{top:['white',.05],right:wallA,shadow:false});
+ box(-.3,13.4,-.3,0,-.5,3.3,'marble',{top:['white',.05],left:wallB,shadow:false});
+ /* 초록 매트 */
+ box(2.6,5.6,10.5,11.6,0,.04,'mat',{top:(a,b)=>fr(a,.3)<px?['mat',-.14]:['mat',0],shadow:false});
+ box(9.0,9.95,7.75,9.0,0,.04,'mat',{top:(a,b)=>fr(b,.3)<px?['mat',-.14]:['mat',0],shadow:false});
+ /* 세면 선반 */
+ box(0,.5,sb+.25,12,0,.62,'gran',{top:['gran',.14]});
+ for(let b=3.6;b<11.8;b+=1.16) if(b>sb+.4) box(.5,.6,b,b+.16,.36,.48,'steel',{shadow:false});
+ /* 탕 */
+ const tub=(a0,a1,b0,b1,h,rim,w,outer,rimM,inner,waterM)=>{
+  const g=++cur; const T=tile(inner), bx=(p,q,r,s,l,rr)=>{box(p,q,r,s,0,h,outer,{same:true,shadow:false,top:[rimM,.12],left:l,right:rr});};
+  occ.push([a0,a1,b0,b1,h]);
+  bx(a0,a0+rim,b0,b1,outer,T); bx(a0,a1,b0,b0+rim,T,outer); bx(a1-rim,a1,b0,b1,outer,outer); bx(a0,a1,b1-rim,b1,outer,outer);
+  top(a0+rim,a1-rim,b0+rim,b1-rim,w,(a,b)=>{ const e=Math.min(a-a0-rim,b-b0-rim,a1-rim-a,b1-rim-b), st=e<.5, s=.36;
+    return [waterM,(st?.1:-.04)+((fr(a,s)<px||fr(b,s)<px)?(st?.07:.04):0)]; }); };
+ tub(2.1,4.95,4.5,9.8,.85,.3,.66,(a,b,z)=>['gran',z>.7?.08:0],'gran','teal','water');
+ tub(5.4,8.4,3.95,7.1,.85,.28,.66,'outer','gran','teal','water');
+ tub(5.1,9.0,0,2.35,.8,.26,.62,tile('navy'),'gran','navy','cold');
+ /* 온탕 수도 기둥, 고온탕 배관 */
+ box(5.68,6.15,3.95,4.5,.5,.95,tile('teal'),{shadow:false}); box(5.8,6.35,4.15,4.28,1.0,1.12,'steel',{shadow:false}); box(6.25,6.36,4.15,4.28,.78,1.12,'steel',{shadow:false});
+ box(4.66,4.78,8.98,9.1,.85,1.2,'steel',{shadow:false}); box(4.3,4.78,8.98,9.1,1.12,1.24,'mat',{shadow:false}); box(4.66,4.78,9.4,9.52,.85,1.2,'steel',{shadow:false}); box(4.3,4.78,9.4,9.52,1.12,1.24,'p1',{shadow:false}); box(4.6,4.84,9.0,9.5,1.26,1.32,'blue',{shadow:false});
+ /* 바가지탕 */
+ cyl(6.9,9.7,1.12,0,.62,(a,b,z)=>['gran',z>.5?.08:0],{hole:.8,top:['gran',.12]}); cyl(6.9,9.7,.8,.1,.62,tile('navy'),{inner:true,shadow:false,same:true});
+ cur++; top(6,7.8,8.8,10.6,.48,(a,b)=>['bowl',(fr(a,.3)<px||fr(b,.3)<px)?.1:0],(a,b)=>(a-6.9)**2+(b-9.7)**2<.64);
+ /* 사우나 : 돌바닥, 대리석 벤치, 벽돌 난로, 통나무 의자 */
+ const ns={shadow:false}, [f0,f1,fb]=[.12,1.15,2.15];
+ box(0,sa,0,sb,0,.05,'fj',{top:flagTop,shadow:false});
+ const bench=(a0,a1,b0,b1,z)=>{ box(a0,a1,b0,b1,.05,z,vein); occ.push([a0,a1,b0,b1,z]); };
+ const wall=(a0,a1,b0,b1,z)=>box(a0,a1,b0,b1,0,z,flagSide,{top:['fj',.1]});
+ const log=(a,b)=>cyl(a,b,.36,.05,.48,(p,q,z)=>['log',fr((p-q)*3,1)<.2?-.1:0],{top:(p,q)=>{const d=Math.hypot(p-a,q-b);return d>.29?['log',.05]:fr(d,.13)<.045?['lt',-.1]:['lt',.06];}});
+ /* 난로 : 타일 단 위 벽돌, 철판, 달군 돌 */
+ box(f0-.12,f1+.28,fb-.95,fb+.95,.05,.17,'joint',{top:(a,b)=>fr(a,.4)<px||fr(b,.4)<px?['joint',-.1]:['joint',.12]});
+ const stove=()=>{ box(f0,f1,fb-.62,fb+.62,.17,.95,bricks,{shadow:false,top:['gran',.05]}); occ.push([f0,f1,fb-.62,fb+.62,.95]);
+  box(f0,f0+.08,fb-.42,fb+.42,.95,1.5,'iron',ns);
+  box(f0+.14,f1-.12,fb-.44,fb+.44,.95,1.12,'iron',{shadow:false,top:(a,b)=>Math.min(a-f0-.14,f1-.12-a,b-fb+.44,fb+.44-b)<px?['iron',.1]:hotTop(a,b)}); };
+ stove(); [[f1+.1,fb-.8,.15],[f1-.2,fb+.8,.17],[f1+.12,fb+.72,.12]].forEach(([a,b,q])=>cyl(a,b,q,.17,.32,'rg',{top:['rg',.16],shadow:false}));
+ bench(0,4.6,0,1.05,.6); log(2.75,2.35);
+  wall(0,2.05,sb-.14,sb,.62); wall(3.35,sa,sb-.14,sb,.62); wall(sa-.14,sa,0,sb,.5); box(2.0,2.08,sb-.1,sb-.02,.62,2.3,'steel',ns); box(0,2.08,sb-.08,sb-.02,2.22,2.3,'steel',ns);
+ /* 벽에 걸린 뜨개 모자 */
+ box(sa-.75,sa-.35,0,.2,1.75,2.1,'hat',{shadow:false,top:['hat',-.2],left:(a,b,z)=>fr(a+z,.16)<px?['hat',-.12]:['hat',.08]});
+ /* 냉탕 난간과 물대포 */
+ for(const a of [5.16,8.84]) box(a,a+.08,2.18,2.26,.8,1.75,'steel',{shadow:false}); box(5.16,8.92,2.18,2.26,1.68,1.75,'steel',{shadow:false});
+ box(6.55,7.45,0,.3,1.9,2.08,'steel',{shadow:false}); cur++; left(6.62,7.38,.28,.62,1.9,()=>['fall',.1]);
+ /* 의자 둘 */
+ for(const a of [5.65,6.95]){ const g=++cur; const o={same:true,shadow:false}; occ.push([a,a+.72,2.75,3.45,.45]);
+  box(a,a+.1,3.32,3.42,0,.4,'white',o); box(a+.62,a+.72,3.32,3.42,0,.4,'white',o); box(a+.62,a+.72,2.8,2.9,0,.4,'white',o);
+  box(a,a+.72,2.72,3.42,.36,.46,['white',.1],o); box(a,a+.72,2.68,2.8,.46,1.2,(q,b,z)=>['white',z<1.08&&fr(q-a,.2)<.07&&q-a>.1?-.14:.12],o); box(a,a+.09,2.8,3.35,.72,.8,'white',o); box(a+.63,a+.72,2.8,3.35,.72,.8,'white',o); }
+ /* 목욕 의자와 바가지 */
+ [[1.3,Math.max(4.4,sb+.95)],[1.3,6.5],[1.3,8.1],[1.3,9.9],[9.0,5.2],[9.0,6.6]].forEach(([a,b],i)=>cyl(a,b,.36,0,.35,i%2?'p1':'p2',{top:[i%2?'p1':'p2',.14]}));
+ cyl(1.25,7.15,.27,0,.2,'red',{hole:.2,top:['red',.12]}); cur++; top(.9,1.6,6.8,7.5,.1,['white',.1],(a,b)=>(a-1.25)**2+(b-7.15)**2<.04);
+ /* 칸막이, 아래쪽 세면대, 등밀이기계, 쌓인 바가지 */
+ box(9.45,10.05,4.2,7.5,0,.6,'gran',{top:['gran',.14]}); box(10.05,10.2,0,7.6,0,.8,'marble',{top:['white',.08]}); box(10.05,10.2,9.15,12,0,.8,'marble',{top:['white',.08]});
+ box(9.3,9.85,10.8,11.5,0,1.1,'mint',{top:['mint',.12],right:(a,b,z)=>(b-11.15)**2+(z-.72)**2<.045?['white',.2]:['mint',0]});
+ cyl(9.55,9.55,.27,0,.75,(a,b,z)=>['p2',fr(z,.15)<1/Hz?-.16:.04],{top:['p2',.16]}); cyl(9.55,10.2,.27,0,.6,(a,b,z)=>['p1',fr(z,.15)<1/Hz?-.16:.04],{top:['p1',.16]});
+ /* 탈의실 : 바구니 칸, 평상, 제빙기, 체중계 */
+ const bask=['p1','p2','mint','red','cold','teal','p1'];
+ box(10.45,13.35,0,.7,0,2.3,'shelf',{top:['shelf',.1],left:(a,b,z)=>{ const u=fr(a-10.45,.58), v=fr(z,.46), c=Math.floor((a-10.45)/.58)*3+Math.floor(z/.46)*5; if(u<.09||v<.07) return ['shelf',.08]; return v<.33&&(c%4!==3)?[bask[c%7],v>.27?.14:0]:['shelf',-.24]; }});
+ cur++; box(11.1,11.4,.15,.45,2.3,2.5,'white',{shadow:false}); box(11.05,11.45,.1,.5,2.5,2.85,'mat',{shadow:false});
+ box(11.05,12.85,4.1,7.7,.12,.42,'wood',{top:planks('wood',.36,1),left:['wood',.02]}); box(12.55,12.8,7.4,7.65,0,.12,'wood',{shadow:false}); box(12.55,12.8,4.15,4.4,0,.12,'wood',{shadow:false});
+ box(10.25,10.95,1.3,2.1,0,1.3,'white',{top:['white',.12],left:(a,b,z)=>z>.55&&z<.95&&a>10.38&&a<10.82?['cold',.1]:['white',.05]});
+ box(10.5,11.1,2.9,3.5,0,.1,'steel'); box(10.5,10.6,3.15,3.25,.1,1.15,'steel',{shadow:false}); box(10.45,10.68,2.98,3.42,1.15,1.4,'white',{shadow:false});
+
+ /* 시크릿 매트, 슬리퍼, 선풍기 */
+ box(10.4,11.2,7.75,9.05,0,.04,'p1',{top:(a,b)=>(Math.min(a-10.4,11.2-a,b-7.75,9.05-b)<.12)?['white',.05]:['p1',.02],shadow:false});
+ for(const [a,b,m] of [[12.2,8.6,'p2'],[12.75,8.6,'p2'],[11.0,10.0,'mint'],[11.0,10.45,'mint']]){ box(a,a+(m==='p2'?.2:.5),b,b+(m==='p2'?.5:.2),0,.07,m,{shadow:false}); }
+ cyl(12.6,11.2,.34,0,.1,'steel'); cyl(12.6,11.2,.07,.1,1.0,'steel',{shadow:false,same:true}); cur++; right(12.75,10.65,11.75,.9,2.0,(a,b,z)=>{ const q=(b-11.2)**2+((z-1.45)*Hz/S)**2; return q>.3?null:q>.2?['mint',.12]:q<.015?['red',.1]:[ 'white',Math.sin(Math.atan2(z-1.45,b-11.2)*3)>0?.1:-.16]; });
+
+ /* 바닥 그림자와 구석 어둠 */
+ for(let i=0;i<N;i++){ if(face[i]!==0||wz[i]>.05||wz[i]<-.01||!mat[i]) continue; const a=wa[i],b=wb[i]; let s=0;
+  for(const o of occ){ for(let t=.05;t<o[4]*.75;t+=.12) if(a-t>o[0]&&a-t<o[1]&&b+t*.45>o[2]&&b+t*.45<o[3]){ s=1; break; } if(s) break; }
+  if(s) L[i]-=.17; else if(Math.min(a,b)<.35) L[i]-=.08; }
+
+ /* 손그림: 줄이 살짝 흔들리게 화면을 통째로 비튼다 */
+ const base=new Uint8ClampedArray(N*4), depth=new Float32Array(N), wet=[];
+ const pal={}; for(const k in P) if(/^#/.test(P[k])) pal[k]=rgb(P[k]);
+ const tone=(m,l)=>{ const c=pal[m]||pal.white; return l<.5?mix(c,pal.shade,clamp((.5-l)*1.25,0,.8)):mix(c,pal.light,clamp((l-.5)*1.05,0,.85)); };
+
+ for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=y*W+x, g=i; depth[i]=dep[g]; let c, m=mat[g], l=L[g];
+  const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([u,v])=>{const p=x+u,q=y+v;return p<0||q<0||p>=W||q>=H?-1:q*W+p;});
+  if(!m){ const cell=((x>>3)+(y>>3))&1; c=pal[cell?'back':'back2'];
+   if(nb.some(n=>n>=0&&mat[n])) c=pal.edge; }
+  else {
+   l=Math.round(l/.05)*.05;
+   if(m==='fall') m='cold',l=.8;
+   c=tone(m,l);
+   let far=0,cont=0,cr=0; nb.forEach((n,k)=>{ if(n<0||!mat[n]) return; const dd=dep[n]-dep[g]; if(id[n]!==id[g]){ if(dd>.25) far=1; else if(Math.abs(dd)<=.25&&(k===2||k===0)&&face[g]===0) cont=1; } else if(face[n]!==face[g]&&face[g]===0) cr=1; });
+     if(far) c=mix(c,pal.edge,.72); else if(cont) c=mix(c,pal.edge,.38); else if(cr) c=mix(c,pal.light,.5);
+  }
+  /* 유리 : 사우나 앞과 냉탕 난간 */
+  if(m){ const k=(x+.5-ox)/S; const gl=(b,a0,a1,z0,z1,t)=>{ const a=b+k, z=((a+b)*S/2-(y+.5-oy))/Hz; if(a>a0&&a<a1&&z>z0&&z<z1&&dep[g]<a+b-.01){ const st=fr(x+y*.5,26)<3; c=mix(c,pal.glass,st?.42:t); } };
+   gl(sb-.05,0,2.0,.62,2.22,.2); gl(2.2,5.26,8.82,.95,1.7,.14); }
+  const o=i*4; base[o]=c[0];base[o+1]=c[1];base[o+2]=c[2];base[o+3]=255;
+  const mm=mat[g]; if(mm==='water'||mm==='cold'&&wz[g]<.7&&face[g]===0||mm==='bowl'||mm==='fall') wet.push([i,wa[g],wb[g],wz[g],mm==='fall'?2:mm==='water'?1:0,c]); }
+ return {W,H,S,Hz,ox,oy,base,depth,wet,P,pal,X,Y,steam:[(f0+f1)/2,fb,1.15]}; }
+
+/* ---------- 캐릭터 ---------- */
+const SH={}; for(const k in MASKS){ const m=MASKS[k], w=m.w,h=m.h,b=new Uint8Array(w*h); m.rows.forEach((r,y)=>{ for(let i=0;i<r.length;i+=2) b.fill(1,y*w+r[i],y*w+r[i+1]); }); SH[k]={w,h,b}; }
+const EYES={a:[[.318,.447,.078,.1,.306,.438],[.473,.466,.08,.103,.447,.452]],b:[[.527,.655,.088,.125,.545,.62],[.782,.605,.088,.125,.80,.57]]};
+const DROPS={a:[[.63,.21],[.12,.47],[.80,.52],[.70,.62]],b:[[.2,.62],[.36,.8]]};
+const lum=c=>(.3*c[0]+.59*c[1]+.11*c[2])/255;
+/** 한 마리를 버퍼에 찍는다. o:{x,y(발밑),w,type,color,flip,sx,sy,sway,clip,depth} */
+function sprite(buf,W,H,o,depth){
+ const m=SH[o.type], hr=m.h/m.w, w=o.w*(o.sx||1), h=o.w*hr*(o.sy||1), sw=(o.sway||0), pad=3+Math.abs(sw*o.w|0);
+ const x0=Math.floor(o.x-w/2)-pad, x1=Math.ceil(o.x+w/2)+pad, y0=Math.floor(o.y-h)-3, y1=Math.ceil(o.y)+2, cw=x1-x0+1;
+ const base=rgb(o.color), dark=lum(base)<.42, big=o.w>44; let inkc=mix(base,[24,22,58],.72);
+ let lo=mix(base,[52,44,128],.3), lo2=mix(base,[40,34,110],.48), hi=mix(base,[255,255,255],.42), hi2=mix(base,[255,255,255],.78), white=[255,255,255], pup=[22,20,44];
+ if(o.color===OWNER){ lo=mix(base,[232,120,0],.5); lo2=mix(base,[190,84,0],.68); inkc=[96,42,10]; }
+ const uv=(x,y)=>{ const v=1-(o.y-(y+.5))/h; let u=(x+.5-o.x)/w; u-=sw*(1-v)**2; u+=.5; if(o.flip) u=1-u; return [u,v]; };
+ const at=(u,v)=>{ if(u<0||u>=1||v<0||v>=1) return 0; return m.b[(v*m.h|0)*m.w+(u*m.w|0)]; };
+ const inn=(x,y)=>{ const [u,v]=uv(x,y); return at(u,v); };
+ const set=(x,y,c,t=1)=>{ if(x<0||y<0||x>=W||y>=H||(o.clip&&y>=o.clip)) return; const i=y*W+x; if(depth&&depth[i]>o.depth) return; const q=i*4; if(t<1){ c=mix([buf[q],buf[q+1],buf[q+2]],c,t); } buf[q]=c[0];buf[q+1]=c[1];buf[q+2]=c[2];buf[q+3]=255; };
+ const thick=big?Math.max(2,Math.round(o.w*(.028))):1, d=big?o.w*.05:1.6;
+ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
+  if(inn(x,y)){ let c=base; const f=o.flip?-1:1;
+   const lit=!inn(x-Math.round(d*f*f),y-Math.round(d)), sh1=!inn(x+Math.round(d*1.2),y+Math.round(d*1.2)), sh2=!inn(x+Math.round(d*2.4),y+Math.round(d*2.2)), vv=uv(x,y)[1];
+    if(sh1) c=lo2; else if(sh2) c=lo; else if(lit) c=hi;
+   set(x,y,c); }
+  else { let e=0; for(let r=1;r<=thick&&!e;r++) if(inn(x-r,y)||inn(x+r,y)||inn(x,y-r)||inn(x,y+r)||(thick>1&&(inn(x-r*.7|0,y-r*.7|0)||inn(x+Math.ceil(r*.7),y-r*.7|0)||inn(x-r*.7|0,y+Math.ceil(r*.7))||inn(x+Math.ceil(r*.7),y+Math.ceil(r*.7))))) e=1; if(e) set(x,y,inkc); } }
+ const vh=m.h/m.w, map=(u,v0)=>{ const v=v0/vh; const uu=o.flip?1-u:u; return [o.x+(uu-.5+sw*(1-v)**2)*w, o.y-(1-v)*h]; };
+ const ell=(u,v,ru,rv,c,ring)=>{ const [cx,cy]=map(u,v), rx=Math.max(ru*w,big?0:1), ry=Math.max(rv*w*Math.min(1.15,(o.sy||1)),big?0:1); for(let y=Math.floor(cy-ry-2);y<=cy+ry+2;y++) for(let x=Math.floor(cx-rx-2);x<=cx+rx+2;x++){ const q=((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2; if(q<1) set(x,y,c); else if(ring&&(((x+.5-cx)/(rx+ring))**2+((y+.5-cy)/(ry+ring))**2)<1) set(x,y,ring===1?inkc:inkc); } };
+ const blink=o.blink;
+ if(blink){ for(const e of EYES[o.type]){ const [cx,cy]=map(e[0],e[1]); const r=Math.max(1.6,e[2]*w); for(let x=Math.round(cx-r);x<cx+r;x++) for(let t=0;t<(big?thick:1);t++) set(x,Math.round(cy)+t,lum(base)>.8||!dark?pup:white); } }
+ else if(o.w<23){ for(const e of EYES[o.type]){ const [cx,cy]=map(e[0],e[1]); const X=Math.round(cx-1.5), Y=Math.round(cy-2), g=o.type==='b'?1:0; for(let y=0;y<4+g;y++) for(let x=0;x<3;x++) set(X+x,Y+y-g,white); for(let y=1;y<3+g;y++) set(X+1,Y+y-g,pup); } }
+ else if(o.type==='a'){ for(const e of EYES.a) ell(e[0],e[1],e[2],e[3],white,lum(base)>.8?(big?thick:1):0); for(const e of EYES.a) ell(e[4]+(o.look||0),e[5],.034,.041,big?pup:pup); }
+ else { for(const e of EYES.b) ell(e[0],e[1],e[2],e[3],white,big?thick:1); for(const e of EYES.b){ ell(e[4]-.014,e[5]+.02,.052,.074,pup); if(big||o.w>24){ const [cx,cy]=map(e[4]+.006,e[5]-.012); const r=big?Math.round(o.w*.024):0; for(let y=-r;y<=r;y++) for(let x=-r;x<=r;x++) if(x*x+y*y<=r*r+.5) set(Math.round(cx-.5)+x,Math.round(cy-.5)+y,white); } } }
+ /* 땀방울 : 원본의 J 모양 */
+ const sweat=o.sweat==null?4:o.sweat; const dc=lum(base)>.8?([120,170,215]):(hi2);
+ DROPS[o.type].slice(0,o.w<23?Math.min(2,sweat):sweat).forEach(([u,v])=>{ const [cx,cy]=map(u,v); const f=o.flip?-1:1; if(!big){ const X=Math.round(cx),Y=Math.round(cy); set(X,Y,dc); set(X,Y+1,dc); if(o.w>22) set(X-f,Y+2,dc); return; }
+  const r=o.w*.028, t=o.w*.011; for(let y=Math.floor(cy-r*2.2);y<=cy+r*2.2;y++) for(let x=Math.floor(cx-r*2);x<=cx+r*2;x++){ const px=(x+.5-cx)*f, py=y+.5-cy; const stem=Math.abs(px-r*.7)<t&&py>-r*1.8&&py<r*.4, hk=py>=r*.2&&Math.abs(Math.hypot(px+.0,py-r*.4)-r*.75)<t; if(stem||hk) set(x,y,dc); } });
+}
+
+/* ---------- 한 장면 ---------- */
+/** t 초. chars:[{a,b,z,kind,color,type,flip,seed,hop}] */
+function pose(c,t,still){
+ if(still) return {sx:1,sy:1,sway:0,up:0,blink:0};
+ const s=c.seed||0; let q=Math.sin(t*3.1+s*2.4), sy=1+q*.05, up=0, sway=Math.sin(t*3.1+s*2.4-1.1)*.03;
+ const per=4.5+(s*1.7)%4, ph=fr(t+s*1.37,per); let p=c.jump!=null&&t-c.jump<1.25?t-c.jump:ph;
+ if(p>=0&&p<1.25){ if(p<.16) sy=1-.3*Math.sin(p/.16*Math.PI/2); else if(p<.56){ const k=(p-.16)/.4; up=Math.sin(k*Math.PI)*.62; sy=1+.22*Math.cos(k*Math.PI*.9); sway=.07*Math.cos(k*Math.PI); } else { const k=p-.56; sy=1-.34*Math.exp(-k*5.2)*Math.cos(k*21); sway=.06*Math.exp(-k*4)*Math.sin(k*19); } }
+ return {sx:1/Math.sqrt(sy)*(sy<1?1.02:1),sy,sway,up,blink:fr(t*1+s*3.1,3.7)<.13}; }
+function frame(R,out,chars,t,still){
+ const {W,H,S,Hz,base,depth,wet,pal}=R; out.set(base);
+ /* 물결 */
+ for(const [i,a,b,z,k,c] of wet){ let v; if(k===2){ v=fr(z*9+t*(still?0:14)+Math.sin(a*40)*2,4)<1.6; if(!v) continue; const o=i*4,w=[255,255,255]; out[o]=w[0];out[o+1]=w[1];out[o+2]=w[2]; continue; }
+  const tt=still?0:t; 
+  const g=Math.sin(a*3.3+tt*1.1+Math.sin(b*2+tt))+Math.sin(b*4.1-tt*1.4+a); if(g>1.42){ const o=i*4, w=mix(c,[255,255,255],g>1.75?.75:.35); out[o]=w[0];out[o+1]=w[1];out[o+2]=w[2]; } }
+ const list=chars.slice().sort((p,q)=>(p.a+p.b)-(q.a+q.b)), pos=[];
+ const cw=c=>(c.w||S*1.95)*(c.owner?1.12:1);
+ for(const c of list){ const p=pose(c,t,still), w=cw(c), wat=c.kind==='w'&&!c.fly; const x=R.X(c.a,c.b), gy=R.Y(c.a,c.b,c.z); const sink=wat?w*.2:0, up=(p.up*(wat?.45:1)+(c.lift||0))*Hz; const y=gy+sink-up;
+  /* 바닥 그림자 / 물 동그라미 */
+  const rx=w*.5, ry=w*.2, d0=c.a+c.b; for(let yy=Math.floor(gy-ry-1);yy<=gy+ry+1;yy++) for(let xx=Math.floor(x-rx-2);xx<=x+rx+2;xx++){ if(xx<0||yy<0||xx>=W||yy>=H) continue; const i=yy*W+xx, q=((xx+.5-x)/rx)**2+((yy+.5-gy)/ry)**2; if(depth[i]>d0+(yy-gy)*2/S+.35) continue; const o=i*4;
+   if(wat){ if(q>1&&q<1.45){ const w2=[255,255,255], k=.7; out[o]+=(w2[0]-out[o])*k;out[o+1]+=(w2[1]-out[o+1])*k;out[o+2]+=(w2[2]-out[o+2])*k; } }
+   else if(q<1){ const w2=pal.shade||[20,20,50], k=.34; out[o]+=(w2[0]-out[o])*k;out[o+1]+=(w2[1]-out[o+1])*k;out[o+2]+=(w2[2]-out[o+2])*k; } }
+  sprite(out,W,H,{x,y,w,type:c.type||'a',color:c.color,flip:c.flip,sx:p.sx,sy:p.sy,sway:p.sway,blink:p.blink,sweat:c.sweat,clip:wat?Math.round(gy+w*.06):0,depth:d0+.75,look:0},depth);
+  pos.push({c,x,y:y-w*(c.type==='b'?1:.74)*p.sy,top:gy+sink-w*(c.type==='b'?1:.74)}); }
+ /* 김 */
+ const src=[[3.4,5.4,.9],[3.1,7.2,.9],[3.7,8.9,.9],[6.6,5.4,.9],[7.2,6.4,.9],R.steam,[6.9,9.7,.7]];
+ src.forEach(([a,b,z],n)=>{ const x=R.X(a,b), y0=R.Y(a,b,z); const tt=still?1.3+n*.7:t*.55+n*.77;
+
+  for(let k=0;k<3;k++){ const ph=fr(tt+k*.9,2.7)/2.7, r=(1.5+ph*3.2)*S/14*(1), cx=x+Math.sin(tt*2+k*2)*3+(k-1)*3, cy=y0-6-ph*S*1.7; const al=(1-ph)*.55; for(let yy=Math.floor(cy-r);yy<=cy+r;yy++) for(let xx=Math.floor(cx-r);xx<=cx+r;xx++){ if(xx<0||yy<0||xx>=W||yy>=H||(xx+.5-cx)**2+(yy+.5-cy)**2>r*r) continue; const o=(yy*W+xx)*4; { out[o]+=(255-out[o])*al*.6;out[o+1]+=(255-out[o+1])*al*.6;out[o+2]+=(255-out[o+2])*al*.6; } } } });
+ return pos; }
+return {COLORS,OWNER,SPOTS,colorOf,bake,frame,sprite,pose}; })();
+</script>
 <script>
 /* ===================================================================
    업다운 팬클럽 — 앱 로직
@@ -1066,6 +1436,9 @@ const ERR={
   BAD_CODE:'리셋 코드가 맞지 않아요. 범쨩에게 다시 확인해주세요.',
   NO_RESET:'초기화된 이름표가 아니에요. 그냥 비번으로 들어오시면 됩니다.',
   NOT_RESETTER:'비번 리셋은 범쨩만 할 수 있어요.',
+  OWNER_COLOR:'노랑은 사장님만 쓰는 색이라 바꿀 수 없어요.',
+  BAD_COLOR:'그 색은 고를 수 없어요. 다른 색으로 해주세요.',
+  BAD_SPOT:'거기에는 자리가 없어요.',
   NO_SERVER:'이 기기에만 저장되는 모드에서는 안 되는 기능이에요.',
 };
 /** 서버가 올린 코드를 사람 말로. 모르는 코드면 원문을 그대로 보여준다. */
@@ -1088,7 +1461,8 @@ const SB={
     let body=null; try{ body=txt?JSON.parse(txt):null; }catch(e){}
     if(!r.ok){
       /* 함수가 raise 한 코드가 message 로 올라온다 */
-      throw new Error((body&&(body.message||body.hint||body.error))||('HTTP '+r.status));
+      const err=new Error((body&&(body.message||body.hint||body.error))||('HTTP '+r.status));
+      err.status=r.status; throw err;
     }
     return body;
   },
@@ -1175,7 +1549,19 @@ const ApiSupabase={
   myWarnings(){ return SB.rpc('fc_my_warnings',{p_token:this.token}); },
   ackWarning(id){ return SB.rpc('fc_ack_warning',{p_token:this.token,p_id:id}); },
   clearReport(id){ return SB.rpc('fc_admin_clear_report',{p_token:this.token,p_id:id}); },
-  signOut(){ this.token=null; try{localStorage.removeItem('udfc.token');}catch(e){} },
+  /* 온라인 목욕탕. 이름표가 없거나 풀렸으면 구경만 한다 */
+  async online(spot){
+    if(this.token&&Me.row&&!Me.banned){
+      try{ return asList(await SB.rpc('fc_ping',{p_token:this.token,p_spot:spot||null})); }
+      catch(e){ if(spot||!/^(NO_SESSION|BANNED)$/.test(e.message)) throw e; }
+    }
+    return asList(await SB.sel('v_online'));
+  },
+  setColor(c){ return SB.rpc('fc_set_color',{p_token:this.token,p_color:c}); },
+  /* 창을 닫는 중에도 나가야 해서 keepalive. 못 가도 45초 뒤에는 서버가 뺀다 */
+  leave(){ if(this.token) SB.call('/rest/v1/rpc/fc_leave',
+    {method:'POST',keepalive:true,body:JSON.stringify({p_token:this.token})}).catch(()=>{}); },
+  signOut(){ this.leave(); this.token=null; try{localStorage.removeItem('udfc.token');}catch(e){} },
 };
 
 /* --- 문서 저장소 백엔드 (아티팩트 DB / 이 기기) -------------------
@@ -1190,6 +1576,14 @@ const ApiDoc={
       bannedUntil:(row.bannedUntil&&row.bannedUntil>Date.now())?row.bannedUntil:null});
     return Me.row; },
   async refresh(){ /* watch 가 알아서 채운다 */ },
+  /* 서버가 없으면 방에는 나 혼자다 */
+  async online(spot){
+    const ls=(k,v)=>{ try{ if(v) localStorage.setItem(k,v); return localStorage.getItem(k); }catch(e){ return v||null; } };
+    const s=ls('udfc.spot',spot)||'hot', own=meIsOwner();
+    return Me.row?[{nick:Me.nick,nick_key:myKey(),color:own?'owner':ls('udfc.color')||'sky',spot:s,is_owner:own}]:[];
+  },
+  async setColor(c){ try{ localStorage.setItem('udfc.color',c); }catch(e){} },
+  leave(){},
   async restore(){
     let saved=null; try{ saved=localStorage.getItem(LS.nick); }catch(e){}
     if(!saved) return null;
@@ -1833,7 +2227,7 @@ function renderStats(){
 function renderMe(){
   $('#meBtn').textContent = Me.row ? '로그아웃' : '이름표 달기';
   $('#adminCard').hidden=!Me.can('moderate');
-  renderMyStats();
+  renderMyStats(); syncOnline();
 }
 function renderAll(){ renderNotice();renderPosts();renderGreetings();renderQuestions();
   renderQAlarm();renderLinks();renderStats();renderMe(); }
@@ -2639,6 +3033,252 @@ async function retryBoot(){
   }catch(e){ showDown(e); }
 }
 
+/* --- 온라인 목욕탕 -----------------------------------------------
+   페이지가 보이는 동안 15초마다 출석을 부르고, 그 답으로 지금 있는
+   사람을 받아 방에 앉힌다. 누가 어떤 색인지는 서버가 정한다.
+   이 부분은 방만 다시 그린다 — 쓰던 글이 날아가지 않게 글 목록은 안 건드린다.
+   그림 엔진은 위쪽 script 의 Bath. ---------------------------------- */
+const PING_MS=15000, DROP_S=.7, MOVE_S=.9;
+const Online={started:false, off:false, key:null, rows:null, seats:new Map(), chars:new Map(),
+  more:0, want:null, seq:0, fails:0, timer:0, shown:true, front:null,
+  room:null, img:null, raf:0, last:0};
+const stillMq=matchMedia('(prefers-reduced-motion:reduce)'), darkMq=matchMedia('(prefers-color-scheme:dark)');
+const bathNow=()=>performance.now()/1000;
+const myKey=()=>Me.row?(Me.row.nickKey||Me.key):null;
+const myRow=()=>Online.rows&&Online.rows.find(r=>r.nick_key===myKey());
+const bathMode=()=>{ const t=document.documentElement.dataset.theme;
+  return (t?t==='dark':darkMq.matches)?'night':'day'; };
+
+function startOnline(){
+  if(!Online.started){
+    Online.started=true;
+    let seen=false; try{ seen=localStorage.getItem('udfc.bath')==='1'; }catch(e){}
+    if(seen) showBath();      /* 지난번에 열려 있었으면 자리를 먼저 잡아 화면이 덜 밀린다 */
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pollOnline(); bathRun(); });
+    window.addEventListener('pagehide',()=>Api.leave());
+    window.addEventListener('pageshow',e=>{ if(e.persisted) pollOnline(); });
+    $('#bathRoom').addEventListener('click',tapBath);
+    $('#charBtn').addEventListener('click',openChar);
+    darkMq.addEventListener('change',()=>{ if(Online.room){ bakeBath(); paintBath(true); } });
+    stillMq.addEventListener('change',()=>paintBath(true));
+    if(window.IntersectionObserver) new IntersectionObserver(es=>{
+      Online.shown=es[es.length-1].isIntersecting; bathRun(); }).observe($('#bathStage'));
+    if(window.ResizeObserver) new ResizeObserver(()=>drawNames()).observe($('#bathStage'));
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>drawNames());
+  }
+  Online.key=myKey(); pollOnline();
+}
+/** 이름표를 달거나 뗀 걸 알아채서 바로 방에 반영한다. renderMe 가 부른다. */
+function syncOnline(){
+  if(!Online.started||Online.off||Online.key===myKey()) return;
+  const old=Online.key; Online.key=myKey(); Online.want=null; Online.seq++;
+  if(Online.rows){ Online.rows=Online.rows.filter(r=>r.nick_key!==old); seatOnline(); }
+  clearTimeout(Online.timer); Online.timer=setTimeout(pollOnline,old?800:0);
+}
+async function pollOnline(){
+  clearTimeout(Online.timer);
+  if(Online.off||document.hidden) return;   /* 돌아오면 visibilitychange 가 다시 부른다 */
+  Online.timer=setTimeout(pollOnline,PING_MS);
+  const n=++Online.seq, spot=Online.want;
+  try{
+    const rows=await Api.online(spot);
+    if(n!==Online.seq) return;
+    Online.fails=0; if(Online.want===spot) Online.want=null;
+    if(!Online.room){ showBath(); bakeBath(); $('#nickBath').hidden=false; try{ localStorage.setItem('udfc.bath','1'); }catch(e){} }
+    const first=!Online.rows; Online.rows=rows; seatOnline(first);
+  }catch(e){
+    if(n!==Online.seq) return;
+    if(e.status===404){                       /* 서버에 아직 이 기능이 없다 */
+      Online.off=true; clearTimeout(Online.timer); $('#bathWrap').hidden=true;
+      try{ localStorage.removeItem('udfc.bath'); }catch(x){}
+      return;
+    }
+    if(spot&&Online.want===spot){ Online.want=null; toast('자리를 못 옮겼어요. 잠시 뒤에 다시 해주세요.','bad'); }
+    if(++Online.fails>=3) drawBathText();
+  }
+}
+function showBath(){ $('#bathWrap').hidden=false; }
+function bakeBath(){
+  Online.room=Bath.bake(bathMode());
+  const cv=$('#bathRoom'); cv.width=Online.room.W; cv.height=Online.room.H;
+  Online.img=cv.getContext('2d').createImageData(cv.width,cv.height);
+}
+
+/** 서버는 어느 탕인지만 안다. 탕 안의 자리는 화면이 정하고, 한 번 앉으면 그대로 둔다.
+    고온탕 첫 자리는 사장님 자리라 비워둔다. */
+function seatOnline(first){
+  const mine=myKey(), used=new Set(), seats=new Map(), wait=[];
+  const spotOf=r=>Bath.SPOTS[r.spot]?r.spot:'rest';
+  const take=(r,spot,slot)=>{ used.add(spot+slot); seats.set(r.nick_key,{want:spotOf(r),spot,slot}); };
+  const rows=Online.rows.slice().sort((p,q)=>(q.nick_key===mine)-(p.nick_key===mine)||(!!q.is_owner)-(!!p.is_owner));
+  for(const r of rows){
+    const s=Online.seats.get(r.nick_key);
+    if(s&&s.want===spotOf(r)&&!used.has(s.spot+s.slot)) take(r,s.spot,s.slot); else wait.push(r);
+  }
+  let more=0;
+  for(const r of wait){
+    let put=false;
+    for(const spot of [spotOf(r),'rest','warm','hot',...Object.keys(Bath.SPOTS)]){
+      const slot=freeSlot(spot,used,r.is_owner);
+      if(slot>=0){ take(r,spot,slot); put=true; break; }
+    }
+    if(!put&&(r.nick_key===mine||r.is_owner)){    /* 꽉 찼어도 나와 사장님은 앉힌다 */
+      const out=[...seats].reverse().find(([k])=>k!==mine&&!Online.rows.some(q=>q.nick_key===k&&q.is_owner));
+      if(out){ seats.delete(out[0]); take(r,out[1].spot,out[1].slot); }
+    }
+    if(!put) more++;
+  }
+  Online.seats=seats; Online.more=more;
+
+  const t=bathNow(), next=new Map();
+  for(const r of rows){
+    const s=seats.get(r.nick_key); if(!s) continue;
+    const [a,b,z,kind]=Bath.SPOTS[s.spot].slots[s.slot], h=hash32(r.nick_key), was=Online.chars.get(r.nick_key);
+    const c=was||{key:r.nick_key,seed:h%97/7,flip:!!(h&1),a,b,z,lift:0};
+    if(!was&&!first&&!stillMq.matches) c.go={t,len:DROP_S,drop:true,from:[a,b,z]};
+    else if(was&&(was.spot!==s.spot||was.slot!==s.slot)&&!stillMq.matches) c.go={t,len:MOVE_S,from:[c.a,c.b,c.z]};
+    Object.assign(c,{name:r.nick,color:Bath.colorOf(r.color),owner:!!r.is_owner,me:r.nick_key===mine,
+      spot:s.spot,slot:s.slot,kind,to:[a,b,z],type:/^(cold|rest|chair)$/.test(s.spot)?'b':'a'});
+    if(!c.go) [c.a,c.b,c.z]=c.to;
+    next.set(r.nick_key,c);
+  }
+  Online.chars=next;
+  drawBathText(); drawNames(); paintBath(true); bathRun();
+}
+function freeSlot(spot,used,owner){
+  const n=Bath.SPOTS[spot].slots.length;
+  for(let i=spot==='hot'&&!owner?1:0;i<n;i++) if(!used.has(spot+i)) return i;
+  return -1;
+}
+const usedSlots=()=>new Set([...Online.seats].filter(([k])=>k!==myKey()).map(([,s])=>s.spot+s.slot));
+
+function drawBathText(){
+  const rows=Online.rows; if(!rows) return;
+  $('#bathTitle').textContent=rows.length?`지금 ${rows.length}명 목욕 중`:'지금은 탕이 비어 있어요';
+  $('#charBtn').textContent=Me.row?'내 캐릭터':'이름표 달고 입장';
+  const full=Online.more?` 자리가 모자라 ${Online.more}명은 그림에 안 보여요.`:'';
+  $('#bathNote').textContent=Online.fails>=3?'연결이 잠깐 끊겼어요. 다시 부르는 중이에요.'
+    :(myRow()?'빈자리를 누르면 그리로 옮겨가요.'
+      :Me.row?'지금은 탕 밖에 계세요.':'이름표를 달면 내 캐릭터가 탕에 들어가요.')+full;
+  const by={}; for(const r of rows){ const s=Online.seats.get(r.nick_key), k=s?s.spot:'밖'; (by[k]=by[k]||[]).push(r.nick); }
+  const dl=$('#bathList'); dl.textContent='';
+  for(const k of [...Object.keys(Bath.SPOTS),'밖']) if(by[k]){
+    dl.append(el('dt','',k==='밖'?'기다리는 중':Bath.SPOTS[k].name),el('dd','',by[k].join(', '))); }
+  $('#bathWho').hidden=!rows.length;
+  $('#bathRoom').setAttribute('aria-label','온라인 목욕탕. '+$('#bathTitle').textContent);
+}
+/** 이름은 캔버스가 아니라 글자로 올린다. 겹치면 조금씩 올려보고, 그래도 겹치면 뺀다.
+    빠진 이름은 아래 목록에 있고, 캐릭터를 누르면 그 이름이 먼저 나온다. */
+function drawNames(){
+  const R=Online.room, box=$('#bathNames'); if(!R) return;
+  const w=$('#bathStage').clientWidth; if(!w) return;
+  const k=w/R.W, fs=w>560?14:11, lh=fs+1, done=[], S=R.S;
+  const g=drawNames.g||(drawNames.g=document.createElement('canvas').getContext('2d')); g.font=fs+"px 'Do Hyeon',sans-serif";
+  box.textContent='';
+  const rank=c=>c.key===Online.front?3:c.me?2:c.owner?1:0;
+  [...Online.chars.values()].filter(c=>!c.go).sort((p,q)=>rank(q)-rank(p)||(q.a+q.b)-(p.a+p.b)).forEach(c=>{
+    const tw=g.measureText(c.name).width+(c.me?10:5), head=S*1.95*(c.owner?1.12:1)*((c.type==='b'?1:.74)-(c.kind==='w'?.2:0));
+    const x=Math.max(2,Math.min(w-tw-2,R.X(c.a,c.b)*k-tw/2)), y0=(R.Y(c.a,c.b,c.z)-head)*k-lh-1;
+    for(const d of [0,.4,.8,1.2,1.6]){
+      const y=y0-d*lh; if(y<1) break;
+      if(done.some(p=>x<p[0]+p[2]+1&&x+tw+1>p[0]&&y<p[1]+lh&&y+lh>p[1])) continue;
+      done.push([x,y,tw]);
+      const e=el('span',c.me?'me':c.owner?'own':'',c.name);
+      e.style.cssText=`font-size:${fs}px;line-height:${lh}px;transform:translate(${Math.round(x)}px,${Math.round(y)}px)`;
+      box.append(e); break;
+    }
+  });
+}
+function paintBath(force){
+  const R=Online.room; if(!R||!(force||Online.shown)) return;
+  const t=bathNow(), still=stillMq.matches; let landed=false;
+  for(const c of Online.chars.values()) if(c.go){
+    const g=c.go, k=still?1:Math.min(1,(t-g.t)/g.len);
+    [c.a,c.b,c.z]=g.from.map((v,i)=>v+(c.to[i]-v)*k);
+    c.lift=g.drop?(1-k*k)*4:Math.abs(Math.sin(k*Math.PI*2))*1.1; c.fly=k<1;
+    if(k>=1){ c.go=null; c.lift=0; c.jump=t-.56; landed=true; }
+  }
+  Bath.frame(R,Online.img.data,[...Online.chars.values()],t,still);
+  $('#bathRoom').getContext('2d').putImageData(Online.img,0,0);
+  if(landed) drawNames();
+}
+/** 보일 때만 1초에 열네 장쯤 그린다. 화면 밖이거나 모션 줄이기면 멈춘다. */
+function bathRun(){
+  if(Online.raf||stillMq.matches||document.hidden||!Online.room||!(Online.shown||$('#dlgChar').open)) return;
+  const tick=ms=>{
+    Online.raf=0;
+    if(ms-Online.last>=70){ Online.last=ms; paintBath(); if($('#dlgChar').open) paintChar(); }
+    if(!stillMq.matches&&!document.hidden&&(Online.shown||$('#dlgChar').open)) Online.raf=requestAnimationFrame(tick);
+  };
+  Online.raf=requestAnimationFrame(tick);
+}
+
+/** 자리 옮기기. 화면은 바로 움직이고 서버에는 조금 모아서 한 번 보낸다. */
+function moveTo(spot,slot){
+  const r=myRow(); if(!r) return;
+  if(slot==null) slot=freeSlot(spot,usedSlots(),r.is_owner);
+  if(slot<0){ toast(`지금은 ${Bath.SPOTS[spot].name}에 빈자리가 없어요.`); return; }
+  r.spot=spot; Online.seats.set(r.nick_key,{want:spot,spot,slot}); Online.want=spot; Online.seq++;
+  seatOnline(); clearTimeout(Online.timer); Online.timer=setTimeout(pollOnline,350);
+}
+function tapBath(e){
+  const R=Online.room; if(!R) return;
+  const box=e.currentTarget.getBoundingClientRect(), S=R.S;
+  const x=(e.clientX-box.left)/box.width*R.W, y=(e.clientY-box.top)/box.height*R.H;
+  const hit=[...Online.chars.values()].sort((p,q)=>(q.a+q.b)-(p.a+p.b)).find(c=>
+    Math.abs(R.X(c.a,c.b)-x)<S*.75&&y<R.Y(c.a,c.b,c.z)+2&&y>R.Y(c.a,c.b,c.z)-S*1.6);
+  if(hit){ hit.jump=bathNow(); Online.front=hit.key; drawNames(); return; }
+  if(!Me.row){ toast('이름표를 달면 내 캐릭터가 탕에 들어가요.'); return; }
+  const r=myRow(); if(!r) return;
+  const used=new Set([...Online.seats.values()].map(s=>s.spot+s.slot)); let best=null;
+  for(const spot in Bath.SPOTS) Bath.SPOTS[spot].slots.forEach(([a,b,z],i)=>{
+    if(used.has(spot+i)||(spot==='hot'&&!i&&!r.is_owner)) return;
+    const d=Math.hypot(R.X(a,b)-x,(R.Y(a,b,z)-6-y)*1.4);
+    if(d<S*4&&(!best||d<best.d)) best={d,spot,i};
+  });
+  if(best) moveTo(best.spot,best.i);
+}
+
+/* 내 캐릭터 창 */
+let charPick=null;
+function paintChar(){
+  const cv=$('#charPic'), g=cv.getContext('2d'), im=g.createImageData(cv.width,cv.height); if(!charPick) return;
+  const t=bathNow(), p=Bath.pose({seed:0,jump:charPick.jump},t,stillMq.matches);
+  Bath.sprite(im.data,cv.width,cv.height,{x:36,y:60-p.up*12,w:50,type:/^(cold|rest|chair)$/.test(charPick.spot)?'b':'a',
+    color:Bath.colorOf(charPick.color),sx:p.sx,sy:p.sy,sway:p.sway,blink:p.blink});
+  g.putImageData(im,0,0);
+}
+async function openChar(){
+  if(!Me.row){ await openNick(); return; }
+  if(banBlocked()) return;
+  const r=myRow(); if(!r){ pollOnline(); toast('탕에 들어가는 중이에요. 잠깐만 기다려주세요.'); return; }
+  const d=$('#dlgChar'), colors=$('#charColors'), spots=$('#charSpots'), old={color:r.color,spot:r.spot};
+  charPick={color:r.color,spot:r.spot,jump:bathNow()};
+  const mark=(box,v)=>[...box.children].forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===v)));
+  const note=()=>{ $('#charNote').textContent=r.is_owner?'노랑은 사장님만 쓰는 색이에요.'
+    :(Bath.COLORS.find(c=>c[0]===charPick.color)||['',''])[1]+' · 노랑은 사장님 색이라 없어요.'; };
+  const radio=(b,box,k)=>{ b.type='button'; b.setAttribute('role','radio');
+    b.addEventListener('click',()=>{ charPick[k]=b.dataset.v; charPick.jump=bathNow(); mark(box,b.dataset.v); note(); paintChar(); });
+    box.append(b); };
+  colors.textContent=''; spots.textContent='';
+  (r.is_owner?[['owner','사장님 노랑',Bath.OWNER]]:Bath.COLORS).forEach(([v,name,hexv])=>{
+    const b=el('button','swatch'); b.dataset.v=v; b.style.setProperty('--c',hexv);
+    b.setAttribute('aria-label',name); b.title=name; radio(b,colors,'color'); });
+  Object.entries(Bath.SPOTS).forEach(([v,s])=>{ const b=el('button','chip',s.name); b.dataset.v=v; radio(b,spots,'spot'); });
+  mark(colors,charPick.color); mark(spots,charPick.spot); note();
+  d.returnValue='';
+  d.onclose=async()=>{
+    const pick=charPick; charPick=null;
+    if(d.returnValue!=='ok') return;
+    if(pick.color!==old.color){
+      try{ await Api.setColor(pick.color); const me=myRow(); if(me){ me.color=pick.color; seatOnline(); } Online.seq++; }
+      catch(e){ toast(errMsg(e),'bad'); return; }
+    }
+    if(pick.spot!==old.spot) moveTo(pick.spot); else pollOnline();
+  };
+  d.showModal(); paintChar(); bathRun();
+}
+
 /* --- 부팅 ------------------------------------------------------- */
 const COLS=['members','posts','comments','likes','greetings','questions','notices','reports','links','warnings'];
 
@@ -2680,7 +3320,7 @@ async function boot(){
     }));
     const me=await Api.restore();
     if(me) toast(me.nick+'님, 다시 오셨네요! '+daysSince(me.joinedDay)+'일째입니다.');
-    renderAll(); checkWarnings();
+    renderAll(); checkWarnings(); startOnline();
   }
 
   /* 입덕 일수와 팬미팅 카운트다운은 한국 자정에 맞춰 갱신된다 */
@@ -2693,7 +3333,7 @@ async function startAfterLoad(){
   const me=await Api.restore();
   if(me&&!greeted){ greeted=true;
     toast(me.nick+'님, 다시 오셨네요! '+daysSince(me.joinedDay)+'일째입니다.'); }
-  renderAll(); checkWarnings();
+  renderAll(); checkWarnings(); startOnline();
 }
 
 /* --- 이벤트 배선 ------------------------------------------------- */
