@@ -777,6 +777,9 @@ input[type=date]{width:100%;}
 .board-rule{word-break:keep-all;}
 /* 픽셀 글씨체의 8은 알아보기 어려워서, 8자리 안내만 또렷한 글씨로 */
 #dlgNick .eight,#pinDesc.eight{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:16px;line-height:1.5;}
+
+/* ?kb=1 일 때만 뜨는 키보드 숫자판 */
+.kb-note{position:fixed;left:4px;z-index:60;margin:0;padding:4px 6px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none;}
 /* --- 18. 모션 줄이기 --------------------------------------------- */
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;
@@ -2033,7 +2036,8 @@ const ApiDoc={
   async hideNotice(id,on){ this._bd(this._bd().map(x=>x.kind==='notice'&&x.id===id?{...x,hidden_at:on?new Date().toISOString():null}:x)); },
   async hiddenNotices(){ return this._bd().filter(x=>x.kind==='notice'&&x.hidden_at); },
   async board(){ const l=this._bd().filter(x=>!x.hidden_at); return l.some(x=>x.kind==='closed_week')?l:[...l,{kind:'closed_week',id:1,body:'3'}]; },
-  async closedWeek(w){ this._bd([...this._bd().filter(x=>x.kind!=='closed_week'),{kind:'closed_week',id:1,body:w.join(',')}]); },
+  async closedWeek(w){ const b=this._bd(), d=kstDay(), was=(b.find(x=>x.kind==='closed_week')||{body:'3'}).body; if(!b.some(x=>x.kind==='closed_from')) b.push({kind:'closed_from',id:0,day:'2000-01-01',body:was});
+    this._bd([...b.filter(x=>x.kind!=='closed_week'&&!(x.kind==='closed_from'&&x.day===d)),{kind:'closed_week',id:1,body:w.join(',')},{kind:'closed_from',id:d,day:d,body:w.join(',')}]); },
   async closedDay(d,on){ this._bd([...this._bd().filter(x=>!(/^(closed|open)_day$/.test(x.kind)&&x.day===d)),...(on==null?[]:[{kind:on?'closed_day':'open_day',id:d,day:d}])]); },
   async saveBpost(kind,id,title,body,day,pin){
     const now=new Date().toISOString();
@@ -3817,39 +3821,63 @@ function saySync(){ $('#saySend').disabled=!$('#sayIn').value.trim(); }
    올라와 있는 동안 주접 쓰기 단추를 숨긴다. 한마디 칸이면 방을 보면서 칠 수 있게 자리를 잡는다 :
    방 크기는 그대로 두고, 입력칸은 키보드 바로 위에, 남는 자리에는 지난 말을 세 줄까지 보여준다.
    그래도 모자라면 방 위쪽이 가려진다. 손으로 화면을 밀면 더는 안 건드리고, 키보드를 닫으면 원래대로 돌아간다. */
-const Kb={w:0,base:0,up:false,soon:false,timer:0,seat:0,say:false,free:false,from:0,till:0};
+const Kb={w:0,base:0,up:false,soon:false,timer:0,seat:0,more:[],say:false,free:false,from:0,from0:0,till:0,touch:null,log:[]};
 const viewBox=()=>{ const v=window.visualViewport; return v?{top:v.offsetTop,h:v.height*v.scale}:{top:0,h:innerHeight}; };
+/* 키보드가 없을 때의 높이. 안드로이드 크롬은 키보드가 떠도 문서 쪽 높이가 그대로라 그것도 같이 본다 */
+const fullH=()=>Math.max(Kb.base,document.documentElement.clientHeight||0);
 function typingNow(){ const e=document.activeElement; return !!e&&e.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=date])')&&!e.closest('dialog'); }
 function kbSync(){
   const h=viewBox().h, on=typingNow(); if(Kb.w!==innerWidth){ Kb.w=innerWidth; Kb.base=h; }
-  const was=Kb.up; Kb.up=(on||was)&&h<Kb.base-140; if(!Kb.up&&(!on||h>Kb.base)) Kb.base=h;
+  const was=Kb.up; Kb.up=(on||was)&&h<fullH()-140; if(!Kb.up&&(!on||h>Kb.base)) Kb.base=h;
   document.body.classList.toggle('typing',Kb.up||Kb.soon);
-  if(Kb.up&&document.activeElement===$('#sayIn')){ if(!Kb.say){ Kb.say=true; Kb.free=false; } Kb.till=Date.now()+1200; seatSoon(); }
+  if(Kb.up&&document.activeElement===$('#sayIn')){
+    if(!Kb.say){ Kb.say=true; Kb.free=false; Kb.from0=Date.now(); Kb.more=[150,400,800,1300,1800].map(t=>setTimeout(saySeat,t)); }   /* 브라우저가 늦게 화면을 밀어도 다시 맞춘다 */
+    Kb.till=Date.now()+1200; seatSoon();
+  }
   else if(Kb.say&&(!Kb.up||on)) sayDone(!Kb.up);
+  kbNote('sync');
 }
 function seatSoon(){ clearTimeout(Kb.seat); Kb.seat=setTimeout(saySeat,140); }
 function saySeat(){
   if(!Kb.say||Kb.free||document.activeElement!==$('#sayIn')) return;
   const {top,h}=viewBox(), log=$('#bathLog'), box=q=>$(q).getBoundingClientRect();
-  if(Kb.base>innerWidth){   /* 세워서 볼 때만. 방과 입력칸이 먼저고 지난 말은 남는 만큼 */
+  if(fullH()>innerWidth){   /* 세워서 볼 때만. 방과 입력칸이 먼저고 지난 말은 남는 만큼 */
     const lh=parseFloat(getComputedStyle(log).lineHeight)||21, now=box('#bathLog').height, rest=box('#sayForm').bottom-box('#bathStage').top-(now?now+6:0);
     const n=Math.max(0,Math.min(3,Math.floor((h-12-rest-6)/lh))), low=log.scrollHeight-log.scrollTop-log.clientHeight<30;
     log.classList.toggle('none',!n); log.style.maxHeight=n?n*lh+'px':''; if(low||!now) log.scrollTop=log.scrollHeight;
   }
-  const low=box('#sayForm').bottom-(top+h-8), high=box('#bathStage').top-(top+4);
-  const dy=low>0?low:high<0?Math.max(high,low):0; if(Math.abs(dy)>1) scrollBy(0,Math.round(dy));
+  const off=()=>{ const v=viewBox(), low=box('#sayForm').bottom-(v.top+v.h-8), high=box('#bathStage').top-(v.top+4); return low>0?[low,1]:high<0?(high>low?[high,0]:[low,1]):[0,1]; };
+  const [dy]=off(), y0=scrollY; if(Math.abs(dy)<=1){ kbNote('ok'); return; }
+  scrollBy(0,Math.round(dy));
+  /* 안드로이드 크롬은 키보드가 뜨면 문서가 아니라 보이는 창만 밀어 둔다. 문서가 맨 위에 있으면 scrollBy 로는 안 움직여서, 창까지 같이 옮기는 scrollIntoView 로 마저 맞춘다 */
+  const [left,foot]=off();
+  if(Math.abs(left)>1){ const e=$(foot?'#sayForm':'#bathStage'); e.style.scrollMargin=foot?'0 0 8px':'4px 0 0'; e.scrollIntoView({block:foot?'end':'start',inline:'nearest',behavior:'instant'}); e.style.scrollMargin=''; }
+  kbNote('dy '+Math.round(dy)+' y '+Math.round(y0)+'>'+Math.round(scrollY)+' 남음 '+Math.round(left)+'>'+Math.round(off()[0]));
 }
 function sayDone(back){
-  const log=$('#bathLog'); Kb.say=false; clearTimeout(Kb.seat);
+  const log=$('#bathLog'); Kb.say=false; clearTimeout(Kb.seat); Kb.more.forEach(clearTimeout);
   log.classList.remove('none'); log.style.maxHeight=''; log.scrollTop=log.scrollHeight; if(back&&!Kb.free) scrollTo(0,Kb.from);
+}
+/* 주소에 ?kb=1 을 붙였을 때만 : 폰에서 키보드 자리가 안 맞을 때 화면 하나로 까닭을 보려고 숫자를 띄운다 */
+const kbShow=new URLSearchParams(location.search).get('kb')==='1';
+function kbNote(what){
+  if(!kbShow) return; let b=$('#kbNote'); if(!b){ b=el('pre','kb-note'); b.id='kbNote'; b.setAttribute('aria-hidden','true'); document.body.append(b); }
+  const v=window.visualViewport, r=Math.round; if(Kb.log.at(-1)!==what) Kb.log=[...Kb.log,what].slice(-5);
+  b.textContent='판 '+document.lastModified+'\n평소 '+r(Kb.base)+' 문서 '+document.documentElement.clientHeight+' 안쪽 '+innerWidth+'x'+innerHeight+'\n보임 '+(v?r(v.height)+' 밀림 '+r(v.offsetTop)+' 배율 '+v.scale.toFixed(2):'없음')+' y '+r(scrollY)+
+    '\n키보드 '+(+Kb.up)+' 한마디 '+(+Kb.say)+' 손 '+(+Kb.free)+'\n'+Kb.log.join('\n'); b.style.top=(v?v.offsetTop:0)+4+'px';
 }
 function watchKeyboard(){
   const touch=matchMedia('(pointer:coarse)'), later=(ms,f)=>{ clearTimeout(Kb.timer); Kb.timer=setTimeout(f,ms); }, v=window.visualViewport;
   document.addEventListener('focusin',e=>{ if(!typingNow()) return; if(e.target===$('#sayIn')&&!Kb.up) Kb.from=scrollY; if(touch.matches&&!Kb.up) Kb.soon=true; kbSync(); later(800,()=>{ Kb.soon=false; kbSync(); }); });
   document.addEventListener('focusout',()=>later(500,()=>{ Kb.soon=false; if(!typingNow()) Kb.up=false; kbSync(); }));
-  (v||window).addEventListener('resize',kbSync); kbSync();
-  for(const x of [v,window]) if(x) x.addEventListener('scroll',()=>{ if(Kb.say&&Date.now()<Kb.till) seatSoon(); },{passive:true});   /* 키보드가 뜬 뒤에 브라우저가 화면을 스스로 밀기도 한다 */
-  for(const n of ['touchmove','wheel']) document.addEventListener(n,e=>{ if(Kb.say&&!(e.target.closest&&e.target.closest('#bathLog'))) Kb.free=true; },{passive:true});
+  $('#sayIn').addEventListener('pointerdown',()=>{ if(!Kb.up) Kb.from=scrollY; });   /* 키보드만 내렸다가 다시 누르면 focusin 이 안 온다 */
+  (v||window).addEventListener('resize',kbSync); if(v) window.addEventListener('resize',kbSync); kbSync();
+  for(const x of [v,window]) if(x) x.addEventListener('scroll',()=>{ kbNote('scroll'); if(Kb.say&&Date.now()<Kb.till) seatSoon(); },{passive:true});   /* 키보드가 뜬 뒤에 브라우저가 화면을 스스로 밀기도 한다 */
+  for(const x of [v,document]) if(x) x.addEventListener('scrollend',()=>{ if(Kb.say&&Date.now()<Kb.from0+2500) saySeat(); });
+  const byHand=e=>Kb.say&&!(e.target.closest&&e.target.closest('#bathLog')), ty=e=>e.touches&&e.touches[0]?e.touches[0].clientY:null;
+  document.addEventListener('touchstart',e=>{ Kb.touch=ty(e); },{passive:true});
+  document.addEventListener('touchmove',e=>{ const y=ty(e); if(byHand(e)&&(y===null||Kb.touch===null||Math.abs(y-Kb.touch)>10)) Kb.free=true; },{passive:true});
+  document.addEventListener('wheel',e=>{ if(byHand(e)) Kb.free=true; },{passive:true});
 }
 watchKeyboard();
 async function sayBath(){
@@ -3908,7 +3936,7 @@ CCTV 미설치
 
 서기집문
 좋은 일이 대문 앞에 줄지어 모이다.`};
-const Board={on:false, hidden:null, week:[3], days:new Map(), canClose:false, notices:[], pins:new Map(), rules:null, sig:''};
+const Board={on:false, hidden:null, week:[3], weeks:[], days:new Map(), canClose:false, notices:[], pins:new Map(), rules:null, sig:''};
 const ms=t=>t?Date.parse(t)||0:0;
 const canKeep=()=>Board.on&&!Me.banned&&(meIsOwner()||meIsBum());
 const boardNotice=()=>DB.notices.find(x=>x._id==='notice_active'&&x.active&&x.body);
@@ -3925,9 +3953,10 @@ function readSpan(o){
 const spanLine=(day,end)=>day&&end&&end>day?'기간: '+day+' ~ '+end:'';
 const spanText=e=>dayText(e.day)+(e.end>e.day?' ~ '+dayText(e.end):'');
 const onDay=(e,d)=>e.day<=d&&d<=e.end;
-/* 휴무일 : 매주 쉬는 요일(week)과, 하루만 다르게 정한 날(days, 참이면 쉬고 거짓이면 연다). 서버에 아직 없으면 수요일만 쉰다 */
+/* 휴무일 : 매주 쉬는 요일(week 는 지금 것, weeks 는 [언제부터, 요일들] 차례대로)과, 하루만 다르게 정한 날(days, 참이면 쉬고 거짓이면 연다). 서버에 아직 없으면 수요일만 쉰다 */
 const DOW=['일','월','화','수','목','금','토'], dowOf=d=>new Date(d+'T00:00:00Z').getUTCDay(), addDay=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
-const isClosed=d=>Board.days.has(d)?Board.days.get(d):Board.week.includes(dowOf(d));
+const isWeekly=d=>{ const w=Board.weeks.filter(x=>x[0]<=d).pop()||Board.weeks[0]; return (w?w[1]:Board.week).includes(dowOf(d)); };
+const isClosed=d=>Board.days.has(d)?Board.days.get(d):isWeekly(d);
 function allNotices(){
   const n=boardNotice(), l=[...Board.notices];
   if(n) l.push({kind:'line',id:0,title:'',body:n.body,day:'',pin:0,at0:n.at||0,at:n.at||0});
@@ -3945,11 +3974,12 @@ async function loadEvents(){
     Board.on=true;
     Board.notices=bd.filter(x=>x.kind==='notice').map(readNotice).sort(byPin);
     Board.pins=new Map(bd.filter(x=>x.kind==='question').map(x=>[+x.id,ms(x.pinned_at)]));
-    const w=bd.find(x=>x.kind==='closed_week'); Board.canClose=!!w; Board.week=w?String(w.body||'').split(',').filter(Boolean).map(Number):[3];
+    const w=bd.find(x=>x.kind==='closed_week'); Board.canClose=!!w; const dl=x=>String(x.body||'').split(',').filter(Boolean).map(Number); Board.week=w?dl(w):[3];
+    Board.weeks=bd.filter(x=>x.kind==='closed_from').map(x=>[String(x.day).slice(0,10),dl(x)]).sort((a,b)=>a[0]<b[0]?-1:1);
     Board.days=new Map(bd.filter(x=>x.kind==='closed_day'||x.kind==='open_day').map(x=>[String(x.day).slice(0,10),x.kind==='closed_day']));
     const r=bd.find(x=>x.kind==='rules'); Board.rules=r?{body:r.body,at:ms(r.updated_at)}:HOUSE_RULES;
   }
-  const sig=JSON.stringify([Board.on,Board.notices,[...Board.pins],Board.rules,Board.week,[...Board.days]]);
+  const sig=JSON.stringify([Board.on,Board.notices,[...Board.pins],Board.rules,Board.week,Board.weeks,[...Board.days]]);
   if($('#dlgManage').open&&canKeep()) await pullHidden();
   if(sig!==Board.sig){ Board.sig=sig; paintSoon(); }
   if($('#dlgBoard').open) drawBoard(boardTab); if($('#dlgDay').open) drawDay(); drawBoardNew(); drawManage();
@@ -4201,7 +4231,13 @@ async function setPin(kind,id,on,name){
   try{ await Api.pinPost(kind,id,on); toast(on?'맨 위에 고정했어요':'고정을 풀었어요','good'); await loadEvents(); }
   catch(x){ toast(errMsg(x),'bad'); }
 }
-let mgMonth='';
+let mgMonth='', offMonth='';
+/** 관리 창의 달 넘기기. what 은 '일정' 이나 '휴무일' */
+function monthHead(ym,what,set){
+  const [y,m]=ym.split('-').map(Number), head=el('div','mg-month');
+  const arrow=(t,l,k)=>{ const b=el('button','',t); b.type='button'; b.setAttribute('aria-label',l); b.addEventListener('click',()=>{ set(new Date(Date.UTC(y,m-1+k,1)).toISOString().slice(0,7)); drawManage(true); $(`.mg-month [aria-label="${l}"]`).focus({preventScroll:true}); }); return b; };
+  head.append(arrow('‹','이전 달 '+what,-1),el('h3','',(ym.slice(0,4)===kstDay().slice(0,4)?'':y+'년 ')+m+'월 '+what),arrow('›','다음 달 '+what,1)); return head;
+}
 function mgPosts(box){
   const add=el('button','btn btn--primary','새로 올리기'); add.type='button'; add.addEventListener('click',()=>openBpost(null)); box.append(add);
   const can=Board.hidden!==null;
@@ -4213,9 +4249,7 @@ function mgPosts(box){
   if(can) Board.hidden.forEach(n=>box.append(row(n)));
   const n=boardNotice(); if(n) box.append(mgRow({meta:'페이지 맨 위 한 줄 공지',body:n.body,btns:[mgButton('고치기','',editNotice)]}));
   /* 일정은 한 달씩, 날짜 순서대로. 달을 걸친 일정은 양쪽 달에 다 나온다 */
-  const now=kstDay().slice(0,7); if(!mgMonth) mgMonth=now; const [y,m]=mgMonth.split('-').map(Number);
-  const head=el('div','mg-month'), arrow=(t,l,k)=>{ const b=el('button','',t); b.type='button'; b.setAttribute('aria-label',l); b.addEventListener('click',()=>{ mgMonth=new Date(Date.UTC(y,m-1+k,1)).toISOString().slice(0,7); drawManage(true); $(`.mg-month [aria-label="${l}"]`).focus({preventScroll:true}); }); return b; };
-  head.append(arrow('‹','이전 달 일정',-1),el('h3','',(mgMonth.slice(0,4)===now.slice(0,4)?'':y+'년 ')+m+'월 일정'),arrow('›','다음 달 일정',1)); box.append(head);
+  if(!mgMonth) mgMonth=kstDay().slice(0,7); box.append(monthHead(mgMonth,'일정',v=>{ mgMonth=v; }));
   const list=events.filter(e=>e.day.slice(0,7)<=mgMonth&&mgMonth<=e.end.slice(0,7)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0);
   if(!list.length) box.append(el('p','t-meta','이달에는 아직 일정이 없어요.')); list.forEach(e=>box.append(row(e)));
 }
@@ -4234,26 +4268,31 @@ async function setClosed(title,ask,yes,run,done,red){
 }
 let closedPick='';
 function mgClosed(box){
-  const today=kstDay();
+  const today=kstDay(), dated=Board.weeks.length>0;   /* dated : 서버가 언제부터 바뀌었는지 기억한다 */
   box.append(el('h3','','매주 쉬는 요일'));
   const days=el('div','mg-dows'); days.setAttribute('role','group'); days.setAttribute('aria-label','매주 쉬는 요일');
   DOW.forEach((n,i)=>{ const on=Board.week.includes(i), b=el('button','mg-dow'+(on?' on':''),n); b.type='button'; b.setAttribute('aria-pressed',String(on)); b.setAttribute('aria-label',n+'요일');
-    b.addEventListener('click',()=>setClosed('매주 쉬는 요일','매주 '+n+'요일을 '+(on?'영업하는 날로':'휴무일로')+' 바꿀까요?\n달력에 바로 보여요.','네, 바꿀게요',()=>Api.closedWeek(on?Board.week.filter(x=>x!==i):[...Board.week,i]),'매주 '+n+'요일을 '+(on?'영업일로':'휴무일로')+' 바꿨어요')); days.append(b); });
+    b.addEventListener('click',()=>setClosed('매주 쉬는 요일',(dated?'오늘부터 ':'')+'매주 '+n+'요일을 '+(on?'영업하는 날로':'휴무일로')+' 바꿀까요?\n'+(dated?'지난 날짜와 따로 추가한 날은 그대로예요.':'달력에 바로 보여요.'),'네, 바꿀게요',()=>Api.closedWeek(on?Board.week.filter(x=>x!==i):[...Board.week,i]),(dated?'오늘부터 ':'')+'매주 '+n+'요일을 '+(on?'영업일로':'휴무일로')+' 바꿨어요')); days.append(b); });
   box.append(days);
   box.append(el('h3','','휴무일 추가'));
-  const f=el('form','mg-add'), d=el('input','input'), err=el('p','post-err'); d.type='date'; d.id='clDay'; d.value=closedPick; d.setAttribute('aria-label','쉬는 날짜'); err.setAttribute('role','alert'); d.addEventListener('input',()=>{ closedPick=d.value; err.textContent=''; });
-  const add=el('button','btn btn--primary','추가'); add.type='submit'; f.append(d,add); box.append(f,err);
-  f.addEventListener('submit',e=>{ e.preventDefault(); const v=d.value;
-    if(!v){ err.textContent='쉬는 날짜를 골라주세요.'; d.focus(); return; }
-    if(isClosed(v)){ err.textContent=longDay(v)+'은 이미 휴무일이에요.'; return; }
-    setClosed('휴무일 추가',longDay(v)+'을 휴무일로 할까요?\n달력에 바로 보여요.','네, 추가할게요',async()=>{ await Api.closedDay(v,Board.week.includes(dowOf(v))?null:true); closedPick=''; },'휴무일을 추가했어요'); });
-  const list=[], far=[...Board.days].filter(x=>x[1]).map(x=>x[0]); for(let i=0;i<35;i++){ const x=addDay(today,i); if(isClosed(x)) list.push(x); } far.forEach(x=>{ if(x>=today&&!list.includes(x)) list.push(x); }); list.sort();
-  box.append(el('h3','','다가오는 휴무일')); if(!list.length) box.append(el('p','t-meta','앞으로 5주 안에 휴무일이 없어요.'));
+  /* 매주 쉬는 날을 고르면 같은 자리에서 그날만 열 수 있다 */
+  const f=el('form','mg-add'), d=el('input','input'), err=el('p','post-err'), tip=el('p','t-meta'); d.type='date'; d.id='clDay'; d.value=closedPick; d.setAttribute('aria-label','날짜'); err.setAttribute('role','alert'); tip.setAttribute('role','status');
+  const add=el('button','btn btn--primary','추가'); add.type='submit'; f.append(d,add); box.append(f,tip,err);
+  const opens=()=>!!d.value&&!Board.days.has(d.value)&&isWeekly(d.value), look=()=>{ add.textContent=opens()?'이 날만 영업':'추가'; tip.textContent=opens()?'매주 쉬는 '+DOW[dowOf(d.value)]+'요일이에요. 이 날만 문을 열 수 있어요.':''; };
+  look(); d.addEventListener('input',()=>{ closedPick=d.value; err.textContent=''; look(); });
+  f.addEventListener('submit',e=>{ e.preventDefault(); const v=d.value, done=()=>{ closedPick=''; offMonth=v.slice(0,7); };
+    if(!v){ err.textContent='날짜를 골라주세요.'; d.focus(); return; }
+    if(opens()){ setClosed('이 날만 영업',longDay(v)+'은 매주 쉬는 날이에요.\n이 날만 영업하는 날로 할까요?','네, 영업해요',async()=>{ await Api.closedDay(v,false); done(); },'이 날은 영업하는 날로 바꿨어요'); return; }
+    if(isClosed(v)){ err.textContent=longDay(v)+'은 이미 추가한 휴무일이에요.'; return; }
+    setClosed('휴무일 추가',longDay(v)+'을 휴무일로 할까요?\n달력에 바로 보여요.','네, 추가할게요',async()=>{ await Api.closedDay(v,isWeekly(v)?null:true); done(); },'휴무일을 추가했어요'); });
+  /* 따로 정한 날만 한 달씩. 매주 쉬는 요일은 위에서 정하니 여기에는 안 나온다 */
+  if(!offMonth) offMonth=today.slice(0,7); box.append(monthHead(offMonth,'휴무일',v=>{ offMonth=v; }));
+  const mine=[...Board.days].filter(x=>x[0].slice(0,7)===offMonth&&(x[1]||isWeekly(x[0]))).sort((a,b)=>a[0]<b[0]?-1:1);
   const line=(x,note,btn)=>{ const r=el('div','mg-day'); r.append(el('span','',longDay(x)),el('small','',note),btn); return r; };
-  list.forEach(x=>{ const own=Board.days.get(x)===true, wk=Board.week.includes(dowOf(x));
-    box.append(line(x,wk?'매주':'추가한 날',mgButton('빼기','',()=>setClosed('휴무일 빼기',longDay(x)+'을 휴무일에서 뺄까요?'+(wk?'\n이 날만 영업하는 날이 돼요.':''),'네, 뺄게요',()=>Api.closedDay(x,wk?false:null),'휴무일에서 뺐어요',true)))); });
-  const open=[...Board.days].filter(x=>!x[1]&&x[0]>=today&&Board.week.includes(dowOf(x[0]))).map(x=>x[0]).sort();
-  if(open.length){ box.append(el('h3','','이 날은 영업해요')); open.forEach(x=>box.append(line(x,'쉬는 요일이지만 영업',mgButton('다시 휴무로','',()=>setClosed('다시 휴무일로',longDay(x)+'을 다시 휴무일로 할까요?','네, 되돌릴게요',()=>Api.closedDay(x,null),'다시 휴무일로 바꿨어요'))))); }
+  const shut=mine.filter(x=>x[1]), open=mine.filter(x=>!x[1]);
+  if(!shut.length) box.append(el('p','t-meta','이달에는 따로 추가한 휴무일이 없어요.'));
+  shut.forEach(([x])=>box.append(line(x,'추가한 날',mgButton('빼기','',()=>setClosed('휴무일 빼기',longDay(x)+'을 추가한 휴무일에서 뺄까요?'+(isWeekly(x)?'\n매주 쉬는 요일이라 달력에는 계속 휴무일로 보여요.':''),'네, 뺄게요',()=>Api.closedDay(x,null),'휴무일에서 뺐어요',true)))));
+  if(open.length){ box.append(el('h3','','이 날은 영업해요')); open.forEach(([x])=>box.append(line(x,'쉬는 요일이지만 영업',mgButton('다시 휴무로','',()=>setClosed('다시 휴무일로',longDay(x)+'을 다시 휴무일로 할까요?','네, 되돌릴게요',()=>Api.closedDay(x,null),'다시 휴무일로 바꿨어요'))))); }
 }
 /** 이용 수칙 : 카드 한 장에 강조와 설명. 저장하기 전에 적던 것은 탭을 옮기거나 창을 닫아도 남겨둔다. */
 function mgRules(box){

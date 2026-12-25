@@ -129,6 +129,14 @@ create table if not exists fc_closed (
 );
 alter table fc_closed enable row level security;
 revoke all on fc_closed from anon, authenticated;
+-- 매주 쉬는 요일이 언제부터 무엇이었는지. 바꾸면 그날(한국 날짜)부터만 바뀌고 지난 날짜는 그대로다.
+create table if not exists fc_closed_weeks (
+  from_day date  primary key,
+  dows     int[] not null
+);
+alter table fc_closed_weeks enable row level security;
+revoke all on fc_closed_weeks from anon, authenticated;
+insert into fc_closed_weeks select '2000-01-01', closed_dows from fc_rules where id = 1 on conflict do nothing;
 
 create or replace view v_board as
   select 'notice'::text as kind, id, title, body, day, pinned_at, created_at, updated_at from fc_board where hidden_at is null
@@ -140,7 +148,9 @@ create or replace view v_board as
   select 'closed_week', id, null, array_to_string(closed_dows, ','), null, null, null, null from fc_rules
   union all
   select case when closed then 'closed_day' else 'open_day' end, day - date '2000-01-01', null, null, day, null, null, null
-    from fc_closed where day > current_date - 400;
+    from fc_closed where day > current_date - 400
+  union all
+  select 'closed_from', from_day - date '2000-01-01', null, array_to_string(dows, ','), from_day, null, null, null from fc_closed_weeks;
 
 create or replace function fc_board_touch()
 returns void language sql security definer
@@ -241,6 +251,8 @@ begin
   perform fc_need_keeper(p_token);
   if exists (select 1 from unnest(p_dows) d where d is null or d not between 0 and 6) then raise exception 'BAD_DOW'; end if;
   update fc_rules set closed_dows = array(select distinct d from unnest(coalesce(p_dows, '{}')) d order by d) where id = 1;
+  insert into fc_closed_weeks select (now() at time zone 'Asia/Seoul')::date, closed_dows from fc_rules where id = 1
+    on conflict (from_day) do update set dows = excluded.dows;
   perform fc_board_touch();
 end $$;
 -- 하루만 다르게. true 는 쉬는 날, false 는 여는 날, 비우면 요일대로
