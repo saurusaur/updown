@@ -321,6 +321,134 @@ create or replace view v_bathers as
     and (m.banned_until is null or m.banned_until <= now())
   order by p.came_at, m.id;
 
+-- 채팅 신고와 채팅 관리 ----------------------------------------------------
+-- 남의 캐릭터를 눌러 신고한다. 서로 다른 두 명이 10분 안에 같은 사람을 신고하면 그 사람은 10분 동안 채팅을 쉰다.
+-- 셈은 서버가 하고, 누가 신고했는지는 운영자만 본다.
+alter table fc_chats add column if not exists hidden_at timestamptz;   -- 운영자가 가린 말. 하루가 지나면 다른 말처럼 지워진다
+create table if not exists fc_mutes (
+  member_id bigint primary key references fc_members(id) on delete cascade,
+  at        timestamptz not null,   -- 쉬기 시작했거나 풀린 때. 이 뒤에 들어온 신고부터 다시 센다
+  until     timestamptz not null
+);
+create table if not exists fc_chat_reports (
+  id          bigint generated always as identity primary key,
+  reporter_id bigint      not null references fc_members(id) on delete cascade,
+  target_id   bigint      not null references fc_members(id) on delete cascade,
+  lines       json        not null default '[]',   -- 신고한 때 그 사람이 마지막으로 한 말 다섯 줄
+  created_at  timestamptz not null default now()
+);
+create index if not exists fc_chat_reports_target on fc_chat_reports (target_id, created_at);
+create index if not exists fc_chat_reports_reporter on fc_chat_reports (reporter_id, created_at);
+alter table fc_mutes enable row level security;
+alter table fc_chat_reports enable row level security;
+revoke all on fc_mutes, fc_chat_reports from anon, authenticated;
+
+create or replace function fc_chat_report(p_token uuid, p_key text)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+declare v fc_members; o fc_members; since timestamptz;
+begin
+  v := fc_auth(p_token);
+  if v.greeted_at is null then raise exception 'NEED_GREET'; end if;
+  select * into o from fc_members where nick_key = p_key;
+  if o.id is null or not exists (select 1 from fc_bathers where member_id = o.id and seen_at > now() - interval '10 minutes')
+     and not exists (select 1 from fc_chats where member_id = o.id and created_at > now() - interval '10 minutes')
+  then raise exception 'REPORT_GONE'; end if;
+  if o.id = v.id then raise exception 'NOT_YOURSELF'; end if;
+  if o.is_admin then raise exception 'REPORT_ADMIN'; end if;
+  -- 둘이 동시에 눌러도 한 명씩 센다
+  perform pg_advisory_xact_lock(hashtext('fc_chat_reporter'), v.id::int);
+  perform pg_advisory_xact_lock(hashtext('fc_chat_target'), o.id::int);
+  if exists (select 1 from fc_chat_reports where reporter_id = v.id and target_id = o.id
+                and created_at > clock_timestamp() - interval '10 minutes') then raise exception 'REPORT_AGAIN'; end if;
+  if (select count(*) from fc_chat_reports where reporter_id = v.id and created_at > clock_timestamp() - interval '1 hour') >= 5
+  then raise exception 'REPORT_MANY'; end if;
+  insert into fc_chat_reports (reporter_id, target_id, lines, created_at)
+  values (v.id, o.id, (select coalesce(json_agg(json_build_object('body', q.body,
+            'at', (extract(epoch from q.created_at) * 1000)::bigint) order by q.id), '[]'::json)
+          from (select id, body, created_at from fc_chats where member_id = o.id order by id desc limit 5) q), clock_timestamp());
+  -- 이미 쉬는 중이면 적어두기만 한다
+  if exists (select 1 from fc_mutes where member_id = o.id and until > clock_timestamp()) then return; end if;
+  select at into since from fc_mutes where member_id = o.id;
+  if (select count(distinct reporter_id) from fc_chat_reports where target_id = o.id
+         and created_at > greatest(clock_timestamp() - interval '10 minutes', coalesce(since, '-infinity'))) >= 2 then
+    insert into fc_mutes values (o.id, clock_timestamp(), clock_timestamp() + interval '10 minutes')
+    on conflict (member_id) do update set at = excluded.at, until = excluded.until;
+  end if;
+end $$;
+
+-- 채팅 관리는 매니저, 빵야씨, 범쨩만
+create or replace function fc_need_chat_admin(p_token uuid)
+returns fc_members language plpgsql stable security definer
+set search_path = public, extensions as $$
+declare v fc_members;
+begin
+  v := fc_need_admin(p_token);
+  if not v.nick_key = any (array[fc_norm('매니저'), fc_norm('빵야씨'), fc_norm('범쨩')]) then raise exception 'NOT_ADMIN'; end if;
+  return v;
+end $$;
+
+-- 하루치 채팅과 지금 쉬는 사람
+create or replace function fc_chat_log(p_token uuid)
+returns json language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform fc_need_chat_admin(p_token);
+  delete from fc_chats where created_at < now() - interval '1 day';
+  return json_build_object(
+    'lines', (select coalesce(json_agg(q order by q.id desc), '[]'::json) from (
+       select c.id, c.body, (extract(epoch from c.created_at) * 1000)::bigint as at, c.hidden_at is not null as hidden,
+              m.id as member_id, m.nick, m.is_admin, coalesce(m.banned_until > now(), false) as banned,
+              exists (select 1 from fc_chat_reports t where t.target_id = m.id and t.created_at > now() - interval '1 day') as reported
+         from fc_chats c join fc_members m on m.id = c.member_id
+        where c.created_at > now() - interval '1 day' order by c.id desc limit 500) q),
+    'mutes', (select coalesce(json_agg(json_build_object('member_id', m.id, 'nick', m.nick,
+                'left', ceil(extract(epoch from u.until - now()) * 1000)::bigint) order by u.until), '[]'::json)
+         from fc_mutes u join fc_members m on m.id = u.member_id where u.until > now()));
+end $$;
+
+create or replace function fc_chat_hide(p_token uuid, p_id bigint, p_hide boolean)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform fc_need_chat_admin(p_token);
+  update fc_chats set hidden_at = case when p_hide then coalesce(hidden_at, now()) end where id = p_id;
+  if not found then raise exception 'CHAT_GONE'; end if;
+end $$;
+
+create or replace function fc_chat_unmute(p_token uuid, p_member_id bigint)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform fc_need_chat_admin(p_token);
+  update fc_mutes set at = clock_timestamp(), until = clock_timestamp() where member_id = p_member_id and until > now();
+end $$;
+
+-- 신고함에 같이 보여줄 채팅 신고. 30일이 지난 것은 지운다
+create or replace function fc_chat_reported(p_token uuid)
+returns json language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform fc_need_chat_admin(p_token);
+  delete from fc_chat_reports where created_at < now() - interval '30 days';
+  return (select coalesce(json_agg(json_build_object('id', t.id, 'chat', true, 'createdAt', t.created_at, 'nick', r.nick,
+      'authorId', o.id, 'authorNick', o.nick, 'lines', t.lines,
+      'authorBannedUntil', case when o.banned_until > now() then o.banned_until end,
+      'authorWarnings', (select count(*) from fc_warnings w where w.member_id = o.id),
+      'mutedLeft', (select ceil(extract(epoch from u.until - now()) * 1000)::bigint from fc_mutes u where u.member_id = o.id and u.until > now()))
+      order by t.created_at desc), '[]'::json)
+    from fc_chat_reports t join fc_members r on r.id = t.reporter_id join fc_members o on o.id = t.target_id);
+end $$;
+
+create or replace function fc_chat_report_done(p_token uuid, p_id bigint)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform fc_need_chat_admin(p_token);
+  delete from fc_chat_reports where id = p_id;
+end $$;
+revoke all on function fc_need_chat_admin(uuid) from anon, authenticated, public;
+
 -- 방 한 번 들여다보기. 토큰이 없으면 구경만 하고, 있으면 출석을 겸한다.
 -- p_a, p_b 를 보내면 그 위치로 옮긴다. 안 보내면 있던 곳, 처음이면 탕이나 평상 근처.
 -- p_rev 가 지금 모습과 같으면 짧게 rev 만 돌려줘서 전송량을 아낀다.
@@ -330,7 +458,7 @@ returns json language plpgsql security definer
 set search_path = public, extensions as $$
 declare
   v fc_members; na numeric; nb numeric; k int;
-  people json; chats json; r text; news bigint;
+  people json; chats json; r text; news bigint; gone json; mu timestamptz;
 begin
   if p_token is not null then
     v := fc_auth(p_token);
@@ -358,15 +486,23 @@ begin
   select (extract(epoch from greatest((select max(updated_at) from fc_notices), (select max(updated_at) from fc_events),
          (select max(greatest(created_at, answered_at)) from fc_questions), (select touched_at from fc_rules))) * 1000)::bigint into news;
   select coalesce(json_agg(o), '[]'::json) into people from v_bathers o;
+  -- 가린 말과 차단된 사람의 말. 이미 받아 간 화면에서도 지워지게 번호만 알려준다
+  select coalesce(json_agg(q.id order by q.id), '[]'::json) into gone from (
+    select c.id from fc_chats c join fc_members m on m.id = c.member_id
+     where c.created_at > now() - interval '1 day' and (c.hidden_at is not null or m.banned_until > now())
+     order by c.id desc limit 300) q;
+  -- 신고로 채팅을 쉬는 중인지는 본인에게만 알려준다
+  select until into mu from fc_mutes where member_id = v.id and until > now();
   select coalesce(json_agg(json_build_object('id', c.id, 'nick_key', m.nick_key, 'body', c.body,
            'age', round(extract(epoch from now() - c.created_at) * 1000)) order by c.id), '[]'::json),
-         md5(people::text || coalesce(news, 0) || '/' || coalesce(string_agg(c.id::text, ',' order by c.id), ''))
+         md5(people::text || coalesce(news, 0) || '/' || coalesce(string_agg(c.id::text, ',' order by c.id), '') || gone::text || coalesce(mu::text, ''))
     into chats, r
     from fc_chats c join fc_members m on m.id = c.member_id
-   where c.created_at > now() - interval '8 seconds'
+   where c.created_at > now() - interval '8 seconds' and c.hidden_at is null
      and (m.banned_until is null or m.banned_until <= now());
   if r = p_rev then return json_build_object('rev', r); end if;
-  return json_build_object('rev', r, 'online', people, 'chats', chats, 'news', news,
+  return json_build_object('rev', r, 'online', people, 'chats', chats, 'news', news, 'gone', gone,
+    'muted', ceil(extract(epoch from mu - now()) * 1000)::bigint,
     'now', (extract(epoch from now()) * 1000)::bigint);
 end $$;
 
@@ -378,6 +514,7 @@ declare v fc_members; b text; new_id bigint;
 begin
   v := fc_auth(p_token);
   if v.greeted_at is null then raise exception 'NEED_GREET'; end if;
+  if exists (select 1 from fc_mutes where member_id = v.id and until > now()) then raise exception 'CHAT_MUTED'; end if;
   b := btrim(regexp_replace(coalesce(p_body, ''), '[[:space:][:cntrl:]]+', ' ', 'g'));
   if b = '' then raise exception 'CHAT_EMPTY'; end if;
   if char_length(b) > 30 then raise exception 'CHAT_LONG'; end if;
@@ -426,6 +563,8 @@ grant execute on function fc_board_pin(uuid,text,bigint,boolean) to anon, authen
 grant execute on function fc_board_rules(uuid,text) to anon, authenticated;
 grant execute on function fc_bath(uuid,real,real,text) to anon, authenticated;
 grant execute on function fc_say(uuid,text) to anon, authenticated;
+grant execute on function fc_chat_report(uuid,text), fc_chat_log(uuid), fc_chat_hide(uuid,bigint,boolean), fc_chat_unmute(uuid,bigint),
+  fc_chat_reported(uuid), fc_chat_report_done(uuid,bigint) to anon, authenticated;
 grant execute on function fc_leave(uuid) to anon, authenticated;
 grant execute on function fc_set_color(uuid,text) to anon, authenticated;
 notify pgrst, 'reload schema';

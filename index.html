@@ -191,7 +191,7 @@ section{margin-block:var(--sec);}
 .card-wrap{box-shadow:var(--sh);}
 .card-wrap{border-radius:var(--r-a);}
 /* --- 6-1. 못 들어가는 화면 ---------------------------------------- */
-#downScreen{position:fixed;inset:0;z-index:999;display:flex;align-items:center;
+#downScreen{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:999;display:flex;align-items:center;
   justify-content:center;padding:var(--s4);background:var(--bg);background-image:var(--tex);}
 .down-box{max-width:420px;width:100%;text-align:center;
   background:var(--card);border:var(--bd);border-radius:var(--r-a);box-shadow:var(--sh);
@@ -316,7 +316,7 @@ dialog::backdrop{background:rgba(10,30,36,.55);}
 dialog::backdrop{
   background:repeating-conic-gradient(rgba(8,12,30,.72) 0 25%,transparent 0 50%) 0 0/6px 6px,
              rgba(8,12,30,.5);}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88svh;overflow:auto;
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;max-height:88svh;overflow:auto;
   background:var(--card);background-image:var(--tex);
   border-top:var(--bd-thick);border-radius:24px 24px 0 0;
   padding:var(--s5) var(--gutter) calc(var(--s6) + env(safe-area-inset-bottom,0px));}
@@ -499,10 +499,11 @@ dialog::backdrop{
 /* 보이는 단추는 작게, 누르는 자리는 위로 넉넉하게. 이름과 말풍선은 이 위에 그려진다 */
 .char-btn{position:absolute;right:0;bottom:0;padding:10px 5px 5px;border:0;background:transparent;line-height:0;cursor:pointer;}
 .char-btn .btn{min-height:26px;padding:1px 8px 0;font-size:13px;line-height:1;font-weight:400;white-space:nowrap;}
+.chat-btn{bottom:33px;padding-bottom:2px;}.chat-btn:not([hidden])+.char-btn{padding-top:2px;}.chat-btn[hidden]{display:none;}
 .char-btn:focus-visible{outline:none;}.char-btn:focus-visible .btn{background:var(--yolk);color:#141414;}
-@media(max-width:350px){.char-btn .btn{padding-inline:5px;font-size:12px;}}
-@media(min-width:560px){.bath-note,.bath-tip,.bath-count{font-size:16px;top:12px;}.bath-tip{right:14px;}.bath-note{left:12px;}.bath-count{left:14px;}.char-btn{padding:8px;}.char-btn .btn{min-height:30px;padding-inline:10px;font-size:15px;}}
-.bath-names{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+@media(max-width:350px){.char-btn .btn{padding-inline:5px;font-size:12px;}.chat-btn{bottom:31px;}.chat-btn .btn,.chat-btn:not([hidden])+.char-btn .btn{min-height:24px;}}
+@media(min-width:560px){.chat-btn{bottom:38px;}.bath-note,.bath-tip,.bath-count{font-size:16px;top:12px;}.bath-tip{right:14px;}.bath-note{left:12px;}.bath-count{left:14px;}.char-btn{padding:8px;}.char-btn .btn{min-height:30px;padding-inline:10px;font-size:15px;}}
+.bath-names{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;pointer-events:none;overflow:hidden;}
 .bath-names span{position:absolute;left:0;top:0;white-space:nowrap;padding:0 2px;
   font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;color:#fff;
   background:rgb(15 22 38/.62);}
@@ -518,6 +519,14 @@ dialog::backdrop{
 .bath-names .say::after{content:'';position:absolute;left:var(--tail,50%);bottom:-6px;width:6px;height:6px;
   margin-left:-3px;background:#fff;border:solid #0f1626;border-width:0 2px 2px 0;}
 /* 채팅 : 방 바로 아래. 오간 말은 위에 쌓이고 입력창은 늘 펼쳐져 있다 */
+.say-mute{margin-top:6px;min-height:40px;padding:5px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;text-align:center;border:var(--bd);background:var(--card-2);font:400 14px/1.35 var(--font-body);word-break:keep-all;}
+.say-mute[hidden]{display:none;}.say-mute b{font-weight:400;color:#c01f1f;font-variant-numeric:tabular-nums;}.say-log:empty+.say-mute,.say-log.none+.say-mute{margin-top:0;}.say-log p[hidden]{display:none;}
+/* 채팅 관리 */
+.cl-row{padding:var(--s2) 0;border-bottom:1px dashed var(--grey);display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s2);}
+.cl-row .t-meta{flex:none;}.cl-row .nick{font:500 var(--t-ui)/1.3 var(--font-body);}.cl-row p{flex:1 1 100%;margin:0;overflow-wrap:anywhere;font:400 var(--t-body)/1.45 var(--font-body);}
+.cl-row.off p{text-decoration:line-through;opacity:.6;}.cl-row .foot{margin:2px 0 0 auto;display:flex;gap:var(--s2);}.cl-row .btn,.cl-mute .btn{min-height:32px;padding:2px 10px;flex:none;white-space:nowrap;}
+.cl-mute{display:flex;align-items:center;gap:var(--s2);padding:6px 10px;border:2px solid var(--line);background:var(--card-2);}.cl-mute span{flex:1;min-width:0;word-break:keep-all;}
+.cl-lines{margin-top:var(--s2);}.cl-lines p{margin:0;overflow-wrap:anywhere;}
 .say-log{max-height:calc(var(--t-ui)*4.5); /* 세 줄 */ margin-top:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;font:400 var(--t-ui)/1.5 var(--font-body);}
 .say-log:empty,.say-log.none{display:none;}
 .say-log:first-child{margin-top:0;}.say-log:empty+.say-box,.say-log.none+.say-box{margin-top:0;}
@@ -533,14 +542,14 @@ dialog::backdrop{
   cursor:pointer;background:var(--yolk);color:#141414;}
 .say-send:disabled{background:transparent;color:var(--ink);opacity:.35;cursor:default;}
 .say-send svg{width:16px;height:16px;display:block;shape-rendering:crispEdges;}
-.say-send::after{content:'';position:absolute;inset:-3px;}
+.say-send::after{content:'';position:absolute;top:-3px;right:-3px;bottom:-3px;left:-3px;inset:-3px;}
 .bath-foot{padding:var(--s2) var(--s3);border-top:var(--bd);}
 .bath-foot p{margin:0;word-break:keep-all;}
 #memberOne .foot,#memberBody .foot{display:flex;gap:var(--s2);flex-wrap:wrap;}
 #cfMsg{white-space:pre-line;}
 /* 게시판 : 금샘탕의 자석 화이트보드. 폰에서는 세로로 탭을 넘기고, 넓은 화면(.wide)에서는 가로로 다 펼친다. 밤에도 하얗다 */
 .wb{--ink:#0f1626;--line:#0f1626;--card:#fff;--card-2:#eef1f3;--grey:#4e5f78;--grey-line:#c3cdd9;--yolk:#ffc90e;
-  position:fixed;inset:0;margin:auto;width:min(94vw,400px);height:fit-content;max-height:min(90svh,760px);display:flex;flex-direction:column;
+  position:fixed;top:0;right:0;bottom:0;left:0;inset:0;margin:auto;width:min(94vw,400px);height:fit-content;max-height:min(90vh,760px);max-height:min(90svh,760px);display:flex;flex-direction:column;
   padding:13px;color:#0f1626;color-scheme:light;background:linear-gradient(#8d8269,#756b55 45%,#665d49);border:3px solid #0f1626;border-radius:20px;box-shadow:var(--sh-lg);}
 /* 글씨체 : 페이지 기본(Do Hyeon). 일정은 손글씨, 이용 수칙은 금샘탕 안내문처럼 고딕 */
 .wb,.wb *{font-family:'Do Hyeon','Noto Sans KR',sans-serif;}
@@ -625,7 +634,7 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .cal-ln.a{left:62%;width:calc(38% + 1px);}
 .cal-ln.z{width:66%;}
 /* 넓은 화면 : 화면을 거의 채우는 가로 보드 */
-.wb.wide{width:min(94vw,1320px);height:min(92svh,860px);max-height:none;padding:18px;border-radius:26px;}
+.wb.wide{width:min(94vw,1320px);height:min(92vh,860px);height:min(92svh,860px);max-height:none;padding:18px;border-radius:26px;}
 .wide>i{width:42px;height:42px;}
 .wide .wb-face{padding:10px 0 18px;font-size:17px;}
 .wide .wb-top{min-height:64px;padding:0 20px 0 28px;}
@@ -660,7 +669,7 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .cal td.shut{white-space:nowrap;}.cal td.shut small{white-space:normal;}.cal td.shut small.run{white-space:nowrap;}
 .cal td.shut b{min-width:20px;border-width:2px 0;}.cal td.shut.st b{min-width:21px;border-width:2px;letter-spacing:-.8px;}.cal td.shut.st .off{margin-left:-1px;}
 .cal td .off{font-style:normal;font-size:11px;font-size:min(12.5px,3.95cqi);line-height:1;letter-spacing:-.4px;color:#c01d3e;}
-.day-off{color:#c01d3e;}
+.day-off{color:#c01d3e;font-size:15px;white-space:nowrap;}
 .mg-month{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2);}
 .mg-month h3{margin:0!important;flex:1;text-align:center;}
 .mg-month button{width:44px;height:44px;flex:none;padding:0;border:0;background:transparent;color:inherit;font:400 26px/1 var(--font-body);cursor:pointer;}
@@ -677,10 +686,11 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .wide .cal td .off{font-size:12px;font-size:min(14px,3.85cqi);}
 .wide .cal th{font-size:13px;}
 /* 링크 버튼과, 일정을 누르면 뜨는 종이 */
-.wb-link{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin-top:10px;color:#0f1626;text-decoration:none;}
+.wb-link{position:relative;display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:32px;padding:2px 9px;font-size:14px;margin-top:10px;color:#0f1626;text-decoration:none;}
 .wb-link small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:500;color:#4e5f78;}
+.wb-link::after{content:'';position:absolute;top:-7px;right:0;bottom:-7px;left:0;inset:-7px 0;}   /* 작아 보여도 누르는 자리는 넉넉하게 */
 .wb-link:hover{background:#e6f0fb;}
-.wb-note{position:fixed;inset:0;margin:auto;width:min(86vw,420px);height:fit-content;max-height:80svh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+.wb-note{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;margin:auto;width:min(86vw,420px);height:fit-content;max-height:80vh;max-height:80svh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
   padding:16px 18px 18px;word-break:keep-all;overflow-wrap:anywhere;}
 dialog[open] .wb-note{animation:boardpop .2s steps(4,end);}
 .wb-note h2,.wb-note h3,.wb-note p{margin:0;font-family:var(--font-body);font-weight:400;}   /* 종이는 페이지 기본 글씨 */
@@ -709,7 +719,7 @@ dialog[open] .wb-note{animation:boardpop .2s steps(4,end);}
   background:var(--card);color:var(--ink);border:var(--bd-thick);box-shadow:var(--sh-lg);color-scheme:light;}
 /* 일정 자세히 보는 종이 : 숫자까지 같은 글씨로 나오게 픽셀 숫자 글씨(Silkscreen)를 뺀다 */
 .wb-note{--blue-ink:#0f1626;--font-body:'Do Hyeon','Noto Sans KR',sans-serif;font-family:var(--font-body);}
-.toast-host{margin:0 auto;padding:0;border:0;background:transparent;overflow:visible;inset:auto auto calc(84px + env(safe-area-inset-bottom,0px)) 50%;}
+.toast-host{margin:0 auto;padding:0;border:0;background:transparent;overflow:visible;top:auto;right:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;inset:auto auto calc(84px + env(safe-area-inset-bottom,0px)) 50%;}
 .toast,.toast--good,.toast--bad{background:#0b0c10;color:#fff;border:3px solid #fff;box-shadow:0 0 0 3px #0b0c10;clip-path:none;}
 .toast--bad{color:#ffb0b0;}
 .sheet{border-bottom:0;padding:var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom,0px));}
@@ -722,14 +732,14 @@ dialog[open] .wb-note{animation:boardpop .2s steps(4,end);}
 /* 입력창 : 안쪽 여백을 줄이고, 긴 글 칸은 적는 만큼만 늘어난다 */
 input[type=text],input[type=password],input[type=url],input[type=search],input[type=date],textarea{padding:7px 10px;line-height:1.4;}
 input[type=search],input[type=date]{width:100%;min-height:40px;background:var(--card-2);color:var(--ink);border:var(--bd);font-family:var(--font-body);font-size:var(--t-body);}
-textarea{display:block;min-height:64px!important;max-height:46svh;field-sizing:content;}
+textarea{display:block;min-height:64px!important;max-height:46vh;max-height:46svh;field-sizing:content;}
 .mg-f textarea{min-height:40px!important;}
 .sheet .field{gap:3px;}
 .pin input{width:42px;height:46px;padding:0;}
 
 /* 게시판 관리 창 */
 .board-pop{--font-head:'Do Hyeon','Noto Sans KR',sans-serif;--font-body:'Do Hyeon','Noto Sans KR',sans-serif;font-family:var(--font-body);
-  position:fixed;inset:0;margin:auto;width:min(94vw,480px);height:fit-content;max-height:88svh;overflow:auto;
+  position:fixed;top:0;right:0;bottom:0;left:0;inset:0;margin:auto;width:min(94vw,480px);height:fit-content;max-height:88vh;max-height:88svh;overflow:auto;
   overscroll-behavior:contain;padding:var(--s3);}
 dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
 @keyframes boardpop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
@@ -750,7 +760,7 @@ input[type=date]{width:100%;}
 .swatches + .hint{margin-top:var(--s2);}
 .swatch{height:44px;padding:0;border:var(--bd);cursor:pointer;background:var(--c);position:relative;}
 .swatch[aria-checked="true"]{outline:3px solid var(--ink);outline-offset:2px;}
-.swatch[aria-checked="true"]::after{content:'';position:absolute;inset:0;margin:auto;width:14px;height:14px;
+.swatch[aria-checked="true"]::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;inset:0;margin:auto;width:14px;height:14px;
   background:#fff;border:3px solid #0f1626;}
 .board-pop .badge{font-family:var(--font-body);}
 /* 게시판 관리 */
@@ -795,7 +805,7 @@ input[type=date]{width:100%;}
 #dlgNick .eight,#pinDesc.eight{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:16px;line-height:1.5;}
 
 /* ?kb=1 일 때만 뜨는 키보드 숫자판 */
-.kb-note{position:fixed;left:4px;z-index:60;margin:0;padding:4px 6px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none;}
+.kb-note{position:fixed;left:4px;z-index:60;margin:0;padding:4px 6px;background:rgba(0,0,0,.6);color:#fff;font:10px/1.35 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none;}
 /* --- 18. 모션 줄이기 --------------------------------------------- */
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;
@@ -826,11 +836,13 @@ input[type=date]{width:100%;}
           <h2 class="bath-count" id="bathTitle">탕 문을
 여는 중이에요</h2>
           <span class="bath-tip">가고싶은 곳 터치!</span>
+          <button class="char-btn chat-btn" type="button" id="chatBtn" hidden><span class="btn btn--sm">채팅 관리</span></button>
           <button class="char-btn" type="button" id="charBtn"><span class="btn btn--sm" id="charText">내 캐릭터</span></button>
           <div class="bath-names" id="bathNames" aria-hidden="true"></div>
         </div>
         <div class="bath-foot">
           <div class="say-log" id="bathLog" role="log" aria-live="polite" aria-label="오간 채팅" tabindex="0"></div>
+          <p class="say-mute" id="sayMute" hidden><span role="status" id="sayMuteWhy"></span> <b id="sayMuteLeft"></b></p>
           <form class="say-box" id="sayForm">
             <!-- 한 줄짜리 textarea : 크롬은 input 이면 키보드 위에 열쇠, 카드, 주소 줄을 띄운다 -->
             <textarea id="sayIn" rows="1" maxlength="30" autocomplete="off" enterkeyhint="send"
@@ -1021,6 +1033,22 @@ input[type=date]{width:100%;}
     <button class="btn btn--primary" value="ok" type="submit">이걸로 할게요</button>
   </div>
 </form></dialog>
+
+<!-- 남의 캐릭터를 누르면 -->
+<dialog id="dlgWho"><div class="sheet">
+  <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
+  <h2 id="whoName"></h2>
+  <p class="t-meta" id="whoAt"></p>
+  <div class="actions"><button class="btn btn--danger" type="button" id="whoReport">신고하기</button></div>
+</div></dialog>
+
+<!-- 채팅 관리. 매니저, 빵야씨, 범쨩에게만 열리고, 되는지는 서버가 한 번 더 본다 -->
+<dialog id="dlgChats"><div class="sheet">
+  <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
+  <h2>채팅 관리</h2>
+  <p class="t-meta">하루치 채팅이에요. 하루가 지난 말은 저절로 지워져요.</p>
+  <div class="body" id="chatsBody"></div>
+</div></dialog>
 
 <dialog id="dlgBoard"><div class="wb"><i></i><i></i><i></i><i></i><div class="wb-face">
   <div class="wb-top"><h2>게시판</h2><button class="wb-x" type="button" data-close aria-label="닫기">&times;</button></div>
@@ -1883,6 +1911,12 @@ const ERR={
   CHAT_EMPTY:'할 말을 적어주세요.',
   CHAT_LONG:'한마디는 서른 자까지예요.',
   CHAT_FAST:'조금만 천천히 말해주세요.',
+  CHAT_MUTED:'신고가 들어와서 10분 동안 채팅을 쉬어요.',
+  CHAT_GONE:'하루가 지나 이미 지워진 말이에요.',
+  REPORT_GONE:'방금 나가셔서 신고할 수 없었어요.',
+  REPORT_ADMIN:'매니저님과 운영자는 신고할 수 없어요.',
+  REPORT_AGAIN:'이미 신고하셨어요. 운영진이 확인할게요.',
+  REPORT_MANY:'신고는 한 시간에 다섯 번까지예요. 급하면 운영진에게 알려주세요.',
   NO_SERVER:'이 기기에만 저장되는 모드에서는 안 되는 기능이에요.',
 };
 /** 서버가 올린 코드를 사람 말로. 모르는 코드면 원문을 그대로 보여준다. */
@@ -2003,6 +2037,12 @@ const ApiSupabase={
     return await SB.rpc('fc_bath',{p_rev:rev||null});
   },
   say(t){ return SB.rpc('fc_say',{p_token:this.token,p_body:t}); },
+  chatReport(key){ return SB.rpc('fc_chat_report',{p_token:this.token,p_key:key}); },
+  chatLog(){ return SB.rpc('fc_chat_log',{p_token:this.token}); },
+  chatHide(id,on){ return SB.rpc('fc_chat_hide',{p_token:this.token,p_id:id,p_hide:on}); },
+  chatUnmute(id){ return SB.rpc('fc_chat_unmute',{p_token:this.token,p_member_id:id}); },
+  chatReports(){ return SB.rpc('fc_chat_reported',{p_token:this.token}); },
+  chatReportDone(id){ return SB.rpc('fc_chat_report_done',{p_token:this.token,p_id:id}); },
   events(){ return SB.sel('v_events'); },
   saveEvent(id,day,title){ return SB.rpc('fc_admin_event',{p_token:this.token,p_id:id,p_day:day,p_title:title}); },
   dropEvent(id){ return SB.rpc('fc_admin_event_del',{p_token:this.token,p_id:id}); },
@@ -2367,8 +2407,22 @@ const ICON={
 };
 
 /* 창을 열 때마다 지난번 답을 비운다. 안 그러면 Esc 로 닫아도 전에 누른 '확인' 이 남아 그대로 실행된다 */
-{ const show=HTMLDialogElement.prototype.showModal;
+if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal){ const show=HTMLDialogElement.prototype.showModal;
   HTMLDialogElement.prototype.showModal=function(){ this.returnValue=''; return show.call(this); }; }
+else oldDialogs();
+/** iOS 15.3 까지의 사파리에는 dialog 가 없다. 여기서 멈추면 방도 게시판도 안 열려서, 쓰는 만큼만 흉내 낸다 */
+function oldDialogs(){
+  const css=el('style'); css.textContent='dialog{position:fixed;top:0;right:0;bottom:0;left:0;overflow:auto;background:rgba(10,30,36,.55)}dialog:not([open]){display:none}'; document.head.append(css);
+  let z=1000, last=null; document.addEventListener('click',e=>{ last=e.target.closest?e.target.closest('button'):null; },true);
+  document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const o=$$('dialog[open]').sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]; if(o) o.close(); });
+  $$('dialog').forEach(d=>{
+    d.returnValue=''; Object.defineProperty(d,'open',{configurable:true,get:()=>d.hasAttribute('open'),set:v=>{ d.toggleAttribute('open',!!v); }});
+    d.show=d.showModal=()=>{ d.returnValue=''; d.style.zIndex=++z; d.open=true; };
+    d.close=v=>{ if(!d.open) return; if(v!==undefined) d.returnValue=String(v); d.open=false;
+      setTimeout(()=>{ const ev=new Event('close'), own=typeof d.onclose==='function'&&!('onclose' in HTMLElement.prototype); d.dispatchEvent(ev); if(own) d.onclose(ev); },0); };
+    d.addEventListener('submit',e=>{ if(e.defaultPrevented||e.target.getAttribute('method')!=='dialog') return; e.preventDefault(); d.close(last&&e.target.contains(last)?last.value:''); });
+  });
+}
 
 /* --- 토스트 / 확인 / PIN 모달 ----------------------------------- */
 function toast(msg,kind){
@@ -3183,10 +3237,13 @@ async function report(type,id){
 async function openReports(){
   const box=$('#reportBody'); box.innerHTML='';
   let rows=[]; try{ rows=asList(await Api.listReports()); }catch(e){ toast(errMsg(e),'bad'); }
-  $('#dlgReports').showModal();
+  if(Online.mod) try{ rows=[...rows,...asList(await Api.chatReports())].sort((a,b)=>(Date.parse(b.createdAt)||b.createdAt)-(Date.parse(a.createdAt)||a.createdAt)); }catch(e){ toast(errMsg(e),'bad'); }   /* 채팅 신고도 같이 */
+  box.innerHTML='';
+  if(!$('#dlgReports').open) $('#dlgReports').showModal();
   if(!rows.length){ box.appendChild(emptyBox('신고 없음. 평화로운 탕이네요.','','','sleep')); return; }
 
   rows.forEach(r=>{
+    if(r.chat){ box.appendChild(chatReportCard(r)); return; }
     const isPost = r.targetType==='post';
     const target = isPost ? DB.posts.find(x=>String(x.id)===String(r.targetId))
                           : DB.comments.find(x=>String(x._id)===String(r.targetId));
@@ -3587,7 +3644,7 @@ function startOnline(){
     $('#bathRoom').addEventListener('keydown',keyBath);
     /* 폰에서 치던 중에 방이나 보내기를 눌러도 키보드가 안 닫힌다 */
     for(const q of ['#bathRoom','#saySend']) $(q).addEventListener('mousedown',e=>{ if(Kb.say) e.preventDefault(); });
-    $('#charBtn').addEventListener('click',openChar);
+    $('#charBtn').addEventListener('click',openChar); $('#chatBtn').addEventListener('click',openChats); $('#whoReport').addEventListener('click',reportWho);
     $('#sayIn').addEventListener('keydown',e=>{ if(e.key==='Escape') e.target.blur();
       else if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); sayBath(); } });
     $('#sayIn').addEventListener('beforeinput',e=>{ if(/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&e.cancelable){ e.preventDefault(); sayBath(); } });
@@ -3638,8 +3695,10 @@ async function pollOnline(){
     if(res.news!=null&&res.news!==Online.news){ const known=Online.news!=null; Online.news=res.news; if(known) pullNews(); else loadEvents(); }
     if(res.online){ const first=!Online.rows; Online.rows=res.online;
       if(res.now) for(const r of Online.rows) if(r.heat_at!=null) r.warmAt=bathNow()-Math.max(0,res.now-r.heat_at)/1000;
-      Online.stir=Date.now(); hearBath(res.chats||[]); placeOnline(first); }
+      Online.mod=Array.isArray(res.gone);   /* 서버에 신고와 채팅 관리가 있는지 */
+      Online.stir=Date.now(); hearBath(res.chats||[]); dropSays(res.gone||[]); setMute(res.muted); placeOnline(first); if($('#dlgChats').open) loadChats(); }
   }catch(e){
+    if(kbShow) Online.err=String(e&&e.message||e).slice(0,90)+' '+String(e&&e.stack||'').split('\n').slice(0,2).join(' ').slice(-70);
     if(n!==Online.seq) return;
     if(e.status===404){                       /* 서버에 아직 이 기능이 없다 */
       Online.off=true; $('#bathWrap').hidden=true;
@@ -3723,11 +3782,26 @@ function hearBath(chats){
     if(m.id<=Online.lastSay) continue; Online.lastSay=m.id;
     const r=Online.rows.find(q=>q.nick_key===m.nick_key); if(!r) continue;
     Online.says.set(m.nick_key,{id:m.id,body:m.body,until:Date.now()+Math.max(1500,SAY_MS-m.age)});
-    const log=$('#bathLog'), low=log.scrollHeight-log.scrollTop-log.clientHeight<30, line=el('p'); line.append(el('b','',r.nick),m.body);
+    const log=$('#bathLog'), low=log.scrollHeight-log.scrollTop-log.clientHeight<30, line=el('p'); line.dataset.id=m.id; line.append(el('b','',r.nick),m.body);
     log.append(line); while(log.childElementCount>30) log.firstChild.remove(); if(low) log.scrollTop=log.scrollHeight;   /* 위로 올려 보는 중이면 그대로 둔다 */
   }
   if(Kb.say&&Kb.up) sayCheck();   /* 말이 늘어 입력칸이 밀리면 다시 맞춘다 */
   forgetSays();
+}
+/** 운영자가 가렸거나 차단된 사람의 말을 지난 말과 말풍선에서 뺀다. 다시 보이게 하면 돌아온다 */
+function dropSays(gone){
+  const g=new Set(gone.map(String));
+  for(const p of $('#bathLog').children) p.hidden=g.has(p.dataset.id);
+  for(const [k,m] of Online.says) if(g.has(String(m.id))) Online.says.delete(k);
+}
+/** 신고로 쉬는 동안 입력칸 자리에 남은 시간을 보여준다. 쓰던 말은 그대로 남아 있다 */
+function setMute(ms){
+  Online.muted=ms>0?Date.now()+ms:0; clearInterval(Online.muteTimer);
+  const draw=()=>{ const s=Math.ceil((Online.muted-Date.now())/1000), on=Online.muted>0&&s>0;
+    $('#sayForm').hidden=on; $('#sayMute').hidden=!on; if(!on){ clearInterval(Online.muteTimer); $('#sayMuteWhy').textContent=''; return; }
+    if(!$('#sayMuteWhy').textContent) $('#sayMuteWhy').textContent='신고가 들어와서 10분 동안 채팅을 쉬어요.';
+    $('#sayMuteLeft').textContent=(s/60|0)+'분 '+String(s%60).padStart(2,'0')+'초 남았어요'; };
+  if(Online.muted) Online.muteTimer=setInterval(draw,1000); draw();
 }
 function forgetSays(){
   const now=Date.now(); let next=Infinity;
@@ -3739,7 +3813,7 @@ function forgetSays(){
 function drawBathText(){
   const rows=Online.rows; if(!rows) return;
   $('#bathTitle').textContent=rows.length?`지금 ${rows.length}명 목욕 중`:'지금은 탕이\n비어 있어요';
-  $('#charText').textContent=Me.row?'내 캐릭터':'이름표 달고 입장';
+  $('#charText').textContent=Me.row?'내 캐릭터':'이름표 달고 입장'; $('#chatBtn').hidden=!canChats();
   $('#bathNote').textContent=Online.fails>=3?'연결이 끊겼어요. 다시 부르는 중이에요.'
     :Me.row&&!myRow()?'지금은 탕 밖에 계세요.':'';
   const by=new Map(); for(const r of rows){ const k=Bath.at(...Bath.settle(+r.a,+r.b)).name; by.set(k,[...(by.get(k)||[]),r.nick]); }
@@ -3820,6 +3894,7 @@ function tapBath(e){
     Math.abs(R.X(c.a,c.b)-x)<S*.7&&y<R.Y(c.a,c.b,c.z)+1&&y>R.Y(c.a,c.b,c.z)-S*1.5);
   if(hit){ hit.jump=bathNow(); Online.front=hit.key; drawNames();
     if(Me.can('moderate')&&!hit.me) openMember(hit.key);   /* 운영자에게만 회원 정보가 뜬다 */
+    else if(!hit.me&&Online.mod&&!isAdminNick(hit.name)) openWho(hit);   /* 그 밖의 사람에게는 신고하기 */
     return; }
   const p=R.pick(x,y); if(!p) return;
   if(!Me.row){ toast('이름표를 달면 내 캐릭터가 탕에 들어가요.'); return; }
@@ -3899,7 +3974,15 @@ function kbNote(what){
   const v=window.visualViewport, r=Math.round, pos=r(scrollY)+'/'+(v?r(v.offsetTop):0); if(!what&&Kb.say&&pos!==Kb.pos) what='밀림';
   if(what) Kb.log=[...Kb.log,'+'+r(performance.now()-Kb.t0)+' '+what+' '+Kb.pos+'>'+pos].slice(-10); Kb.pos=pos;
   b.textContent='판 '+document.lastModified+'\n평소 '+r(Kb.base)+' 문서 '+document.documentElement.clientHeight+' 안쪽 '+innerWidth+'x'+innerHeight+'\n보임 '+(v?r(v.height)+' 배율 '+v.scale.toFixed(2):'없음')+' 자리 '+pos+' 기억 '+kbSize()+
-    '\n키보드 '+(+Kb.up)+' 한마디 '+(+Kb.say)+' 손 '+(+Kb.free)+'\n'+Kb.log.join('\n'); b.style.top=(v?v.offsetTop:0)+4+'px';
+    '\n키보드 '+(+Kb.up)+' 한마디 '+(+Kb.say)+' 손 '+(+Kb.free)+'\n'+Kb.log.join('\n')+sayNote(); b.style.top=(v?v.offsetTop:0)+4+'px';
+}
+/* 말풍선이 안 보인다는 폰에서 까닭을 보려고 : 받은 말, 그린 말풍선의 자리와 모양, 삼켜진 오류. 8초 뒤에 찍어도 되게 마지막 모습을 남겨둔다 */
+function sayNote(){
+  const r=Math.round, ua=(navigator.userAgent.match(/(?:OS [\d_]+|Android [\d.]+)|(?:Version|CriOS|Chrome|KAKAOTALK|Instagram|NAVER)[/ (]*[\d.]+/g)||[navigator.userAgent.slice(0,60)]).join(' '), st=$('#bathStage').getBoundingClientRect(), vv=window.visualViewport, vx=vv?vv.offsetLeft:0, vy=vv?vv.offsetTop:0;   /* 자리는 모두 지금 보이는 화면 기준 */
+  const now=[...$('#bathNames').querySelectorAll('.say')].map(e=>{ const q=e.getBoundingClientRect(), c=getComputedStyle(e); return '['+[r(q.left-vx),r(q.top-vy),r(q.width)+'x'+r(q.height),c.display,c.visibility,c.opacity].join(' ')+']'; }).join('');
+  if(now) sayNote.last=now+(vv?' 화면높이 '+r(vv.height):'')+' 방 '+[r(st.left-vx),r(st.top-vy),r(st.width)+'x'+r(st.height)].join(' ');
+  return '\n— 말풍선 —\n'+ua+'\n연결 실패 '+Online.fails+' 오류 '+(Online.err||'없음')+'\n받은 말 '+Online.lastSay+' 떠 있는 말 '+[...Online.says.values()].map(m=>m.id+':'+r(m.until-Date.now())).join(' ')+' 지난 말 '+$('#bathLog').childElementCount+' 사람 '+Online.chars.size+
+    '\n방 '+[r(st.left-vx),r(st.top-vy),r(st.width)+'x'+r(st.height)].join(' ')+'\n보내기 '+(sayBath.note||'아직')+'\n지금 '+(now||'없음')+'\n마지막 '+(sayNote.last||'없음');
 }
 function watchKeyboard(){
   const touch=matchMedia('(pointer:coarse)'), later=(ms,f)=>{ clearTimeout(Kb.timer); Kb.timer=setTimeout(f,ms); }, v=window.visualViewport;
@@ -3907,6 +3990,7 @@ function watchKeyboard(){
   document.addEventListener('focusout',()=>later(500,()=>{ Kb.soon=false; if(!typingNow()){ Kb.up=Kb.pre=false; } kbSync(); }));
   $('#sayIn').addEventListener('click',()=>{ if(touch.matches) sayReady(); });   /* 키보드만 내렸다가 다시 누르면 focusin 이 안 온다 */
   (v||window).addEventListener('resize',kbSync); if(v) window.addEventListener('resize',kbSync); kbSync();
+  if(kbShow) setInterval(()=>kbNote(),500);
   if(kbShow) for(const x of [v,window]) if(x) x.addEventListener('scroll',()=>kbNote(),{passive:true});
   const byHand=e=>Kb.say&&!(e.target.closest&&e.target.closest('#bathLog')), ty=e=>e.touches&&e.touches[0]?e.touches[0].clientY:null;
   document.addEventListener('touchstart',e=>{ Kb.touch=ty(e); },{passive:true});
@@ -3917,9 +4001,73 @@ watchKeyboard();
 async function sayBath(){
   const box=$('#sayIn'), text=box.value.replace(/\s+/g,' ').trim(); if(!text) return;
   if(sayBath.busy) return; sayBath.busy=true;   /* 엔터가 두 번 와도 한 번만 보낸다 */
-  try{ if(!await needFull()) return; await Api.say(text); if(box.value.replace(/\s+/g,' ').trim()===text){ if(document.activeElement===$('#saySend')) box.focus({preventScroll:true}); box.value=''; saySync(); } pollOnline(); }
-  catch(e){ toast(errMsg(e),'bad'); }
+  try{ if(!await needFull()) return; const t0=performance.now(); sayBath.note='가는 중'; await Api.say(text); sayBath.note='됨 '+Math.round(performance.now()-t0)+'ms'; if(box.value.replace(/\s+/g,' ').trim()===text){ if(document.activeElement===$('#saySend')) box.focus({preventScroll:true}); box.value=''; saySync(); } pollOnline(); }
+  catch(e){ sayBath.note='안 됨 '+errMsg(e); toast(errMsg(e),'bad'); }
   finally{ sayBath.busy=false; }
+}
+
+/* 신고 : 남의 캐릭터를 누르면 뜬다. 두 명이 10분 안에 신고하면 서버가 그 사람의 채팅을 10분 쉬게 한다 */
+function openWho(c){ $('#whoName').textContent=c.name; $('#whoAt').textContent='지금 '+Bath.at(c.a,c.b).name+'에 있어요.'; $('#dlgWho').dataset.key=c.key; $('#dlgWho').showModal(); }
+async function reportWho(){
+  const d=$('#dlgWho'), key=d.dataset.key, name=$('#whoName').textContent; d.close();
+  if(!await needFull()) return;
+  if(!await confirmBox('신고하기 — 확인',name+'님을 신고할까요?\n두 분 이상이 신고하면 그분은 10분 동안 채팅을 쉬게 돼요.\n누가 신고했는지는 운영진만 봐요.','네, 신고할게요','취소')) return;
+  try{ await Api.chatReport(key); toast('신고 접수됐어요. 운영진이 확인할게요.','good'); }
+  catch(e){ toast(errMsg(e),'bad'); }
+}
+
+/* 채팅 관리 : 매니저, 빵야씨, 범쨩만. 하루치 채팅을 보고 가리거나 차단한다 */
+const canChats=()=>!!Online.mod&&Me.can('moderate')&&isAdminNick(Me.nick);
+const minLeft=ms=>Math.max(1,Math.ceil(ms/60000))+'분 남음';
+const clock=ms=>(kstDay(ms)===kstDay()?'':'어제 ')+new Date(ms+324e5).toISOString().slice(11,16);
+const smallBtn=(text,fn,cls)=>{ const b=el('button','btn btn--sm'+(cls||''),text); b.type='button'; b.addEventListener('click',fn); return b; };
+/** 되묻고, 하고, 알려주고, 다시 그린다 */
+async function sureDo(title,msg,yes,run,done,after){
+  if(!await confirmBox(title+' — 확인',msg,yes,'취소')) return;
+  try{ await run(); toast(done,'good'); } catch(e){ toast(errMsg(e),'bad'); }
+  pollOnline(); await after();
+}
+const unmute=(id,nick,after)=>sureDo('채팅 풀기',nick+'님이 다시 채팅할 수 있게 할까요?','네, 풀게요',()=>Api.chatUnmute(id),'다시 채팅할 수 있어요.',after);
+async function banFrom(id,nick,banned,after){
+  let days=0; if(!banned){ days=await askBanDays(nick); if(days===null) return; }
+  await sureDo(banned?'차단 풀기':'계정 차단',banned?nick+'님의 차단을 풀까요?\n가려졌던 글과 댓글이 다시 보여요.'
+    :nick+'님을 '+(days<0?'영구히':days+'일 동안')+' 차단할까요?\n글과 댓글, 채팅이 모두 가려지고 방에서도 나가요.',banned?'네, 풀게요':'네, 차단할게요',
+    async()=>{ await Api.ban(id,days); await reload(); },banned?'차단을 풀었습니다':'차단했습니다',after);
+}
+function openChats(){ const b=$('#chatsBody'); b.textContent=''; b.append(el('p','t-meta','불러오는 중…')); loadChats.last=''; $('#dlgChats').showModal(); return loadChats(); }
+async function loadChats(){
+  const d=$('#dlgChats'), box=$('#chatsBody'), n=loadChats.n=(loadChats.n||0)+1; clearTimeout(loadChats.t); let r;
+  try{ r=await Api.chatLog(); }catch(e){ if(n===loadChats.n&&d.open){ d.close(); toast(errMsg(e),'bad'); } return; }
+  if(n!==loadChats.n||!d.open) return;
+  loadChats.t=setTimeout(()=>{ if(d.open) loadChats(); },15000);   /* 남은 시간이 줄어드는 것도 보이게 */
+  const key=JSON.stringify([r.lines,r.mutes.map(m=>[m.member_id,minLeft(m.left)]),kstDay()]); if(key===loadChats.last) return; loadChats.last=key;   /* 그대로면 안 건드린다. 누르던 단추가 안 사라지게 */
+  const sheet=d.querySelector('.sheet'), top=sheet.scrollTop; box.textContent='';
+  for(const m of r.mutes){ const w=el('div','cl-mute'); w.append(el('span','',m.nick+'님은 신고로 채팅 쉬는 중 · '+minLeft(m.left)),smallBtn('풀기',()=>unmute(m.member_id,m.nick,loadChats))); box.append(w); }
+  if(!r.lines.length) box.append(el('p','t-meta','하루 동안 오간 채팅이 없어요.'));
+  const list=el('div');
+  for(const c of r.lines){
+    const w=el('div','cl-row'+(c.hidden?' off':'')), foot=el('div','foot');
+    w.append(el('span','t-meta',clock(c.at)),el('span','nick',c.nick));
+    if(c.hidden) w.append(el('span','badge','가림')); if(c.reported) w.append(el('span','badge badge--admin','신고됨')); if(c.banned) w.append(el('span','badge badge--admin','차단'));
+    foot.append(smallBtn(c.hidden?'다시 보이기':'가리기',()=>sureDo(c.hidden?'채팅 다시 보이기':'채팅 가리기',c.nick+': "'+c.body+'"\n'+(c.hidden?'이 말을 다시 보이게 할까요?':'이 말을 모두의 화면에서 가릴까요?'),c.hidden?'네, 보일게요':'네, 가릴게요',
+      ()=>Api.chatHide(c.id,!c.hidden),c.hidden?'다시 보이게 했어요.':'가렸어요.',loadChats)));
+    if(!c.is_admin) foot.append(smallBtn(c.banned?'차단 풀기':'차단',()=>banFrom(c.member_id,c.nick,c.banned,loadChats),' btn--danger'));
+    w.append(foot,el('p','',c.body)); list.append(w);
+  }
+  box.append(list); sheet.scrollTop=top;
+}
+/** 신고함에 들어가는 채팅 신고 한 건 */
+function chatReportCard(r){
+  const w=el('div','card-wrap'), c=el('div','card'), a=el('div','rep-head'), b=el('div','rep-head'), q=el('div','rep-quote cl-lines'), foot=el('div','foot'), at=x=>Date.parse(x)||x;
+  a.append(el('span','badge badge--admin','채팅'),el('span','t-meta',ago(at(r.createdAt))+' · 신고한 사람 '+r.nick));
+  b.append(el('span','t-meta','신고된 사람'),el('span','nick',r.authorNick)); if(r.authorWarnings) b.append(el('span','badge','경고 '+r.authorWarnings+'/3'));
+  if(r.mutedLeft) b.append(el('span','badge badge--admin','채팅 쉬는 중 · '+minLeft(r.mutedLeft))); if(r.authorBannedUntil) b.append(el('span','badge badge--admin','차단 '+banLeft(at(r.authorBannedUntil))));
+  if(r.lines.length) for(const l of r.lines){ const p=el('p'); p.append(el('span','t-meta',clock(l.at)+' '),l.body); q.append(p); } else q.append(el('span','t-meta','신고된 때 남아 있던 채팅이 없어요.'));
+  foot.style.marginTop='var(--s3)';
+  if(r.mutedLeft) foot.append(smallBtn('채팅 풀기',()=>unmute(r.authorId,r.authorNick,openReports)));
+  foot.append(smallBtn(r.authorBannedUntil?'차단 풀기':'계정 차단',()=>banFrom(r.authorId,r.authorNick,!!r.authorBannedUntil,openReports),' btn--danger'),
+    smallBtn('처리 완료',async()=>{ try{ await Api.chatReportDone(r.id); toast('신고함에서 치웠어요'); openReports(); }catch(e){ toast(errMsg(e),'bad'); } },' btn--ghost'));
+  c.append(a,b,q,foot); w.append(c); return w;
 }
 
 /* 운영 : 캐릭터를 누르면 뜨는 회원 정보. 카드와 메뉴는 회원 관리 창과 같은 것을 쓴다 */
@@ -4111,7 +4259,7 @@ function cleanLink(v){
   try{ const u=new URL(v); return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')&&!u.username&&!u.password?u.href:null; }catch(e){ return null; }
 }
 function linkButton(link){
-  const a=el('a','wb-btn wb-link','링크 열기'); let host=''; try{ host=new URL(link).hostname.replace(/^www\./,''); }catch(e){ return ''; }
+  const a=el('a','wb-btn wb-link','자세히 보기'); let host=''; try{ host=new URL(link).hostname.replace(/^www\./,''); }catch(e){ return ''; }
   a.href=link; a.target='_blank'; a.rel='noopener noreferrer nofollow'; a.append(el('small','',host)); return a;
 }
 const pinBadge=()=>el('span','badge badge--pin','고정');
@@ -4217,7 +4365,7 @@ function drawDay(){
   if(!list.length){ if($('#dlgDay').open) $('#dlgDay').close(); return false; }
   const day=dayNow.one?list[0].day:dayNow.day, box=$('#dayBody'); box.textContent='';
   $('#dayTitle').textContent=dayNow.one?spanText(list[0]):dayText(day);
-  if(!dayNow.one&&isClosed(day)) box.append(el('p','day-off','휴무일이에요'));
+  if(!dayNow.one&&isClosed(day)) $('#dayTitle').append(' ',el('small','day-off','휴무일이에요'));   /* 날짜 옆, 같은 줄 */
   list.forEach(e=>{
     const d=el('article','day-item'), {text,link}=splitLink(e.body); d.append(el('h3','',e.title)); if(!dayNow.one&&e.end>e.day) d.append(el('p','',spanText(e)));
     if(text) d.append(el('p','',text)); if(link) d.append(linkButton(link)); box.append(d);
