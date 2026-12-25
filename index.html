@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>금샘탕 팬클럽</title>
-<meta name="description" content="금샘탕과 금샘탕을 운영하시는 강다운 매니저님을 좋아하는 사람들이 모여 주접떠는 곳이에요.">
+<meta name="description" content="금샘탕과 강다운 매니저님을 좋아하는 사람들이 모여 주접떠는 곳이에요.">
 <link rel="icon" type="image/png" sizes="96x96" href="icon-96.png?v=2">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest?v=2">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="금샘탕 팬클럽">
 <meta property="og:title" content="금샘탕 팬클럽">
-<meta property="og:description" content="금샘탕과 금샘탕을 운영하시는 강다운 매니저님을 좋아하는 사람들이 모여 주접떠는 곳이에요.">
+<meta property="og:description" content="금샘탕과 강다운 매니저님을 좋아하는 사람들이 모여 주접떠는 곳이에요.">
 <meta property="og:url" content="https://saurusaur.github.io/updown/">
 <meta property="og:image" content="https://saurusaur.github.io/updown/icon-576.png?v=2">
 <meta property="og:image:width" content="576">
@@ -276,7 +276,7 @@ input:focus,textarea:focus{background:var(--bg-soft);outline:3px solid var(--blu
 .hero{--mark:246px;display:flex;justify-content:center;padding-block:var(--s4) var(--s1);}
 .mark{line-height:0;}
 .mark img{display:block;width:var(--mark);height:auto;}
-.hero-sub{text-align:center;margin-top:var(--s2);text-wrap:balance;
+.hero-sub{text-align:center;margin-top:var(--s2);white-space:nowrap;
   max-width:246px;margin-inline:auto;font:400 var(--t-hand)/1.5 var(--font-hand);
           color:var(--ink-soft);}
 
@@ -774,7 +774,7 @@ input[type=date]{width:100%;}
     <div class="hero">
       <h1 class="mark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAewAAACkCAYAAABVVh3VAAAFvUlEQVR42u3dsascRRwH8LfmiAmvsJCQRpDYiAZREG0EK8tASutXWAQshIB/RDCgkEYs7m8ISCoLCdgoAUXjI41pbEIqi4ckGNZ6N+Ym487Mzcx+Pt0mt7t3s3v3Zfi9385wsNA4juMBAJDVC4YAAAQ2ACCwAUBgAwACGwAQ2AAgsAGAkobYHWL7rj/48hejnNEPn72d9HiuV13X58/33sn6/l756Wfnr+j7EbpfUp9/6f3p96Ls9TfDBoAGCGwAENgAgMAGAIENAAhsAEBgA0BPNqkPqC8vL33XfV8ffdf7PX/p74e+a78XZtgA0BmBDQACGwAQ2AAgsAEAgQ0ACGwA6EnyPuzUfcKt0adY9/3g+oDfi1Z+L4ZhGMywAaAxAhsABDYAILABQGADAAIbABDYANCTwRBMjeM4xrx+3+vlxmrt/fb+ea1/vd/z13a/rG39a78XgYDWhw0A7RHYACCwAYAUNoYAoAzPsscMGwAENgAgsAGAIDVsAKjAvO/aDBsAGiSwAUBgAwACGwAENgAgsAEAgQ0APdGHHcn613nfb++f1/rX+z1/bfeL9a/9XphhA0BnBDYACGwAQGADgMAGAAQ2ACCwAaAnm3EcR8Pw/GrrIwSgTaH1r82wAaBBAhsABDYAILABQGADAAIbABDYANCTIdSHnXu9UOKUXl/XeFv/uuXzl/5+WP/a70VUAOvDBoD+CGwAENgAgMAGAIENAAhsAEBgA0BPNoYAAPKL7bs2wwaABglsABDYAIDABgCBDQAIbABAYANAT4LrYQMACQJXHzYA9E9gA4DABgBS8CxxgEKOLh5GvX579yTr+ZYeHzNsAEBgA4DABgAy2CztC8tNnzjQqnkNeXvrys7X//b1V7v3D9ScQ+dbevzSas8nM2wAQGADgMAGALLQhw2QSGzNOmS+f7CvOvJ8oeNH18z1dZthA4DABgAENgCwXPU9brF92Ode+7CrC/Twj9tJP1/u463t+pS+/rFaH++lnz/3eFw6e2eyvbRmffDgm53/fXT0T9bzzY8fcuPzJ5PtT6+d2vn62Bq3PmwzbAAQ2ACAwAaAVdKHDbAvgZp19P7nP0l6vnmNOuTq5cc7/1/fthk2AAhsAEBgAwDPobsadqhvM3ffcem+5t6uT+tq63suPd767AMW1qy3282y87353XT7948mm7E1a8ywAQCBDQACGwDIoPs+7NZr1qlrgp4dXjfPDr9d9eeZv7/Q+tS1Ozl+tGj/+/fUvM2wAQCBDQACGwBIrvkadu4aV+nj99an3Hvfde9cv8aE+rxnfdeHb7w42Q7VtNWszbABAIENAAIbACjAetidK93Xqu+67PXMbd/Xs7a+9KfWc751pev7bWnN+vrN09Pxsv61GTYACGwAQGADAGFq2ADPcOnsncl2dM361S92b8/9+NJ0+/2/4s4333+hC6+fmmyHatpq1mbYACCwDQEACGwAIIHma9i9Pes49XrVpde/9uxp34eWxyN3n/X5c29Nth88/LXo/qmlrlkPwzC4a82wAUBgAwACGwBWTx92ZVLXINf27Om1X+/c16P2Gnns513cZ/3yx9Pt2XrTwb7rxl29/Hiy/dTfAARq2mrWZtgAILABAIENAPyH7mrYa6vZAe1Y2jeduu/65PiRi2KGDQAIbAAQ2ABAbfRhk1TvNf+195n3/vlPvr8RuUfg9cdnlr2hpftjhg0ACGwAQGADQHuar2Hru+5r/Hvn2eHuv5bcv/fEIJhhAwACGwAENgBQmj7smbXXxPZds/Q3BJT07d/vTv/h2nR97Pl6z2CGDQAIbAAQ2ABAdmrYVGVtf0Ogz7ku27snk+2ji4eTbTXtqes3T+8cP8ywAUBgAwACGwD4H9SwAZ4hVNM2PmrWZtgAgMAGAIENACQ31P4Gx3EcXSaADgJnGAajYIYNAAIbABDYAIDABgCBDQAIbABAYANAI/4FsejRWfTwZ9gAAAAASUVORK5CYII=" width="123" height="41" alt="금샘탕 팬클럽"></h1>
     </div>
-    <p class="hero-sub">금샘탕과 금샘탕을 운영하시는 강다운 매니저님을 좋아하는 사람들이 모여 주접떠는 곳이에요.</p>
+    <p class="hero-sub">금샘탕과 강다운 매니저님을 좋아하는<br>사람들이 모여 주접떠는 곳이에요.</p>
 
     <!-- 온라인 목욕탕. 서버에 supabase/online.sql 이 들어가기 전에는 숨어 있다 -->
     <div class="card-wrap bath-wrap" id="bathWrap" hidden>
