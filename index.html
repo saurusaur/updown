@@ -521,12 +521,20 @@ dialog::backdrop{
 /* 채팅 : 방 바로 아래. 오간 말은 위에 쌓이고 입력창은 늘 펼쳐져 있다 */
 .say-mute{margin-top:6px;min-height:40px;padding:5px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;text-align:center;border:var(--bd);background:var(--card-2);font:400 14px/1.35 var(--font-body);word-break:keep-all;}
 .say-mute[hidden]{display:none;}.say-mute b{font-weight:400;color:#c01f1f;font-variant-numeric:tabular-nums;}.say-log:empty+.say-mute,.say-log.none+.say-mute{margin-top:0;}.say-log p[hidden]{display:none;}
+/* 남의 캐릭터를 누르면 뜨는 작은 카드 */
+.who-card{position:fixed;top:0;right:0;bottom:0;left:0;margin:auto;width:220px;height:fit-content;max-height:88vh;max-height:88svh;overflow:auto;padding:12px 14px 14px;word-break:keep-all;}
+.who-card.why{width:284px;width:min(92vw,284px);}
+.who-card h2{margin:0;padding-right:30px;font:400 18px/1.3 var(--font-head);overflow-wrap:anywhere;}.who-card p{margin:2px 0 0;font:400 13px/1.45 var(--font-body);color:var(--grey);}
+.who-card .btn{min-height:34px;padding:4px 12px;}#whoReport{margin-top:10px;}.who-card .sheet-close{top:0;right:0;width:40px;height:40px;}
+.who-card .chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 8px;}.who-card .chip{min-height:34px;padding:0 7px;font-size:14px;}
+.who-card textarea{min-height:50px!important;width:100%;}.who-card textarea+p{margin-top:6px;}.who-card .err{color:var(--red);}.who-card .err:empty{display:none;}
+.who-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;}
 /* 채팅 관리 */
 .cl-row{padding:var(--s2) 0;border-bottom:1px dashed var(--grey);display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s2);}
 .cl-row .t-meta{flex:none;}.cl-row .nick{font:500 var(--t-ui)/1.3 var(--font-body);}.cl-row p{flex:1 1 100%;margin:0;overflow-wrap:anywhere;font:400 var(--t-body)/1.45 var(--font-body);}
 .cl-row.off p{text-decoration:line-through;opacity:.6;}.cl-row .foot{margin:2px 0 0 auto;display:flex;gap:var(--s2);}.cl-row .btn,.cl-mute .btn{min-height:32px;padding:2px 10px;flex:none;white-space:nowrap;}
 .cl-mute{display:flex;align-items:center;gap:var(--s2);padding:6px 10px;border:2px solid var(--line);background:var(--card-2);}.cl-mute span{flex:1;min-width:0;word-break:keep-all;}
-.cl-lines{margin-top:var(--s2);}.cl-lines p{margin:0;overflow-wrap:anywhere;}
+.rep-why{flex:1 1 100%;overflow-wrap:anywhere;}.cl-lines{margin-top:var(--s2);}.cl-lines p{margin:0;overflow-wrap:anywhere;}
 .say-log{max-height:calc(var(--t-ui)*4.5); /* 세 줄 */ margin-top:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;font:400 var(--t-ui)/1.5 var(--font-body);}
 .say-log:empty,.say-log.none{display:none;}
 .say-log:first-child{margin-top:0;}.say-log:empty+.say-box,.say-log.none+.say-box{margin-top:0;}
@@ -712,7 +720,7 @@ dialog[open] .wb-note{animation:boardpop .2s steps(4,end);}
 .typing .fab{visibility:hidden;}
 
 /* 팝업창은 모두 흰 바탕에 검은 글씨, 낮이든 밤이든 같다. 검은 바탕에 흰 테두리는 저장됐을 때 잠깐 뜨는 알림(.toast)만 */
-.sheet,.board-pop,.wb-note{
+.sheet,.board-pop,.wb-note,.who-card{
   --ink:#0f1626;--line:#0f1626;--ink-soft:#24324d;--card:#fff;--card-2:#f4f6f3;--bg:#5ac8e0;--bg-soft:#dff3f9;
   --grey:#4e5f78;--grey-mute:#66758c;--grey-line:#b9c2d0;--yolk:#ffc90e;--red:#c81e1e;--blue:#1b7fc8;--blue-ink:#0f5fb0;--leaf-ink:#1e7a38;--plum:#c2185b;
   --bd:2px solid #0f1626;--bd-thick:3px solid #0f1626;--sh:0 0 0 transparent;--sh-sm:0 0 0 transparent;--sh-press:0 0 0 transparent;--sh-lg:0 0 0 4px rgba(0,0,0,.35);--tex:none;
@@ -1035,11 +1043,21 @@ input[type=date]{width:100%;}
 </form></dialog>
 
 <!-- 남의 캐릭터를 누르면 -->
-<dialog id="dlgWho"><div class="sheet">
+<dialog id="dlgWho"><div class="who-card">
   <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
-  <h2 id="whoName"></h2>
-  <p class="t-meta" id="whoAt"></p>
-  <div class="actions"><button class="btn btn--danger" type="button" id="whoReport">신고하기</button></div>
+  <div id="whoOne">
+    <h2 id="whoName"></h2>
+    <p id="whoAt"></p>
+    <button class="btn btn--sm" type="button" id="whoReport">신고하기</button>
+  </div>
+  <form id="whoWhy" novalidate hidden>
+    <h2 id="whyTitle">왜 신고하나요?</h2>
+    <div class="chips" id="whyCats" role="radiogroup" aria-labelledby="whyTitle"></div>
+    <textarea id="whyMemo" rows="2" maxlength="50" autocomplete="off" aria-label="덧붙일 말"></textarea>
+    <p>두 명이 신고하면 10분 동안 채팅을 쉬어요. 거짓 신고도 운영진에게 보여요.</p>
+    <p class="err" id="whyErr" role="alert"></p>
+    <div class="who-acts"><button class="btn btn--sm" type="button" data-close>취소</button><button class="btn btn--sm btn--danger" type="submit" id="whySend">신고할게요</button></div>
+  </form>
 </div></dialog>
 
 <!-- 채팅 관리. 매니저, 빵야씨, 범쨩에게만 열리고, 되는지는 서버가 한 번 더 본다 -->
@@ -1311,7 +1329,7 @@ input[type=date]{width:100%;}
 /* 업다운 목욕탕: 방과 캐릭터를 그리는 엔진.
    화면 라이브러리 없이 픽셀 버퍼에 직접 그린다. 좌표는 a(오른쪽 아래), b(왼쪽 아래), z(위).
    캐릭터 외곽선은 사장님이 그리신 두 그림을 그대로 옮긴 것이다. */
-const MASKS={"a":{"w":96,"h":71,"rows":[[30,38],[28,39],[26,40],[25,41,58,67],[24,42,56,69],[23,42,54,70],[22,43,53,71],[22,43,52,71],[21,44,51,72],[21,44,50,72],[20,44,50,72],[19,44,49,72],[19,44,49,72,83,88],[19,44,48,72,80,91],[19,44,47,72,78,92],[18,44,47,72,77,93],[18,44,46,72,76,94],[18,43,46,72,74,95],[18,43,45,72,73,96],[17,43,45,96],[17,96],[17,96],[17,96],[17,96],[17,96],[17,95],[17,95],[17,94],[16,94],[16,94],[15,93],[14,93],[13,92],[12,91],[11,91],[10,90],[9,89],[9,88],[8,87],[7,86],[6,85],[6,85],[5,85],[4,85],[4,85],[3,86],[2,87],[2,87],[2,88],[1,88],[1,88],[1,88],[0,89],[0,89],[0,89],[0,89],[0,89],[0,89],[0,89],[0,89],[0,89],[1,89],[1,89],[2,88],[3,88],[3,87],[4,87],[6,86],[7,85],[9,84],[11,83]]},"b":{"w":96,"h":96,"rows":[[32,37],[31,40],[30,42],[30,43,68,74],[30,44,66,75],[30,45,65,76],[29,46,64,77],[29,47,63,78],[30,48,63,79],[30,49,62,79],[30,50,61,80],[30,51,61,80],[7,14,30,51,60,81],[5,16,30,52,60,81],[3,18,30,52,59,82],[2,19,30,53,59,82],[2,20,30,53,59,82],[1,20,30,54,58,83],[1,21,30,54,58,83],[0,22,30,55,58,83],[0,22,31,56,58,83],[0,23,31,84],[0,23,31,84],[0,23,31,84],[0,24,31,84],[0,24,31,84],[0,25,32,84],[0,25,32,85],[1,25,32,85],[1,26,32,85],[1,26,32,85],[2,27,32,85],[2,27,32,85],[2,28,33,85],[3,28,33,85],[3,29,33,84],[3,30,33,84],[4,31,33,84],[4,84],[5,84],[5,84],[6,84],[6,84],[7,85],[7,85],[8,86],[9,87],[9,88],[10,89],[11,90],[11,91],[12,92],[13,92],[13,93],[13,93],[13,94],[12,95],[11,95],[10,95],[9,95],[9,96],[8,96],[7,96],[7,96],[6,96],[6,96],[6,96],[5,96],[5,95],[5,95],[4,95],[4,94],[4,94],[4,94],[4,93],[4,92],[4,92],[5,91],[5,90],[5,90],[5,89],[6,88],[6,87],[7,87],[7,85],[8,84],[9,83],[10,81],[11,79],[13,77],[14,74],[17,70],[20,67],[23,63],[27,58],[33,52]]}};
+const MASKS={"a":{"w":96,"h":71,"rows":[[30,38],[28,39],[26,40],[25,41,58,67],[24,42,56,69],[23,42,54,70],[22,43,53,71],[22,43,52,71],[21,44,51,72],[21,44,50,72],[20,44,50,72],[19,44,49,72],[19,44,49,72,83,88],[19,44,48,72,80,91],[19,44,47,72,78,92],[18,44,47,72,77,93],[18,44,46,72,76,94],[18,43,46,72,74,95],[18,43,45,72,73,96],[17,43,45,96],[17,96],[17,96],[17,96],[17,96],[17,96],[17,95],[17,95],[17,94],[16,94],[16,94],[15,93],[14,93],[13,92],[12,91],[11,91],[10,90],[9,89],[9,88],[8,87],[7,86],[6,85],[6,85],[5,85],[4,85],[4,85],[3,86],[2,87],[2,87],[2,88],[1,88],[1,88],[1,88],[1,89],[1,89],[1,89],[1,89],[2,89],[2,88],[3,88],[3,86],[4,85],[5,84],[6,82],[7,80],[9,78],[10,75],[13,71],[16,68],[19,64],[23,59],[29,53]]},"b":{"w":96,"h":96,"rows":[[32,37],[31,40],[30,42],[30,43,68,74],[30,44,66,75],[30,45,65,76],[29,46,64,77],[29,47,63,78],[30,48,63,79],[30,49,62,79],[30,50,61,80],[30,51,61,80],[7,14,30,51,60,81],[5,16,30,52,60,81],[3,18,30,52,59,82],[2,19,30,53,59,82],[2,20,30,53,59,82],[1,20,30,54,58,83],[1,21,30,54,58,83],[0,22,30,55,58,83],[0,22,31,56,58,83],[0,23,31,84],[0,23,31,84],[0,23,31,84],[0,24,31,84],[0,24,31,84],[0,25,32,84],[0,25,32,85],[1,25,32,85],[1,26,32,85],[1,26,32,85],[2,27,32,85],[2,27,32,85],[2,28,33,85],[3,28,33,85],[3,29,33,84],[3,30,33,84],[4,31,33,84],[4,84],[5,84],[5,84],[6,84],[6,84],[7,85],[7,85],[8,86],[9,87],[9,88],[10,89],[11,90],[11,91],[12,92],[13,92],[13,93],[13,93],[13,94],[12,95],[11,95],[10,95],[9,95],[9,96],[8,96],[7,96],[7,96],[6,96],[6,96],[6,96],[5,96],[5,95],[5,95],[4,95],[4,94],[4,94],[4,94],[4,93],[4,92],[4,92],[5,91],[5,90],[5,90],[5,89],[6,88],[6,87],[7,87],[7,85],[8,84],[9,83],[10,81],[11,79],[13,77],[14,74],[17,70],[20,67],[23,63],[27,58],[33,52]]}};
 const Bath=(()=>{
 /* ---------- 색 ---------- */
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -1916,6 +1934,8 @@ const ERR={
   REPORT_GONE:'방금 나가셔서 신고할 수 없었어요.',
   REPORT_ADMIN:'매니저님과 운영자는 신고할 수 없어요.',
   REPORT_AGAIN:'이미 신고하셨어요. 운영진이 확인할게요.',
+  REPORT_WHY:'어떤 일인지 한 줄만 적어주세요.',
+  REPORT_LONG:'덧붙일 말은 쉰 자까지예요.',
   REPORT_MANY:'신고는 한 시간에 다섯 번까지예요. 급하면 운영진에게 알려주세요.',
   NO_SERVER:'이 기기에만 저장되는 모드에서는 안 되는 기능이에요.',
 };
@@ -2037,7 +2057,10 @@ const ApiSupabase={
     return await SB.rpc('fc_bath',{p_rev:rev||null});
   },
   say(t){ return SB.rpc('fc_say',{p_token:this.token,p_body:t}); },
-  chatReport(key){ return SB.rpc('fc_chat_report',{p_token:this.token,p_key:key}); },
+  async chatReport(key,why){
+    try{ return await SB.rpc('fc_chat_report',{p_token:this.token,p_key:key,p_why:why}); }
+    catch(e){ if(e.status!==404) throw e; return SB.rpc('fc_chat_report',{p_token:this.token,p_key:key}); }   /* 까닭을 아직 안 받는 서버 */
+  },
   chatLog(){ return SB.rpc('fc_chat_log',{p_token:this.token}); },
   chatHide(id,on){ return SB.rpc('fc_chat_hide',{p_token:this.token,p_id:id,p_hide:on}); },
   chatUnmute(id){ return SB.rpc('fc_chat_unmute',{p_token:this.token,p_member_id:id}); },
@@ -3644,7 +3667,8 @@ function startOnline(){
     $('#bathRoom').addEventListener('keydown',keyBath);
     /* 폰에서 치던 중에 방이나 보내기를 눌러도 키보드가 안 닫힌다 */
     for(const q of ['#bathRoom','#saySend']) $(q).addEventListener('mousedown',e=>{ if(Kb.say) e.preventDefault(); });
-    $('#charBtn').addEventListener('click',openChar); $('#chatBtn').addEventListener('click',openChats); $('#whoReport').addEventListener('click',reportWho);
+    $('#charBtn').addEventListener('click',openChar); $('#chatBtn').addEventListener('click',openChats); $('#whoReport').addEventListener('click',reportWho); $('#whoWhy').addEventListener('submit',sendWhy);
+    $('#dlgWho').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });
     $('#sayIn').addEventListener('keydown',e=>{ if(e.key==='Escape') e.target.blur();
       else if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); sayBath(); } });
     $('#sayIn').addEventListener('beforeinput',e=>{ if(/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&e.cancelable){ e.preventDefault(); sayBath(); } });
@@ -4007,13 +4031,25 @@ async function sayBath(){
 }
 
 /* 신고 : 남의 캐릭터를 누르면 뜬다. 두 명이 10분 안에 신고하면 서버가 그 사람의 채팅을 10분 쉬게 한다 */
-function openWho(c){ $('#whoName').textContent=c.name; $('#whoAt').textContent='지금 '+Bath.at(c.a,c.b).name+'에 있어요.'; $('#dlgWho').dataset.key=c.key; $('#dlgWho').showModal(); }
-async function reportWho(){
-  const d=$('#dlgWho'), key=d.dataset.key, name=$('#whoName').textContent; d.close();
-  if(!await needFull()) return;
-  if(!await confirmBox('신고하기 — 확인',name+'님을 신고할까요?\n두 분 이상이 신고하면 그분은 10분 동안 채팅을 쉬게 돼요.\n누가 신고했는지는 운영진만 봐요.','네, 신고할게요','취소')) return;
-  try{ await Api.chatReport(key); toast('신고 접수됐어요. 운영진이 확인할게요.','good'); }
-  catch(e){ toast(errMsg(e),'bad'); }
+function openWho(c){
+  $('#whoName').textContent=c.name; $('#whoAt').textContent='지금 '+Bath.at(c.a,c.b).name+'에 있어요.'; $('#dlgWho').dataset.key=c.key; whoStep(false); $('#dlgWho').showModal();
+}
+/** 작은 카드의 두 화면. 누구인지, 그리고 왜 신고하는지 */
+const WHY=['욕설이나 비방','도배','불쾌한 말','기타']; let whyPick='';
+function whoStep(why){ $('#whoOne').hidden=why; $('#whoWhy').hidden=!why; $('#dlgWho .who-card').classList.toggle('why',why); if(why){ $('#whyMemo').value=''; $('#whyErr').textContent=''; whySet(''); } }
+function whySet(v){
+  whyPick=v; const box=$('#whyCats'); if(!box.children.length) WHY.forEach(x=>{ const b=el('button','chip',x); b.type='button'; b.setAttribute('role','radio'); b.addEventListener('click',()=>whySet(x)); box.append(b); });
+  [...box.children].forEach(b=>b.setAttribute('aria-checked',String(b.textContent===v))); $('#whySend').disabled=!v; $('#whyErr').textContent='';
+  $('#whyMemo').placeholder=v==='기타'?'어떤 일인지 한 줄 적어주세요':'덧붙일 말 (안 적어도 돼요)';
+}
+async function reportWho(){ if(!await needFull()){ $('#dlgWho').close(); return; } whoStep(true); }
+async function sendWhy(e){
+  e.preventDefault(); if(!whyPick||sendWhy.busy) return; const memo=$('#whyMemo').value.replace(/\s+/g,' ').trim();
+  if(whyPick==='기타'&&!memo){ $('#whyErr').textContent='어떤 일인지 한 줄만 적어주세요.'; $('#whyMemo').focus(); return; }
+  sendWhy.busy=true;
+  try{ await Api.chatReport($('#dlgWho').dataset.key,whyPick+(memo?' · '+memo:'')); $('#dlgWho').close(); toast('신고 접수됐어요. 운영진이 확인할게요.','good'); }
+  catch(x){ $('#dlgWho').close(); toast(errMsg(x),'bad'); }
+  finally{ sendWhy.busy=false; }
 }
 
 /* 채팅 관리 : 매니저, 빵야씨, 범쨩만. 하루치 채팅을 보고 가리거나 차단한다 */
@@ -4062,6 +4098,7 @@ function chatReportCard(r){
   a.append(el('span','badge badge--admin','채팅'),el('span','t-meta',ago(at(r.createdAt))+' · 신고한 사람 '+r.nick));
   b.append(el('span','t-meta','신고된 사람'),el('span','nick',r.authorNick)); if(r.authorWarnings) b.append(el('span','badge','경고 '+r.authorWarnings+'/3'));
   if(r.mutedLeft) b.append(el('span','badge badge--admin','채팅 쉬는 중 · '+minLeft(r.mutedLeft))); if(r.authorBannedUntil) b.append(el('span','badge badge--admin','차단 '+banLeft(at(r.authorBannedUntil))));
+  if(r.reason) b.append(el('span','rep-why','까닭: '+r.reason));
   if(r.lines.length) for(const l of r.lines){ const p=el('p'); p.append(el('span','t-meta',clock(l.at)+' '),l.body); q.append(p); } else q.append(el('span','t-meta','신고된 때 남아 있던 채팅이 없어요.'));
   foot.style.marginTop='var(--s3)';
   if(r.mutedLeft) foot.append(smallBtn('채팅 풀기',()=>unmute(r.authorId,r.authorNick,openReports)));
@@ -4659,7 +4696,7 @@ async function boot(){
   let mode=await Api.init();
 
   $('#modeNote').textContent =
-    mode==='supabase' ? '여기 쓴 글은 이 주소를 여는 모든 사람에게 보여요.'
+    mode==='supabase' ? '여기 쓴 글은 이 페이지를 방문하는 모든 사람에게 보여요.'
   : mode==='db'       ? '여기 쓴 글은 이 페이지를 여는 모든 사람에게 보여요.'
   :                     '지금은 이 기기에만 저장되는 모드예요. 쓰신 글은 다른 사람에게 안 보입니다.';
 

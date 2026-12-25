@@ -337,16 +337,18 @@ create table if not exists fc_chat_reports (
   lines       json        not null default '[]',   -- 신고한 때 그 사람이 마지막으로 한 말 다섯 줄
   created_at  timestamptz not null default now()
 );
+alter table fc_chat_reports add column if not exists reason text not null default '';   -- 고른 까닭과 한 줄. 운영자만 본다
 create index if not exists fc_chat_reports_target on fc_chat_reports (target_id, created_at);
 create index if not exists fc_chat_reports_reporter on fc_chat_reports (reporter_id, created_at);
 alter table fc_mutes enable row level security;
 alter table fc_chat_reports enable row level security;
 revoke all on fc_mutes, fc_chat_reports from anon, authenticated;
 
-create or replace function fc_chat_report(p_token uuid, p_key text)
+drop function if exists fc_chat_report(uuid, text);   -- 까닭을 안 받던 것
+create or replace function fc_chat_report(p_token uuid, p_key text, p_why text default null)
 returns void language plpgsql security definer
 set search_path = public, extensions as $$
-declare v fc_members; o fc_members; since timestamptz;
+declare v fc_members; o fc_members; since timestamptz; w text;
 begin
   v := fc_auth(p_token);
   if v.greeted_at is null then raise exception 'NEED_GREET'; end if;
@@ -356,6 +358,9 @@ begin
   then raise exception 'REPORT_GONE'; end if;
   if o.id = v.id then raise exception 'NOT_YOURSELF'; end if;
   if o.is_admin then raise exception 'REPORT_ADMIN'; end if;
+  w := btrim(regexp_replace(coalesce(p_why, ''), '[[:space:][:cntrl:]]+', ' ', 'g'));
+  if w = '기타' then raise exception 'REPORT_WHY'; end if;   -- 기타면 한 줄을 적어야 한다
+  if char_length(w) > 70 then raise exception 'REPORT_LONG'; end if;
   -- 둘이 동시에 눌러도 한 명씩 센다
   perform pg_advisory_xact_lock(hashtext('fc_chat_reporter'), v.id::int);
   perform pg_advisory_xact_lock(hashtext('fc_chat_target'), o.id::int);
@@ -363,8 +368,8 @@ begin
                 and created_at > clock_timestamp() - interval '10 minutes') then raise exception 'REPORT_AGAIN'; end if;
   if (select count(*) from fc_chat_reports where reporter_id = v.id and created_at > clock_timestamp() - interval '1 hour') >= 5
   then raise exception 'REPORT_MANY'; end if;
-  insert into fc_chat_reports (reporter_id, target_id, lines, created_at)
-  values (v.id, o.id, (select coalesce(json_agg(json_build_object('body', q.body,
+  insert into fc_chat_reports (reporter_id, target_id, reason, lines, created_at)
+  values (v.id, o.id, w, (select coalesce(json_agg(json_build_object('body', q.body,
             'at', (extract(epoch from q.created_at) * 1000)::bigint) order by q.id), '[]'::json)
           from (select id, body, created_at from fc_chats where member_id = o.id order by id desc limit 5) q), clock_timestamp());
   -- 이미 쉬는 중이면 적어두기만 한다
@@ -432,7 +437,7 @@ begin
   perform fc_need_chat_admin(p_token);
   delete from fc_chat_reports where created_at < now() - interval '30 days';
   return (select coalesce(json_agg(json_build_object('id', t.id, 'chat', true, 'createdAt', t.created_at, 'nick', r.nick,
-      'authorId', o.id, 'authorNick', o.nick, 'lines', t.lines,
+      'authorId', o.id, 'authorNick', o.nick, 'reason', t.reason, 'lines', t.lines,
       'authorBannedUntil', case when o.banned_until > now() then o.banned_until end,
       'authorWarnings', (select count(*) from fc_warnings w where w.member_id = o.id),
       'mutedLeft', (select ceil(extract(epoch from u.until - now()) * 1000)::bigint from fc_mutes u where u.member_id = o.id and u.until > now()))
@@ -563,7 +568,7 @@ grant execute on function fc_board_pin(uuid,text,bigint,boolean) to anon, authen
 grant execute on function fc_board_rules(uuid,text) to anon, authenticated;
 grant execute on function fc_bath(uuid,real,real,text) to anon, authenticated;
 grant execute on function fc_say(uuid,text) to anon, authenticated;
-grant execute on function fc_chat_report(uuid,text), fc_chat_log(uuid), fc_chat_hide(uuid,bigint,boolean), fc_chat_unmute(uuid,bigint),
+grant execute on function fc_chat_report(uuid,text,text), fc_chat_log(uuid), fc_chat_hide(uuid,bigint,boolean), fc_chat_unmute(uuid,bigint),
   fc_chat_reported(uuid), fc_chat_report_done(uuid,bigint) to anon, authenticated;
 grant execute on function fc_leave(uuid) to anon, authenticated;
 grant execute on function fc_set_color(uuid,text) to anon, authenticated;
