@@ -522,13 +522,19 @@ dialog::backdrop{
 .say-mute{margin-top:6px;min-height:40px;padding:5px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;text-align:center;border:var(--bd);background:var(--card-2);font:400 14px/1.35 var(--font-body);word-break:keep-all;}
 .say-mute[hidden]{display:none;}.say-mute b{font-weight:400;color:#c01f1f;font-variant-numeric:tabular-nums;}.say-log:empty+.say-mute,.say-log.none+.say-mute{margin-top:0;}.say-log p[hidden]{display:none;}
 /* 남의 캐릭터를 누르면 뜨는 작은 카드 */
-.who-card{position:fixed;top:0;right:0;bottom:0;left:0;margin:auto;width:220px;height:fit-content;max-height:88vh;max-height:88svh;overflow:auto;padding:12px 14px 14px;word-break:keep-all;}
+.who-card{position:fixed;top:0;right:0;bottom:0;left:0;margin:auto;width:208px;height:fit-content;max-height:88vh;max-height:88svh;overflow:auto;padding:12px 14px 14px;word-break:keep-all;}
 .who-card.why{width:284px;width:min(92vw,284px);}
-.who-card h2{margin:0;padding-right:30px;font:400 18px/1.3 var(--font-head);overflow-wrap:anywhere;}.who-card p{margin:2px 0 0;font:400 13px/1.45 var(--font-body);color:var(--grey);}
-.who-card .btn{min-height:34px;padding:4px 12px;}#whoReport{margin-top:10px;}.who-card .sheet-close{top:0;right:0;width:40px;height:40px;}
-.who-card .chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 8px;}.who-card .chip{min-height:34px;padding:0 7px;font-size:14px;}
+.who-card h2{margin:0;padding-right:26px;font:400 18px/1.3 var(--font-head);overflow-wrap:anywhere;}.who-card h3{margin:2px 0 0;font:400 18px/1.3 var(--font-head);}.who-card h3[hidden]{display:none;}.who-card.why h2{font-size:13px;color:var(--grey);}.who-card p{margin:2px 0 0;font:400 13px/1.45 var(--font-body);color:var(--grey);}
+.who-top{display:flex;align-items:center;gap:10px;}.who-top>div{flex:1;min-width:0;}#whoPic{flex:none;display:block;width:54px;height:54px;image-rendering:pixelated;}
+/* 눈에는 작고 누르는 자리는 넉넉한 단추 */
+.tap{border:0;background:transparent;padding:5px 3px;line-height:0;cursor:pointer;}.tap .btn,.tap .chip{display:inline-flex;align-items:center;min-height:27px;padding:1.6px 9px 0;font:400 13px/1 var(--font-body);white-space:nowrap;}.tap .chip{padding-inline:7px;}
+.tap:focus-visible{outline:none;}.tap:focus-visible .btn,.tap:focus-visible .chip{outline:2px solid #1c4fb8;outline-offset:-4px;}.tap[disabled]{cursor:not-allowed;}.tap[disabled] .btn{opacity:.5;}
+.tap[aria-checked="true"] .chip{background:#d42121;color:#fff;}
+#whoReport{margin:1px 0 0 -3px;}.who-card .sheet-close{top:0;right:0;width:40px;height:40px;}
+.who-card .chips{display:flex;flex-wrap:wrap;gap:0;margin:5px -3px 3px;}
 .who-card textarea{min-height:50px!important;width:100%;}.who-card textarea+p{margin-top:6px;}.who-card .err{color:var(--red);}.who-card .err:empty{display:none;}
-.who-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;}
+.who-acts{display:flex;justify-content:flex-end;margin:5px -3px -5px;}
+#greetMore{align-self:flex-start;margin-top:var(--s2);}#greetMore[hidden],#greetFields .field[hidden]{display:none;}
 /* 채팅 관리 */
 .cl-row{padding:var(--s2) 0;border-bottom:1px dashed var(--grey);display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s2);}
 .cl-row .t-meta{flex:none;}.cl-row .nick{font:500 var(--t-ui)/1.3 var(--font-body);}.cl-row p{flex:1 1 100%;margin:0;overflow-wrap:anywhere;font:400 var(--t-body)/1.45 var(--font-body);}
@@ -837,7 +843,7 @@ input[type=date]{width:100%;}
       <div class="card bath">
         <div class="bath-head" aria-hidden="true"></div>
         <div class="bath-stage" id="bathStage">
-          <canvas id="bathRoom" width="369" height="263" role="application" tabindex="0" aria-label="온라인 목욕탕"></canvas>
+          <canvas id="bathRoom" width="369" height="263" role="application" tabindex="0" aria-label="온라인 금샘탕"></canvas>
           <button class="board-btn" type="button" id="boardBtn" aria-label="게시판 열기"></button>
           <span class="board-new" id="boardNew" aria-hidden="true" hidden>NEW</span>
           <p class="bath-note" id="bathNote" role="status"></p>
@@ -993,7 +999,8 @@ input[type=date]{width:100%;}
 <dialog id="dlgNick"><form method="dialog" class="sheet">
   <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
   <h2>이름표 달기</h2>
-  <p class="t-meta">구경은 이름표 없이도 되지만, 공감이나 주접은 이름이 있어야 해요.<br>
+  <p class="t-meta" id="nickChat" hidden>채팅하려면 이름표가 필요해요. 처음 보는 이름이면 새로 만들고, 쓰시던 이름이면 비번으로 들어와요.</p>
+  <p class="t-meta" id="nickLead">구경은 이름표 없이도 되지만, 공감이나 주접은 이름이 있어야 해요.<br>
      처음 보는 이름이면 새로 만들고, 쓰시던 이름이면 비번으로 들어옵니다.</p>
   <div class="body">
     <div class="field">
@@ -1017,7 +1024,7 @@ input[type=date]{width:100%;}
     <span class="field-label" id="nickColorL">최애 컬러</span>
     <div class="swatches" id="nickColors" role="radiogroup" aria-labelledby="nickColorL"></div>
     <span class="hint" id="nickColorNote"></span>
-    <span class="hint">이름표를 달고 페이지를 보는 동안에는 온라인 목욕탕에 이름이 보여요.</span>
+    <span class="hint">이름표를 달고 페이지를 보는 동안에는 온라인 금샘탕에 이름이 보여요.</span>
   </div>
   <div class="actions">
     <button class="btn" value="cancel" type="submit">그냥 구경할래요</button>
@@ -1045,18 +1052,16 @@ input[type=date]{width:100%;}
 <!-- 남의 캐릭터를 누르면 -->
 <dialog id="dlgWho"><div class="who-card">
   <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
-  <div id="whoOne">
-    <h2 id="whoName"></h2>
-    <p id="whoAt"></p>
-    <button class="btn btn--sm" type="button" id="whoReport">신고하기</button>
+  <div class="who-top">
+    <canvas id="whoPic" width="54" height="54" aria-hidden="true"></canvas>
+    <div><h2 id="whoName"></h2><div id="whoOne"><button class="tap" type="button" id="whoReport"><span class="btn">신고하기</span></button></div><h3 id="whyTitle" hidden>왜 신고하나요?</h3></div>
   </div>
   <form id="whoWhy" novalidate hidden>
-    <h2 id="whyTitle">왜 신고하나요?</h2>
     <div class="chips" id="whyCats" role="radiogroup" aria-labelledby="whyTitle"></div>
     <textarea id="whyMemo" rows="2" maxlength="50" autocomplete="off" aria-label="덧붙일 말"></textarea>
     <p>두 명이 신고하면 10분 동안 채팅을 쉬어요. 거짓 신고도 운영진에게 보여요.</p>
     <p class="err" id="whyErr" role="alert"></p>
-    <div class="who-acts"><button class="btn btn--sm" type="button" data-close>취소</button><button class="btn btn--sm btn--danger" type="submit" id="whySend">신고할게요</button></div>
+    <div class="who-acts"><button class="tap" type="button" data-close><span class="btn">취소</span></button><button class="tap" type="submit" id="whySend"><span class="btn btn--danger">신고할게요</span></button></div>
   </form>
 </div></dialog>
 
@@ -1186,10 +1191,12 @@ input[type=date]{width:100%;}
 
 <dialog id="dlgGreet"><form method="dialog" class="sheet">
   <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
-  <h2>인사해요</h2>
-  <p class="t-meta">한 줄씩만 남겨주시면 돼요. 잘 쓰실 필요 없습니다.<br>
+  <h2 id="greetTitle">인사해요</h2>
+  <p class="t-meta" id="greetChat" hidden>간단히 인사만 남기면 바로 채팅할 수 있어요.</p>
+  <p class="t-meta" id="greetLead">한 줄씩만 남겨주시면 돼요. 잘 쓰실 필요 없습니다.<br>
      이것만 쓰시면 바로 주접을 쓰실 수 있어요.</p>
   <div class="body" id="greetFields"></div>
+  <button class="btn btn--sm btn--ghost" type="button" id="greetMore" hidden>더 적기 (선택)</button>
   <div class="actions">
     <button class="btn" value="cancel" type="submit">나중에</button>
     <button class="btn btn--primary" value="ok" type="submit" id="greetOk">인사 남기기</button>
@@ -1642,7 +1649,7 @@ function sprite(buf,W,H,o,depth){
  if(blink){ for(const e of EYES[o.type]){ const [cx,cy]=map(e[0],e[1]); const r=Math.max(1.6,e[2]*w); for(let x=Math.round(cx-r);x<cx+r;x++) for(let t=0;t<(big?thick:1);t++) set(x,Math.round(cy)+t,lum(base)>.8||!dark?pup:white); } }
  else if(o.wow||hk>=.5) moodEyes(o.wow?1:.4+1.2*(hk-.5));
  else if(o.w<23){ for(const e of EYES[o.type]){ const [cx,cy]=map(e[0],e[1]); const X=Math.round(cx-1.5), Y=Math.round(cy-2), g=o.type==='b'?1:0; for(let y=0;y<4+g;y++) for(let x=0;x<3;x++) set(X+x,Y+y-g,white); for(let y=1;y<3+g;y++) set(X+1,Y+y-g,pup); } }
- else if(o.type==='a'){ for(const e of EYES.a) ell(e[0],e[1],e[2],e[3],white,lum(base)>.8?(big?thick:1):0); for(const e of EYES.a) ell(e[4]+(o.look||0),e[5],.034,.041,big?pup:pup); }
+ else if(o.type==='a'){ for(const e of EYES.a) ell(e[0],e[1],e[2],e[3],white,lum(base)>.8?(big?thick:1):0); for(const e of EYES.a){ if(big||o.w<=30){ ell(e[4]+(o.look||0),e[5],.034,.041,pup); continue; } const [cx,cy]=map(e[4]+(o.look||0),e[5]), X=Math.round(cx-1), Y=Math.round(cy-1.5); for(let y=0;y<3;y++) for(let x=0;x<2;x++) set(X+x,Y+y,pup); } }
  else { for(const e of EYES.b) ell(e[0],e[1],e[2],e[3],white,big?thick:1); for(const e of EYES.b){ ell(e[4]-.014,e[5]+.02,.052,.074,pup); if(big||o.w>24){ const [cx,cy]=map(e[4]+.006,e[5]-.012); const r=big?Math.round(o.w*.024):0; for(let y=-r;y<=r;y++) for(let x=-r;x<=r;x++) if(x*x+y*y<=r*r+.5) set(Math.round(cx-.5)+x,Math.round(cy-.5)+y,white); } } }
  /* 땀방울 : 원본의 J 모양 */
  const sweat=o.sweat==null?4:o.sweat; const dc=lum(base)>.8?([120,170,215]):(hi2);
@@ -1666,7 +1673,7 @@ function frame(R,out,chars,t,still){
   const tt=still?0:t; 
   const g=Math.sin(a*3.3+tt*1.1+Math.sin(b*2+tt))+Math.sin(b*4.1-tt*1.4+a); if(g>1.42){ const o=i*4, w=mix(c,[255,255,255],g>1.75?.75:.35); out[o]=w[0];out[o+1]=w[1];out[o+2]=w[2]; } }
  const list=chars.slice().sort((p,q)=>(p.a+p.b)-(q.a+q.b)), pos=[];
- const cw=c=>(c.w||S*1.95)*(c.owner?1.12:1);
+ const cw=c=>(c.w||S*1.95)*(c.owner?1.2:1);
  for(const c of list){ const p=pose(c,t,still), w=cw(c), wat=c.kind==='w'&&!c.fly; const x=R.X(c.a,c.b), gy=R.Y(c.a,c.b,c.z); const sink=wat?w*.2:0, up=(p.up*(wat?.45:1)+(c.lift||0))*Hz; const y=gy+sink-up;
   /* 바닥 그림자 / 물 동그라미 */
   const rx=w*.5, ry=w*.2, d0=c.a+c.b; for(let yy=Math.floor(gy-ry-1);yy<=gy+ry+1;yy++) for(let xx=Math.floor(x-rx-2);xx<=x+rx+2;xx++){ if(xx<0||yy<0||xx>=W||yy>=H) continue; const i=yy*W+xx, q=((xx+.5-x)/rx)**2+((yy+.5-gy)/ry)**2; if(depth[i]>d0+(yy-gy)*2/S+.35) continue; const o=i*4;
@@ -2398,9 +2405,9 @@ const RULES=[
   ['이상하면 신고, 판단은 운영진이','신고 버튼 한 번이면 운영진이 보고 숨기거나 지웁니다. 직접 맞붙지 마시고 그냥 눌러주세요.'],
 ];
 const GREET_Q=[
-  {k:'q1',label:'매니저님께 처음 반한 순간은 언제예요?',hint:'입덕 계기. 거창할 필요 없어요.',req:true,
+  {k:'q1',label:'금샘탕이나 매니저님께 처음 반한 순간은 언제예요?',hint:'입덕 계기. 거창할 필요 없어요.',req:true,
    ph:'수건 건네주시는 손이 따뜻해서요. 그날로 끝났습니다.'},
-  {k:'q2',label:'매니저님의 어디가 제일 좋아요?',hint:'최애 포인트 하나만.',req:true,
+  {k:'q2',label:'금샘탕이나 매니저님의 어디가 제일 좋아요?',hint:'최애 포인트 하나만.',req:true,
    ph:'탕 온도 물어보면 1도 단위로 알려주시는 그 프로 정신..'},
   {k:'q3',label:'여기서 뭘 하고 싶으세요?',hint:'활동 포부. 비워두셔도 됩니다.',req:false,
    ph:'매일 출석해서 주접 한 줄씩. 100일 채우는 게 목표예요'},
@@ -2808,7 +2815,7 @@ function renderMe(){
   $('#manageBtn').hidden=!canKeep(); $('#noticeBtn').hidden=canKeep();
   renderMyStats(); syncOnline();
 }
-function renderAll(){ renderNotice();renderPosts();renderGreetings();renderQuestions();
+function renderAll(){ greetGate(); renderNotice();renderPosts();renderGreetings();renderQuestions();
   renderQAlarm();renderLinks();renderStats();renderMe(); }
 
 /* 지금 어딘가에 타이핑 중인가.
@@ -2836,9 +2843,9 @@ document.addEventListener('focusout',()=>{
 });
 
 /* --- 신원 확보 --------------------------------------------------- */
-async function needNick(){
+async function needNick(chat){
   if(Me.row) return true;
-  toast(GATE.guest); return await openNick();
+  if(!chat) toast(GATE.guest); return await openNick(chat);
 }
 /** 차단 중이면 다른 안내보다 이게 먼저다. */
 function banBlocked(){
@@ -2846,12 +2853,12 @@ function banBlocked(){
   toast(ERR.BANNED+' ('+banLeft(Me.row.bannedUntil)+')','bad');
   return true;
 }
-async function needFull(gateMsg){
-  if(!await needNick()) return false;
+async function needFull(gateMsg,chat){
+  if(!await needNick(chat)) return false;
   if(banBlocked()) return false;
   if(Me.can('post')) return true;
-  toast(gateMsg||GATE.member);
-  return await openGreet();
+  if(!chat) toast(gateMsg||GATE.member);
+  return await openGreet(chat);
 }
 /** Supabase 는 폴링이라 쓰기 직후 한 번 당겨온다. 문서 저장소는 watch 가 한다. */
 async function reload(){ if(Api.mode==='supabase'){ try{ await Api.refresh(); renderAll(); }catch(e){} } }
@@ -2865,7 +2872,8 @@ function eightHint(){
   $('#pinHint').textContent=eight?v.nick+'님 비밀번호는 8자리예요. 들어가기를 누르시면 8자리를 넣는 창이 떠요.'
     :raw==='빵야'?'운영자 빵야씨시면 이름을 빵야씨로 적어주세요. 비밀번호는 8자리예요.':PIN_HINT;
 }
-function openNick(){
+function openNick(chat){
+  chat=chat===true; $('#nickChat').hidden=!chat; $('#nickLead').hidden=chat;
   return new Promise(res=>{
     const d=$('#dlgNick'), inp=$('#nickIn'), pin=$('#pinIn'), err=$('#nickErr');
     inp.value=''; pin.value=''; err.textContent=''; drawFirstColor(); d.returnValue=''; inp.oninput=eightHint; eightHint();
@@ -2990,25 +2998,30 @@ function buildGreetFields(prev){
     if(prev&&prev[q.k]) f.querySelector('textarea').value=prev[q.k];
   });
 }
-function openGreet(){
+function openGreet(chat){
+  chat=chat===true;
   return new Promise(async res=>{
     if(!Me.row){ const ok=await needNick(); if(!ok) return res(false); }
     if(banBlocked()) return res(false);
     const mine=DB.greetings.find(g=>g.nickKey===Me.key);
     buildGreetFields(mine&&mine.answers);
+    $('#greetTitle').textContent=chat?'인사하고 채팅하기':'인사해요'; $('#greetOk').textContent=chat?'인사 남기고 채팅하기':'인사 남기기';
+    $('#greetLead').hidden=chat; $('#greetChat').hidden=$('#greetMore').hidden=!chat;
+    const more=$$('#greetFields .field').slice(2); more.forEach(f=>{ f.hidden=chat; });
+    $('#greetMore').onclick=()=>{ more.forEach(f=>{ f.hidden=false; }); $('#greetMore').hidden=true; more[0].querySelector('textarea').focus(); };
     const d=$('#dlgGreet');
     d.onclose=async()=>{
       if(d.returnValue!=='ok') return res(false);
       const ans={};
       GREET_Q.forEach(q=>{ans[q.k]=$('#g_'+q.k).value.trim();});
       if(ans.q1.length<5||ans.q2.length<5){
-        toast('앞의 두 개만 채워주시면 돼요. 정말 두 줄이면 끝나요.','bad');
+        toast(chat?'두 칸 다 다섯 글자 이상 적어주시면 돼요.':'앞의 두 개만 채워주시면 돼요. 정말 두 줄이면 끝나요.','bad');
         setTimeout(()=>d.showModal(),0); return;
       }
       const first=!Me.row.greetedAt;
       try{ await Api.greet(ans); }
       catch(ex){ toast(errMsg(ex),'bad'); setTimeout(()=>d.showModal(),0); return; }
-      toast(first?'정식 입덕 완료! 이제 마음껏 주접 떠셔도 됩니다.':'인사 고쳤어요.','good');
+      toast(chat?'인사 완료! 이제 채팅할 수 있어요.':first?'정식 입덕 완료! 이제 마음껏 주접 떠셔도 됩니다.':'인사 고쳤어요.','good');
       await reload(); renderAll(); res(true);
     };
     d.showModal();
@@ -3669,7 +3682,10 @@ function startOnline(){
     for(const q of ['#bathRoom','#saySend']) $(q).addEventListener('mousedown',e=>{ if(Kb.say) e.preventDefault(); });
     $('#charBtn').addEventListener('click',openChar); $('#chatBtn').addEventListener('click',openChats); $('#whoReport').addEventListener('click',reportWho); $('#whoWhy').addEventListener('submit',sendWhy);
     $('#dlgWho').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });
-    $('#sayIn').addEventListener('keydown',e=>{ if(e.key==='Escape') e.target.blur();
+    $('#sayIn').addEventListener('mousedown',e=>{ if(e.target.readOnly) e.preventDefault(); });
+    $('#sayIn').addEventListener('click',e=>{ if(e.target.readOnly) greetFirst(); });
+    $('#sayIn').addEventListener('keydown',e=>{ if(e.target.readOnly&&(e.key==='Enter'||e.key.length===1)&&!e.ctrlKey&&!e.metaKey){ e.preventDefault(); greetFirst(); return; }
+      if(e.key==='Escape') e.target.blur();
       else if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); sayBath(); } });
     $('#sayIn').addEventListener('beforeinput',e=>{ if(/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&e.cancelable){ e.preventDefault(); sayBath(); } });
     $('#sayIn').addEventListener('input',e=>{ const b=e.target, nl=/[\r\n]/.test(b.value);   /* 줄바꿈은 안 남긴다. 폰 키보드의 보내기가 줄바꿈으로 오기도 한다 */
@@ -3841,7 +3857,7 @@ function drawBathText(){
   $('#bathNote').textContent=Online.fails>=3?'연결이 끊겼어요. 다시 부르는 중이에요.'
     :Me.row&&!myRow()?'지금은 탕 밖에 계세요.':'';
   const by=new Map(); for(const r of rows){ const k=Bath.at(...Bath.settle(+r.a,+r.b)).name; by.set(k,[...(by.get(k)||[]),r.nick]); }
-  $('#bathRoom').setAttribute('aria-label','온라인 목욕탕. '+$('#bathTitle').textContent.replace('\n',' ')+'. '+[...by].map(([k,who])=>k+': '+who.join(', ')+'. ').join('')+'방향키로도 움직일 수 있어요.');
+  $('#bathRoom').setAttribute('aria-label','온라인 금샘탕. '+$('#bathTitle').textContent.replace('\n',' ')+'. '+[...by].map(([k,who])=>k+': '+who.join(', ')+'. ').join('')+'방향키로도 움직일 수 있어요.');
 }
 /** 이름은 캔버스가 아니라 글자로 올린다. 겹치면 조금씩 올려보고, 그래도 겹치면 뺀다.
     빠진 이름은 아래 목록에 있고, 캐릭터를 누르면 그 이름이 먼저 나온다. */
@@ -3853,7 +3869,7 @@ function drawNames(){
   box.textContent='';
   const rank=c=>c.key===Online.front?3:c.me?2:c.owner?1:0;
   [...Online.chars.values()].sort((p,q)=>rank(q)-rank(p)||(q.a+q.b)-(p.a+p.b)).forEach(c=>{
-    const tw=g.measureText(c.name).width+(c.me?10:5), head=S*1.95*(c.owner?1.12:1)*((c.type==='b'?1:.74)-(c.kind==='w'?.2:0))+(c.go?c.lift*R.Hz*.6:0);
+    const tw=g.measureText(c.name).width+(c.me?10:5), head=S*1.95*(c.owner?1.2:1)*((c.type==='b'?1:.74)-(c.kind==='w'?.2:0))+(c.go?c.lift*R.Hz*.6:0);
     const x=Math.max(2,Math.min(w-tw-2,R.X(c.a,c.b)*k-tw/2)), y0=(R.Y(c.a,c.b,c.z)-head)*k-lh-1;
     for(const d of [0,.4,.8,1.2,1.6]){
       const y=y0-d*lh; if(y<1) break;
@@ -3869,7 +3885,7 @@ function drawNames(){
     const c=Online.chars.get(key); if(!c) return;
     const e=el('span','say',m.body); e.style.cssText=`font-size:${fs+1}px;line-height:${fs+4}px;max-width:${Math.round(w*.5)}px`; box.append(e);
     const bw=e.offsetWidth, bh=e.offsetHeight, cx=R.X(c.a,c.b)*k;
-    const top=(R.Y(c.a,c.b,c.z)-S*1.95*(c.owner?1.12:1)*(c.type==='b'?1:.74))*k-lh-7-bh;
+    const top=(R.Y(c.a,c.b,c.z)-S*1.95*(c.owner?1.2:1)*(c.type==='b'?1:.74))*k-lh-7-bh;
     const x=Math.max(3,Math.min(w-bw-3,cx-bw/2)), y=Math.max(3,top);
     e.style.left=Math.round(x)+'px'; e.style.top=Math.round(y)+'px';
     e.style.setProperty('--tail',Math.max(8,Math.min(bw-10,cx-x))+'px');
@@ -3915,7 +3931,7 @@ function tapBath(e){
   const box=e.currentTarget.getBoundingClientRect(), S=R.S;
   const x=(e.clientX-box.left)/box.width*R.W, y=(e.clientY-box.top)/box.height*R.H;
   const hit=[...Online.chars.values()].sort((p,q)=>(q.a+q.b)-(p.a+p.b)).find(c=>
-    Math.abs(R.X(c.a,c.b)-x)<S*.7&&y<R.Y(c.a,c.b,c.z)+1&&y>R.Y(c.a,c.b,c.z)-S*1.5);
+    Math.abs(R.X(c.a,c.b)-x)<S*(c.owner?.85:.7)&&y<R.Y(c.a,c.b,c.z)+1&&y>R.Y(c.a,c.b,c.z)-S*1.5);
   if(hit){ hit.jump=bathNow(); Online.front=hit.key; drawNames();
     if(Me.can('moderate')&&!hit.me) openMember(hit.key);   /* 운영자에게만 회원 정보가 뜬다 */
     else if(!hit.me&&Online.mod&&!isAdminNick(hit.name)) openWho(hit);   /* 그 밖의 사람에게는 신고하기 */
@@ -3941,7 +3957,7 @@ const viewBox=()=>{ const v=window.visualViewport; return v?{top:v.offsetTop,h:v
 /* 키보드가 없을 때의 높이. 안드로이드 크롬은 키보드가 떠도 문서 쪽 높이가 그대로라 그것도 같이 본다 */
 const fullH=()=>Math.max(Kb.base,document.documentElement.clientHeight||0);
 const kbSize=v=>{ try{ if(v) localStorage.setItem('udfc.kb',Math.round(v)); return +localStorage.getItem('udfc.kb')||0; }catch(e){ return v||0; } };
-function typingNow(){ const e=document.activeElement; return !!e&&e.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=date])')&&!e.closest('dialog'); }
+function typingNow(){ const e=document.activeElement; return !!e&&!e.readOnly&&e.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=date])')&&!e.closest('dialog'); }
 const inSay=()=>document.activeElement===$('#sayIn');
 function kbSync(){
   const h=viewBox().h, on=typingNow(); if(Kb.w!==innerWidth){ Kb.w=innerWidth; Kb.base=h; }
@@ -3967,6 +3983,7 @@ function sayOff(top,h){
 }
 /** 누른 그 순간 : 키보드가 뜨기 전에 한 번에 자리를 잡는다 */
 function sayReady(){
+  if($('#sayIn').readOnly) return;   /* 이름표나 인사가 먼저인 사람 */
   if(Kb.up||Kb.say||fullH()<=innerWidth) return;
   sayStart(); Kb.pre=true; Kb.from=scrollY; const h=fullH()-(kbSize()||fullH()*.45); sayLines(h);
   const dy=Math.round(sayOff(viewBox().top,h)[0]), e=document.documentElement, short=scrollY+dy+e.clientHeight-e.scrollHeight;
@@ -4022,23 +4039,31 @@ function watchKeyboard(){
   document.addEventListener('wheel',e=>{ if(byHand(e)) Kb.free=true; },{passive:true});
 }
 watchKeyboard();
+/** 채팅은 이름표와 인사가 먼저다. 아직이면 한마디 칸을 누를 때 키보드 대신 이름표 창, 이어서 인사 창이 뜬다. 다 적으면 채팅으로 돌아오고, 쓰던 말이 있으면 바로 보낸다.
+    표는 있는데 아직 들어오는 중이면(처음 켤 때) 그냥 둔다 */
+function greetGate(){ $('#sayIn').readOnly=Me.row?!Me.banned&&!Me.can('post'):!Api.token; }
+async function greetFirst(){
+  if(greetFirst.busy) return; greetFirst.busy=true;
+  try{ if(!await needFull('',true)) return; } finally{ greetFirst.busy=false; }
+  if($('#sayIn').value.trim()) sayBath(); else $('#sayIn').focus({preventScroll:true});
+}
 async function sayBath(){
   const box=$('#sayIn'), text=box.value.replace(/\s+/g,' ').trim(); if(!text) return;
   if(sayBath.busy) return; sayBath.busy=true;   /* 엔터가 두 번 와도 한 번만 보낸다 */
-  try{ if(!await needFull()) return; const t0=performance.now(); sayBath.note='가는 중'; await Api.say(text); sayBath.note='됨 '+Math.round(performance.now()-t0)+'ms'; if(box.value.replace(/\s+/g,' ').trim()===text){ if(document.activeElement===$('#saySend')) box.focus({preventScroll:true}); box.value=''; saySync(); } pollOnline(); }
+  try{ if(!await needFull('',true)) return; const t0=performance.now(); sayBath.note='가는 중'; await Api.say(text); sayBath.note='됨 '+Math.round(performance.now()-t0)+'ms'; if(box.value.replace(/\s+/g,' ').trim()===text){ if(document.activeElement===$('#saySend')) box.focus({preventScroll:true}); box.value=''; saySync(); } pollOnline(); }
   catch(e){ sayBath.note='안 됨 '+errMsg(e); toast(errMsg(e),'bad'); }
   finally{ sayBath.busy=false; }
 }
 
 /* 신고 : 남의 캐릭터를 누르면 뜬다. 두 명이 10분 안에 신고하면 서버가 그 사람의 채팅을 10분 쉬게 한다 */
 function openWho(c){
-  $('#whoName').textContent=c.name; $('#whoAt').textContent='지금 '+Bath.at(c.a,c.b).name+'에 있어요.'; $('#dlgWho').dataset.key=c.key; whoStep(false); $('#dlgWho').showModal();
+  $('#whoName').textContent=c.name; { const cv=$('#whoPic'), g=cv.getContext('2d'), im=g.createImageData(cv.width,cv.height); Bath.sprite(im.data,cv.width,cv.height,{x:27,y:50,w:46,type:c.type,color:c.color,flip:c.flip,sx:1,sy:1,sway:0}); g.putImageData(im,0,0); } $('#dlgWho').dataset.key=c.key; whoStep(false); $('#dlgWho').showModal();
 }
 /** 작은 카드의 두 화면. 누구인지, 그리고 왜 신고하는지 */
 const WHY=['욕설이나 비방','도배','불쾌한 말','기타']; let whyPick='';
-function whoStep(why){ $('#whoOne').hidden=why; $('#whoWhy').hidden=!why; $('#dlgWho .who-card').classList.toggle('why',why); if(why){ $('#whyMemo').value=''; $('#whyErr').textContent=''; whySet(''); } }
+function whoStep(why){ $('#whoOne').hidden=why; $('#whoWhy').hidden=$('#whyTitle').hidden=!why; $('#dlgWho .who-card').classList.toggle('why',why); if(why){ $('#whyMemo').value=''; $('#whyErr').textContent=''; whySet(''); } }
 function whySet(v){
-  whyPick=v; const box=$('#whyCats'); if(!box.children.length) WHY.forEach(x=>{ const b=el('button','chip',x); b.type='button'; b.setAttribute('role','radio'); b.addEventListener('click',()=>whySet(x)); box.append(b); });
+  whyPick=v; const box=$('#whyCats'); if(!box.children.length) WHY.forEach(x=>{ const b=el('button','tap'); b.type='button'; b.append(el('span','chip',x)); b.setAttribute('role','radio'); b.addEventListener('click',()=>whySet(x)); box.append(b); });
   [...box.children].forEach(b=>b.setAttribute('aria-checked',String(b.textContent===v))); $('#whySend').disabled=!v; $('#whyErr').textContent='';
   $('#whyMemo').placeholder=v==='기타'?'어떤 일인지 한 줄 적어주세요':'덧붙일 말 (안 적어도 돼요)';
 }
