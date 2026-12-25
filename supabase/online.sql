@@ -274,31 +274,33 @@ $$;
 
 -- 지금 있는 사람. 45초 안에 소식이 있었던 사람만, 차단된 사람은 빼고.
 -- 시각과 토큰은 내보내지 않는다.
+-- 끝까지 변하는 데 걸리는 초: 고온탕, 온탕, 냉탕, 사우나, 그리고 다른 자리에서 원래 색으로 돌아오는 시간.
+-- 페이지도 이 숫자를 받아서 센다. 빠르기를 바꿀 때는 여기 숫자만 고쳐서 이 함수 하나만 다시 만들면 된다.
+create or replace function fc_heat_secs()
+returns int[] language sql immutable as $$ select array[10, 10, 10, 10, 15] $$;
 -- 그 자리에서 1초에 변하는 체온. 탕 자리는 페이지 쪽 Bath 의 TUBS 와 같아야 한다.
--- 고온탕, 사우나, 냉탕은 30초, 온탕은 45초면 끝까지 간다.
 create or replace function fc_heat_rate(a numeric, b numeric)
-returns double precision language sql immutable as $$
+returns double precision language sql stable as $$
   select case
-    when a > 2.1 and a < 4.95 and b > 4.5  and b < 9.8  then 1/30.0
-    when a > 5.4 and a < 8.4  and b > 3.95 and b < 7.1  then 1/45.0
-    when a > 5.1 and a < 9.0  and b < 2.35              then -1/30.0
-    when a < 4.75 and b < 3.3                           then 1/30.0
+    when a > 2.1 and a < 4.95 and b > 4.5  and b < 9.8  then  1.0 / s[1]
+    when a > 5.4 and a < 8.4  and b > 3.95 and b < 7.1  then  1.0 / s[2]
+    when a > 5.1 and a < 9.0  and b < 2.35              then -1.0 / s[3]
+    when a < 4.75 and b < 3.3                           then  1.0 / s[4]
     else 0 end::double precision
+  from (select fc_heat_secs() as s) q
 $$;
--- s 초 뒤의 체온. 보통 자리에서는 10초에 다 돌아오고, 반대쪽 물이면 먼저 돌아온 다음 변한다.
+-- s 초 뒤의 체온. 다른 자리에서는 0 으로 돌아오고, 탕에서는 반대쪽이었어도 같은 빠르기로 곧장 변한다.
 create or replace function fc_warm(h double precision, g double precision, s double precision)
-returns double precision language sql immutable as $$
+returns double precision language sql stable as $$
   select case
-    when g = 0 then sign(h) * greatest(0, abs(h) - s / 10)
-    when h * g < 0 and s < abs(h) * 10 then h + sign(g) * s / 10
-    when h * g < 0 then greatest(-1, least(1, g * (s - abs(h) * 10)))
+    when g = 0 then sign(h) * greatest(0, abs(h) - s / (fc_heat_secs())[5])
     else greatest(-1, least(1, h + g * s)) end
 $$;
 
 create or replace view v_bathers as
   select m.nick, m.nick_key, fc_color_of(m) as color, fc_is_owner(m) as is_owner, p.a, p.b,
          round(p.heat::numeric, 3) as heat, (extract(epoch from p.heat_at) * 1000)::bigint as heat_at,
-         1 as pace   -- 체온이 변하는 빠르기. 페이지가 이걸 보고 같은 빠르기로 센다
+         1 as pace, fc_heat_secs() as secs   -- pace 는 예전 페이지가 보던 것. 지금은 secs 를 본다
   from fc_bathers p join fc_members m on m.id = p.member_id
   where p.seen_at > now() - interval '45 seconds'
     and (m.banned_until is null or m.banned_until <= now())
