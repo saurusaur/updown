@@ -483,19 +483,25 @@ dialog::backdrop{
 /* --- 17-1. 온라인 목욕탕 ------------------------------------------ */
 .bath-wrap{max-width:640px;margin:var(--s5) auto 0;}
 .bath{padding:0;overflow:hidden;}
-.bath-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
-  padding:var(--s2) var(--s3);border-bottom:var(--bd);}
-.bath-head h2{margin:0;font:400 var(--t-h3)/1.3 var(--font-head);word-break:keep-all;}
-.bath-head .btn{flex:none;}
+/* 카드 위쪽은 얇은 흰 띠만. 인원과 내 캐릭터는 방 그림 귀퉁이에 있다 */
+.bath-head{height:12px;border-bottom:var(--bd);}
 .bath-stage{position:relative;background:var(--bg);line-height:0;}
 .bath-stage canvas{display:block;width:100%;height:auto;image-rendering:pixelated;
   cursor:pointer;touch-action:manipulation;}
 /* 방 그림 위 두 귀퉁이의 작은 글. 왼쪽은 연결이 끊겼을 때만 뜬다. 이름과 말풍선보다 아래에 깔린다 */
-.bath-note,.bath-tip{position:absolute;top:8px;margin:0;pointer-events:none;font:400 13px/1.35 'Do Hyeon','Noto Sans KR',sans-serif;}
+.bath-note,.bath-tip,.bath-count{position:absolute;top:8px;margin:0;pointer-events:none;font:400 13px/1.35 'Do Hyeon','Noto Sans KR',sans-serif;}
 .bath-tip{right:9px;color:var(--ink);}
 .bath-note{left:8px;max-width:36%;padding:3px 7px;background:#0f1626;color:#fff;word-break:keep-all;}
 .bath-note:empty{display:none;}
-@media(min-width:560px){.bath-note,.bath-tip{font-size:16px;top:12px;}.bath-tip{right:14px;}.bath-note{left:12px;}}
+/* 긴 말은 지붕에 안 닿게 두 줄로 접는다. 연결이 끊기면 그 자리에 안내가 대신 뜬다 */
+.bath-count{left:9px;color:var(--ink);white-space:pre;}
+.bath-note:not(:empty)+.bath-count{visibility:hidden;}
+/* 보이는 단추는 작게, 누르는 자리는 위로 넉넉하게. 이름과 말풍선은 이 위에 그려진다 */
+.char-btn{position:absolute;right:0;bottom:0;padding:10px 5px 5px;border:0;background:transparent;line-height:0;cursor:pointer;}
+.char-btn .btn{min-height:26px;padding:1px 8px 0;font-size:13px;line-height:1;font-weight:400;white-space:nowrap;}
+.char-btn:focus-visible{outline:none;}.char-btn:focus-visible .btn{background:var(--yolk);color:#141414;}
+@media(max-width:350px){.char-btn .btn{padding-inline:5px;font-size:12px;}}
+@media(min-width:560px){.bath-note,.bath-tip,.bath-count{font-size:16px;top:12px;}.bath-tip{right:14px;}.bath-note{left:12px;}.bath-count{left:14px;}.char-btn{padding:8px;}.char-btn .btn{min-height:30px;padding-inline:10px;font-size:15px;}}
 .bath-names{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
 .bath-names span{position:absolute;left:0;top:0;white-space:nowrap;padding:0 2px;
   font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;color:#fff;
@@ -811,16 +817,16 @@ input[type=date]{width:100%;}
     <!-- 온라인 목욕탕. 서버에 supabase/online.sql 이 들어가기 전에는 숨어 있다 -->
     <div class="card-wrap bath-wrap" id="bathWrap" hidden>
       <div class="card bath">
-        <div class="bath-head">
-          <h2 id="bathTitle">탕 문을 여는 중이에요</h2>
-          <button class="btn btn--sm" type="button" id="charBtn">내 캐릭터</button>
-        </div>
+        <div class="bath-head" aria-hidden="true"></div>
         <div class="bath-stage" id="bathStage">
           <canvas id="bathRoom" width="369" height="263" role="application" tabindex="0" aria-label="온라인 목욕탕"></canvas>
           <button class="board-btn" type="button" id="boardBtn" aria-label="게시판 열기"></button>
           <span class="board-new" id="boardNew" aria-hidden="true" hidden>NEW</span>
           <p class="bath-note" id="bathNote" role="status"></p>
+          <h2 class="bath-count" id="bathTitle">탕 문을
+여는 중이에요</h2>
           <span class="bath-tip">가고싶은 곳 터치!</span>
+          <button class="char-btn" type="button" id="charBtn"><span class="btn btn--sm" id="charText">내 캐릭터</span></button>
           <div class="bath-names" id="bathNames" aria-hidden="true"></div>
         </div>
         <div class="bath-foot">
@@ -3732,12 +3738,12 @@ function forgetSays(){
 
 function drawBathText(){
   const rows=Online.rows; if(!rows) return;
-  $('#bathTitle').textContent=rows.length?`지금 ${rows.length}명 목욕 중`:'지금은 탕이 비어 있어요';
-  $('#charBtn').textContent=Me.row?'내 캐릭터':'이름표 달고 입장';
+  $('#bathTitle').textContent=rows.length?`지금 ${rows.length}명 목욕 중`:'지금은 탕이\n비어 있어요';
+  $('#charText').textContent=Me.row?'내 캐릭터':'이름표 달고 입장';
   $('#bathNote').textContent=Online.fails>=3?'연결이 끊겼어요. 다시 부르는 중이에요.'
     :Me.row&&!myRow()?'지금은 탕 밖에 계세요.':'';
   const by=new Map(); for(const r of rows){ const k=Bath.at(...Bath.settle(+r.a,+r.b)).name; by.set(k,[...(by.get(k)||[]),r.nick]); }
-  $('#bathRoom').setAttribute('aria-label','온라인 목욕탕. '+$('#bathTitle').textContent+'. '+[...by].map(([k,who])=>k+': '+who.join(', ')+'. ').join('')+'방향키로도 움직일 수 있어요.');
+  $('#bathRoom').setAttribute('aria-label','온라인 목욕탕. '+$('#bathTitle').textContent.replace('\n',' ')+'. '+[...by].map(([k,who])=>k+': '+who.join(', ')+'. ').join('')+'방향키로도 움직일 수 있어요.');
 }
 /** 이름은 캔버스가 아니라 글자로 올린다. 겹치면 조금씩 올려보고, 그래도 겹치면 뺀다.
     빠진 이름은 아래 목록에 있고, 캐릭터를 누르면 그 이름이 먼저 나온다. */
