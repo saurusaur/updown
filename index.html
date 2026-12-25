@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>업다운 팬클럽</title>
+<title>금샘탕 팬클럽</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* ===================================================================
-   업다운 팬클럽 — 금샘탕을 운영하시는 강다운 사장님 비공식 팬클럽
+   금샘탕 팬클럽 — 금샘탕을 운영하시는 강다운 사장님 비공식 팬클럽
    스킨 A(손그림 도감) / 스킨 B(픽셀) 2종. DOM은 공용, 토큰만 교체.
    =================================================================== */
 
@@ -517,7 +517,7 @@ dialog::backdrop{
 .bath-names .say::after{content:'';position:absolute;left:var(--tail,50%);bottom:-6px;width:6px;height:6px;
   margin-left:-3px;background:#fff;border:solid #0f1626;border-width:0 2px 2px 0;}
 /* 채팅 : 방 바로 아래. 오간 말은 위에 쌓이고 입력창은 늘 펼쳐져 있다 */
-.say-log{max-height:104px;margin-top:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;font:400 var(--t-ui)/1.5 var(--font-body);}
+.say-log{max-height:calc(var(--t-ui)*4.5); /* 세 줄 */ margin-top:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;font:400 var(--t-ui)/1.5 var(--font-body);}
 .say-log:empty{display:none;}
 .say-log p{overflow-wrap:anywhere;}
 .say-log b{margin-right:6px;font-weight:400;color:var(--blue-ink);}
@@ -771,8 +771,8 @@ input[type=date]{width:100%;}
 
     <div class="hero">
       <div class="steam steam-l" aria-hidden="true" data-steam></div>
-      <h1 class="lettering" aria-label="업다운 팬클럽">
-        <span>업</span><span>다</span><span>운</span><span class="sp"></span><span class="hot">팬</span><span>클</span><span>럽</span>
+      <h1 class="lettering" aria-label="금샘탕 팬클럽">
+        <span>금</span><span>샘</span><span>탕</span><span class="sp"></span><span class="hot">팬</span><span>클</span><span>럽</span>
       </h1>
       <div class="steam steam-r" aria-hidden="true" data-steam></div>
     </div>
@@ -1088,7 +1088,7 @@ input[type=date]{width:100%;}
 
 <dialog id="dlgRules"><form method="dialog" class="sheet">
   <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
-  <h2>업다운 팬클럽 이용 안내</h2>
+  <h2>금샘탕 팬클럽 이용 안내</h2>
   <p class="t-hand" style="margin-top:var(--s2)">
     여긴 마음 좀 풀어놓는 곳이지만,<br>
     탕에도 지켜야 할 게 있듯이 여기도 몇 가지가 있어요.</p>
@@ -1517,9 +1517,11 @@ const lum=c=>(.3*c[0]+.59*c[1]+.11*c[2])/255;
 function sprite(buf,W,H,o,depth){
  const m=SH[o.type], hr=m.h/m.w, w=o.w*(o.sx||1), h=o.w*hr*(o.sy||1), sw=(o.sway||0), pad=3+Math.abs(sw*o.w|0);
  const x0=Math.floor(o.x-w/2)-pad, x1=Math.ceil(o.x+w/2)+pad, y0=Math.floor(o.y-h)-3, y1=Math.ceil(o.y)+2, cw=x1-x0+1;
- const base=rgb(o.color), dark=lum(base)<.42, big=o.w>44; let inkc=mix(base,[24,22,58],.72);
+ let base=rgb(o.color); const dark=lum(base)<.42, big=o.w>44; let inkc=mix(base,[24,22,58],.72);
  let lo=mix(base,[52,44,128],.3), lo2=mix(base,[40,34,110],.48), hi=mix(base,[255,255,255],.42), hi2=mix(base,[255,255,255],.78), white=[255,255,255], pup=[22,20,44];
  if(o.color===OWNER){ lo=mix(base,[232,120,0],.5); lo2=mix(base,[190,84,0],.68); inkc=[96,42,10]; }
+ if(o.heat){ const k=Math.min(1,Math.abs(o.heat)), hot=o.heat>0, T=hot?[234,34,20]:[44,112,240], D=hot?[140,6,20]:[18,44,160];
+  base=mix(base,T,.78*k); lo=mix(lo,D,.55*k); lo2=mix(lo2,D,.65*k); hi=mix(hi,hot?[255,132,108]:[150,206,255],.7*k); }
  const uv=(x,y)=>{ const v=1-(o.y-(y+.5))/h; let u=(x+.5-o.x)/w; u-=sw*(1-v)**2; u+=.5; if(o.flip) u=1-u; return [u,v]; };
  const at=(u,v)=>{ if(u<0||u>=1||v<0||v>=1) return 0; return m.b[(v*m.h|0)*m.w+(u*m.w|0)]; };
  const inn=(x,y)=>{ const [u,v]=uv(x,y); return at(u,v); };
@@ -1566,7 +1568,7 @@ function frame(R,out,chars,t,still){
   const rx=w*.5, ry=w*.2, d0=c.a+c.b; for(let yy=Math.floor(gy-ry-1);yy<=gy+ry+1;yy++) for(let xx=Math.floor(x-rx-2);xx<=x+rx+2;xx++){ if(xx<0||yy<0||xx>=W||yy>=H) continue; const i=yy*W+xx, q=((xx+.5-x)/rx)**2+((yy+.5-gy)/ry)**2; if(depth[i]>d0+(yy-gy)*2/S+.35) continue; const o=i*4;
    if(wat){ if(q>1&&q<1.45){ const w2=[255,255,255], k=.7; out[o]+=(w2[0]-out[o])*k;out[o+1]+=(w2[1]-out[o+1])*k;out[o+2]+=(w2[2]-out[o+2])*k; } }
    else if(q<1){ const w2=pal.shade||[20,20,50], k=.34; out[o]+=(w2[0]-out[o])*k;out[o+1]+=(w2[1]-out[o+1])*k;out[o+2]+=(w2[2]-out[o+2])*k; } }
-  sprite(out,W,H,{x,y,w,type:c.type||'a',color:c.color,flip:c.flip,sx:p.sx,sy:p.sy,sway:p.sway,blink:p.blink,sweat:c.sweat,clip:wat?Math.round(gy+w*.06):0,depth:d0+.75,look:0},depth);
+  sprite(out,W,H,{x,y,w,type:c.type||'a',color:c.color,flip:c.flip,sx:p.sx,sy:p.sy,sway:p.sway,blink:p.blink,sweat:c.sweat,clip:wat?Math.round(gy+w*.06):0,depth:d0+.75,look:0,heat:c.heat},depth);
   /* 탕에 들어가고 나올 때 튀는 물방울 */
   const sp=c.splash==null?9:t-c.splash; if(!still&&sp>=0&&sp<.6) for(let n=0;n<10;n++){ const q=n/10*6.283+s0(c), px=Math.round(x+Math.cos(q)*(w*.35+sp*26)), py=Math.round(gy+Math.sin(q)*(w*.14+sp*9)-(52-n%3*9)*sp+98*sp*sp); for(let v=0;v<2;v++) for(let u=0;u<(sp<.35?2:1);u++){ if(px+u<0||py+v<0||px+u>=W||py+v>=H) continue; const o=((py+v)*W+px+u)*4, k=v?[150,225,240]:[255,255,255]; out[o]=k[0];out[o+1]=k[1];out[o+2]=k[2]; } }
   pos.push({c,x,y:y-w*(c.type==='b'?1:.74)*p.sy,top:gy+sink-w*(c.type==='b'?1:.74)}); }
@@ -1580,7 +1582,7 @@ return {COLORS,OWNER,at,settle,colorOf,bake,frame,sprite,pose}; })();
 </script>
 <script>
 /* ===================================================================
-   업다운 팬클럽 — 앱 로직
+   금샘탕 팬클럽 — 앱 로직
    =================================================================== */
 (function(){
 'use strict';
@@ -3500,8 +3502,8 @@ function startOnline(){
     Online.started=true;
     let seen=false; try{ seen=localStorage.getItem('udfc.bath')==='1'; }catch(e){}
     if(seen) showBath();      /* 지난번에 열려 있었으면 자리를 먼저 잡아 화면이 덜 밀린다 */
-    document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pollOnline(); bathRun(); });
-    window.addEventListener('pagehide',()=>Api.leave());
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pollOnline(); else keepHeat(); bathRun(); });
+    window.addEventListener('pagehide',()=>{ keepHeat(); Api.leave(); });
     window.addEventListener('pageshow',e=>{ if(e.persisted) pollOnline(); });
     $('#bathRoom').addEventListener('click',tapBath);
     $('#bathRoom').addEventListener('keydown',keyBath);
@@ -3545,6 +3547,7 @@ async function pollOnline(){
       new Promise((_,no)=>{ slow=setTimeout(()=>no(new Error('TIMEOUT')),10000); })]);
     if(n!==Online.seq) return;
     if(Online.fails){ Online.fails=0; drawBathText(); }
+    if(stillMq.matches&&Online.room) paintBath(true);   /* 움직임을 줄인 화면도 체온은 바뀐다 */
     if(Online.want===want) Online.want=null;
     if(!Online.room){ showBath(); bakeBath(); try{ localStorage.setItem('udfc.bath','1'); }catch(e){} }
     Online.rev=res.rev;
@@ -3585,12 +3588,12 @@ function bakeBath(){
 
 /** 서버가 준 위치로 캐릭터를 보낸다. 새로 온 사람은 위에서 떨어지고, 옮긴 사람은 걸어간다. */
 function placeOnline(first){
-  const mine=myKey(), t=bathNow(), next=new Map();
+  const mine=myKey(), t=bathNow(), next=new Map(), past=first?pastHeat():null;
   for(const r of Online.rows){
     const to=Bath.settle(+r.a,+r.b), was=Online.chars.get(r.nick_key), h=hash32(r.nick_key);
     const c=was||{key:r.nick_key,seed:h%97/7,flip:!!(h&2),a:to[0],b:to[1],lift:0,to,type:bathShape(r.nick_key,r.is_owner)};
     Object.assign(c,{name:r.nick,color:Bath.colorOf(r.color),owner:!!r.is_owner,me:r.nick_key===mine});
-    if(!was){ ground(c,true); if(!first&&!stillMq.matches) c.go={t,len:DROP_S,drop:true,from:to}; }
+    if(!was){ ground(c,true); c.warmAt=t; if(past&&past.h[c.key]){ c.heat=+past.h[c.key]||0; c.warmAt=t-past.ago; } if(!first&&!stillMq.matches) c.go={t,len:DROP_S,drop:true,from:to}; }
     else if(Math.hypot(to[0]-c.to[0],to[1]-c.to[1])>.05) walkTo(c,to);
     next.set(r.nick_key,c);
   }
@@ -3598,11 +3601,28 @@ function placeOnline(first){
   drawBathText(); drawNames(); paintBath(true); bathRun();
 }
 function walkTo(c,to){
-  const far=Math.hypot(to[0]-c.a,to[1]-c.b); c.to=to;
+  const far=Math.hypot(to[0]-c.a,to[1]-c.b); c.to=to; warm(c,bathNow());
   if(stillMq.matches||far<.05){ [c.a,c.b]=to; c.go=null; c.lift=0; ground(c,true); return; }
-  if(Math.abs((to[0]-to[1])-(c.a-c.b))>.4) c.flip=(to[0]-to[1])<(c.a-c.b);   /* 가는 쪽을 본다 */
-  c.go={t:bathNow(),len:Math.max(.35,far/WALK),hops:Math.max(1,Math.round(far/1.25)),from:[c.a,c.b]};
+  /* 가는 쪽을 본다. 두 그림 가운데 하나(a)는 원래 왼쪽을, 다른 하나는 오른쪽을 보고 있다 */
+  if(Math.abs((to[0]-to[1])-(c.a-c.b))>.4) c.flip=((to[0]-to[1])<(c.a-c.b))!==(c.type==='a');
+  c.go={t:bathNow(),len:Math.max(.35,far/(WALK*pace(c))),hops:Math.max(1,Math.round(far/1.25)),from:[c.a,c.b]};
 }
+/* 체온. 뜨거운 데 오래 있으면 1 까지 올라 빨개지고 느려진다. 냉탕은 -1 까지 내려 파래지고 빨라진다.
+   그 밖의 자리(탈의실, 욕실 바닥, 바가지탕)에서는 20초쯤이면 제 색으로 돌아온다. 서버에는 두지 않고
+   보는 화면마다 센다. 같이 있던 사람들은 같은 걸 보고, 나중에 들어온 사람에게는 그때부터 오른다. */
+const HEAT={'고온탕':1/60,'사우나':1/60,'온탕':1/90,'냉탕':-1/60}, CALM=1/20;
+function warm(c,t){
+  const dt=Math.max(0,t-(c.warmAt==null?t:c.warmAt)), g=HEAT[Bath.at(c.a,c.b).name]||0; let h=c.heat||0; c.warmAt=t;
+  if(!g) h=Math.sign(h)*Math.max(0,Math.abs(h)-CALM*dt);
+  else if(h*g<0){ const need=Math.abs(h)/CALM; h=dt<need?h+Math.sign(g)*CALM*dt:g*(dt-need); }   /* 반대쪽 물이면 먼저 식거나 녹는다 */
+  else h+=g*dt;
+  c.heat=Math.max(-1,Math.min(1,h));
+}
+const pace=c=>{ const h=c.heat||0; return h>0?1-.55*h:1-.7*h; };
+/* 새로고침해도 이어지게 떠날 때 적어두고, 45초 안에 돌아오면 그동안 거기 있었던 걸로 친다 */
+function keepHeat(){ try{ const h={}; for(const [k,c] of Online.chars){ warm(c,bathNow()); if(c.heat) h[k]=+c.heat.toFixed(3); }
+  localStorage.setItem('udfc.heat',JSON.stringify({t:Date.now(),h})); }catch(e){} }
+function pastHeat(){ try{ const v=JSON.parse(localStorage.getItem('udfc.heat')), ago=(Date.now()-v.t)/1000; return ago>=0&&ago<45?{ago,h:v.h||{}}:null; }catch(e){ return null; } }
 /** 발밑 높이와 물을 맞춘다. 물에 들어가거나 나오는 순간 물이 튄다. */
 function ground(c,snap){
   const g=Bath.at(c.a,c.b), kind=g.water?'w':'s';
@@ -3679,6 +3699,7 @@ function paintBath(force){
     if(!g.drop) ground(c,k>=1);
     if(k>=1){ if(g.drop&&c.kind==='w') c.splash=t; c.go=null; c.lift=0; c.jump=t-.56; }
   }
+  for(const c of Online.chars.values()) warm(c,t);
   Bath.frame(R,Online.img.data,[...Online.chars.values()],t,still);
   $('#bathRoom').getContext('2d').putImageData(Online.img,0,0);
   if(moved) drawNames();
