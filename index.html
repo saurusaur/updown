@@ -544,7 +544,105 @@ dialog::backdrop{
 .bath-foot dd{margin:0;overflow-wrap:anywhere;}
 #memberOne .foot,#memberBody .foot{display:flex;gap:var(--s2);flex-wrap:wrap;}
 #cfMsg{white-space:pre-line;}
-/* 게시판 팝업 : 화면 가운데 뜨는 하얀 게시판. 밤에도 하얗다 */
+/* 게시판 : 금샘탕의 자석 화이트보드. 폰에서는 세로로 탭을 넘기고, 넓은 화면(.wide)에서는 가로로 다 펼친다. 밤에도 하얗다 */
+.wb{--ink:#0f1626;--line:#0f1626;--card:#fff;--card-2:#eef1f3;--grey:#4e5f78;--grey-line:#c3cdd9;--yolk:#ffc90e;
+  position:fixed;inset:0;margin:auto;width:min(94vw,400px);height:fit-content;max-height:min(90svh,760px);display:flex;flex-direction:column;
+  padding:13px;color:#0f1626;color-scheme:light;background:linear-gradient(#8d8269,#756b55 45%,#665d49);border:3px solid #0f1626;border-radius:20px;box-shadow:var(--sh-lg);}
+.wb *{font-family:'Noto Sans KR',sans-serif;}
+dialog[open] .wb{animation:boardpop .24s steps(4,end);}
+.wb>i{position:absolute;width:30px;height:30px;background:#6f706c;}
+.wb>i:nth-of-type(1){left:0;top:0;border-radius:16px 0 14px 0;}
+.wb>i:nth-of-type(2){right:0;top:0;border-radius:0 16px 0 14px;}
+.wb>i:nth-of-type(3){left:0;bottom:0;border-radius:0 14px 0 16px;}
+.wb>i:nth-of-type(4){right:0;bottom:0;border-radius:14px 0 16px 0;}
+.wb-face{position:relative;display:flex;flex-direction:column;min-height:0;border:2px solid #3b3729;border-radius:5px;padding:8px 0 10px;
+  background:#f1f4f4 linear-gradient(115deg,#f1f4f4 30%,#fcfdfd 30%,#fcfdfd 44%,#f1f4f4 44%);font-size:15px;line-height:1.65;font-weight:500;word-break:keep-all;overflow-wrap:anywhere;}
+.wb-face p,.wb-face h2,.wb-face h3{margin:0;color:inherit;}
+.wb-top{display:flex;align-items:center;min-height:48px;padding:0 6px 0 12px;flex:none;}
+.wb-top h2,.wb-tabs button,.wb-h h3{font-family:'Gaegu','Do Hyeon',sans-serif;}
+.wb-top h2{font-size:38px;line-height:1;font-weight:700;color:#1c2f86;}
+.wb-x{width:44px;height:44px;margin-left:auto;padding:0;border:0;background:transparent;color:inherit;font-size:30px;line-height:1;cursor:pointer;}
+.wb-tabs{display:flex;justify-content:space-between;gap:4px;padding:0 12px;margin:2px 0 8px;flex:none;}
+.wb-tabs button{flex:auto;min-height:44px;padding:4px 0;border:0;border-bottom:4px solid transparent;background:transparent;color:#3c4a66;font-size:20px;line-height:1.2;font-weight:700;white-space:nowrap;cursor:pointer;}
+.wb-tabs [aria-selected="true"]{color:#1c4fb8;border-color:#1c4fb8;border-radius:0 0 40% 60%/0 0 5px 3px;}
+.wb-tabs [hidden],.wide .wb-tabs{display:none;}
+.wb .new{display:inline-block;width:8px;height:8px;margin-left:3px;border-radius:50%;background:#d42121;vertical-align:super;}
+.wb-body{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 8px;}
+.wb-foot{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:6px 12px 0;flex:none;}
+#boardPic{display:block;width:62px;height:52px;margin:-6px auto -10px 0;image-rendering:pixelated;flex:none;}
+.wb-btn{min-height:44px;padding:6px 14px;border:2px solid #0f1626;border-radius:8px;background:#fff;color:#0f1626;font-size:15px;line-height:1.2;font-weight:700;cursor:pointer;}
+.wb-btn[hidden]{display:none;}
+.wb button:focus-visible,.wb section:focus-visible,.wb-body:focus-visible{outline:3px solid #0f5fb0;outline-offset:-3px;}
+/* 코팅한 종이와 자석 두 개 */
+.board-item{border:1px solid #c5ced5;border-radius:8px;padding:24px 14px 14px;box-shadow:0 2px 4px rgba(15,22,38,.22);
+  background:radial-gradient(circle 5px at 14px 13px,#34332f 86%,transparent),radial-gradient(circle 5px at calc(100% - 14px) 13px,#34332f 86%,transparent),#fff;}
+.board-item+.board-item{margin-top:12px;}
+.board-item .who{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;}
+.board-item .nick,.board-item .t-meta{font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.6;font-weight:500;color:#4e5f78;}
+.board-item .ttl{font-size:18px;line-height:1.45;font-weight:700;overflow-wrap:anywhere;}
+.board-item .body{font-size:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:anywhere;}
+.board-item .ans{margin-top:8px;color:#1c4fb8;}
+.board-item .badge{padding:0 8px;border:2px solid #d42121;border-radius:12px;background:#fff;color:#c01d1d;font-size:12px;line-height:1.6;font-weight:700;box-shadow:none;}
+.board-rule{text-align:center;}
+.board-rule h3{font-size:21px;line-height:1.4;font-weight:700;color:#b45c00;white-space:pre-wrap;text-wrap:balance;}
+.board-rule:first-child h3{color:#0f6fae;}
+.board-rule .body{font-size:14px;line-height:1.75;font-weight:700;}
+.board-rule h3+.body{margin-top:8px;}
+.board-rule.plain{text-align:left;}
+/* 제목과 프로그램은 손글씨 */
+.cal-head{display:flex;align-items:center;justify-content:space-between;}
+.cal-head h3,.cal-head button,.cal-list li,.cal-list li>span,.cal td,.cal td *{font-family:'Gaegu','Do Hyeon',sans-serif;}
+.cal-head h3{font-size:26px;line-height:1.25;font-weight:700;text-align:center;}
+.cal-head button{width:44px;height:44px;flex:none;padding:0;border:0;background:transparent;color:inherit;font-size:30px;line-height:1;font-weight:700;cursor:pointer;}
+.cal-list{list-style:none;margin:6px 0 10px;padding:0;font-size:20px;line-height:1.45;font-weight:700;}
+.cal-list li{color:var(--pen);display:flex;gap:0 8px;align-items:baseline;flex-wrap:wrap;}
+.cal-list li>span:first-child{flex:none;}
+.cal-list li>span:nth-child(2){flex:1 1 55%;min-width:0;}
+.cal-list .row{display:flex;gap:6px;margin-left:auto;}
+.cal-list .btn{min-height:32px;padding:0 8px;font-size:12px;background:#fff;color:#0f1626;box-shadow:none;}
+.cal-list .more{flex:1 0 100%;font-size:.88em;line-height:1.35;color:#3c4a66;white-space:pre-wrap;overflow-wrap:anywhere;}
+.cal{width:100%;table-layout:fixed;border-collapse:collapse;}
+.cal th{border:1px solid #8b95a3;font-size:11px;line-height:1.8;font-weight:700;padding:0;text-align:center;}
+.cal td{border:1px solid #8b95a3;height:46px;padding:1px 2px;vertical-align:top;font-size:17px;line-height:1.3;font-weight:700;}
+.cal .sun{color:#c01d3e;}
+.cal td b{display:inline-block;min-width:23px;text-align:center;font-weight:700;}
+.cal td.on b{border:2px solid #2a4fa8;border-radius:50%;color:#2a4fa8;}
+.cal td.today{background:#fff3b8;}
+.cal td small{display:block;max-height:2.1em;font-size:13px;line-height:1.05;color:#2a4fa8;word-break:break-all;overflow:hidden;}
+/* 넓은 화면 : 화면을 거의 채우는 가로 보드 */
+.wb.wide{width:min(94vw,1320px);max-height:min(92svh,860px);padding:18px;border-radius:26px;}
+.wide>i{width:42px;height:42px;}
+.wide .wb-face{padding:10px 0 18px;font-size:17px;}
+.wide .wb-top{min-height:64px;padding:0 20px 0 28px;}
+.wide .wb-top h2{font-size:54px;}
+.wide .wb-x{width:56px;height:56px;font-size:38px;}
+.wide #boardPic{width:84px;height:70px;margin:0 0 0 18px;}
+.wide .wb-body{display:grid;grid-template-columns:minmax(300px,400fr) minmax(0,570fr) minmax(230px,350fr);grid-template-rows:minmax(0,1fr);gap:22px;overflow:hidden;padding:0 24px;}
+.wide .wb-body.two{grid-template-columns:minmax(300px,400fr) minmax(0,920fr);}
+.wide section{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 8px;scrollbar-width:thin;}
+.wb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:6px;}
+.board-item+.wb-h{margin-top:14px;}
+.wb-h h3{font-size:30px;line-height:1.2;font-weight:700;color:#1c4fb8;}
+.wb-h .wb-btn{min-height:36px;padding:2px 12px;font-size:14px;}
+.wide .wb-foot{padding:10px 28px 0;}
+.wide .wb-foot:not(:has(button:not([hidden]))){display:none;}
+.wide .board-item{padding:28px 18px 16px;}
+.wide .board-item .ttl{font-size:22px;}
+.wide .board-item .nick,.wide .board-item .t-meta{font-size:14px;}
+.wide .board-rule h3{font-size:22px;}
+.wide .board-rule .body{font-size:15px;line-height:1.65;}
+.wide .board-cal{background-color:#8ecbe9;}
+.wide .board-cal>div{padding:6px 12px 12px;border-radius:8px;background:#fff;}
+.wide .cal-head h3{font-size:31px;}
+.wide .cal-list{font-size:24px;}
+.wide .cal td{height:58px;font-size:20px;}
+.wide .cal td b{min-width:28px;}
+.wide .cal td small{font-size:15px;}
+.wide .cal th{font-size:13px;}
+/* 눕힌 폰처럼 낮은 화면은 보드째 밀어 본다 */
+@media(max-height:480px){ .wb-face{overflow-y:auto;} .wb-body{overflow:visible;flex:none;} }
+
+/* 게시판 관리 창 */
 .board-pop{--ink:#0f1626;--line:#0f1626;--card:#fff;--card-2:#eef1f3;--grey:#4e5f78;--grey-line:#c3cdd9;--yolk:#ffc90e;
   position:fixed;inset:0;margin:auto;width:min(94vw,480px);height:fit-content;max-height:88svh;overflow:auto;
   overscroll-behavior:contain;padding:var(--s3) var(--s3) var(--s4);color:var(--ink);border:var(--bd-thick);box-shadow:var(--sh-lg);
@@ -557,37 +655,13 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
 .board-pop .tabs{justify-content:center;margin:var(--s4) 0 var(--s3);}
 .board-pop .tab{min-height:40px;padding:8px 12px;background:#fff;color:#0f1626;font-size:var(--t-ui);}
 .board-pop .tab[aria-selected="true"]{background:#0f1626;color:#fff;}
-.tab .new{display:inline-block;width:8px;height:8px;margin-left:5px;background:#d42121;vertical-align:middle;}
-.board-white{background:#fff;border:3px solid #aeb8c4;border-radius:8px;padding:var(--s3) var(--s4);min-height:200px;
-  font:700 19px/1.5 'Gaegu','Do Hyeon',sans-serif;word-break:keep-all;overflow-wrap:anywhere;}
-.board-white .body,.board-white .nick{font:inherit;}
-.board-white .t-meta{font-family:var(--font-body);}
 .board-pop .actions{display:flex;justify-content:center;gap:var(--s2);margin-top:var(--s3);}
 .board-pop .actions .btn{background:#fff;color:#0f1626;}
 .board-pop .actions .btn--primary{background:var(--yolk);}
-.cal-head{display:flex;align-items:center;justify-content:space-between;font-size:26px;line-height:1.2;}
-.cal-head button{width:44px;height:44px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;}
-.cal-list{list-style:none;margin:var(--s2) 0 var(--s3);padding:0;}
-.cal-list li{color:var(--pen);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
-.cal-list li>span:first-child{flex:none;}
-.cal-list li>span:nth-child(2){flex:1 1 55%;min-width:0;}
-.cal-list .row{gap:6px;margin-left:auto;}
-.cal-list .btn{min-height:32px;padding:0 8px;font-size:12px;background:#fff;color:#0f1626;box-shadow:none;}
-.cal{width:100%;table-layout:fixed;border-collapse:collapse;}
-.cal th{border:1px solid #8b95a3;font:700 11px/1.8 'Noto Sans KR',sans-serif;padding:0;}
-.cal td{border:1px solid #8b95a3;height:46px;padding:1px 2px;vertical-align:top;font-size:16px;line-height:1.25;}
-.cal .sun{color:#c8304e;}
-.cal td b{display:inline-block;min-width:22px;text-align:center;font-weight:700;}
-.cal td.on b{border:2px solid #2a4fa8;border-radius:50%;color:#2a4fa8;}
-.cal td.today{background:#fff3b8;}
-.cal td small{display:block;font-size:12px;line-height:1.1;color:#2a4fa8;white-space:nowrap;overflow:hidden;}
 .board-new{position:absolute;z-index:1;pointer-events:none;transform:translate(-50%,-70%);padding:2px 5px;background:#d42121;color:#fff;
   border:2px solid #0f1626;font:400 11px/1.1 'Do Hyeon',sans-serif;animation:newhop 1.1s steps(6,end) infinite;}
 @keyframes newhop{0%,60%,100%{margin-top:0}30%{margin-top:-6px}}
 #evDay{width:100%;padding:var(--s3);background:var(--card-2);color:var(--ink);border:var(--bd);font:400 var(--t-body)/1.6 var(--font-body);}
-.board-item{border-top:2px dashed var(--grey-line);padding-top:var(--s3);margin-top:var(--s3);}
-.board-item:first-child{border-top:0;padding-top:0;margin-top:0;}
-.board-item .body{white-space:pre-wrap;overflow-wrap:anywhere;}
 #charPic{display:block;width:144px;height:132px;margin:0 auto;image-rendering:pixelated;
   background:var(--bg);border:var(--bd);}
 .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s2);}
@@ -595,11 +669,6 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
 .swatch[aria-checked="true"]{outline:3px solid var(--ink);outline-offset:2px;}
 .swatch[aria-checked="true"]::after{content:'';position:absolute;inset:0;margin:auto;width:14px;height:14px;
   background:#fff;border:3px solid #0f1626;}
-/* 탭이 넷이 되면 폰에서는 두 줄로 */
-@media(max-width:479px){ #dlgBoard .tabs.four{display:grid;grid-template-columns:1fr 1fr;} }
-.board-item .ttl{font-weight:700;overflow-wrap:anywhere;}
-.board-item .who{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;}
-.cal-list .more{flex:1 0 100%;font-size:.88em;line-height:1.35;color:#3c4a66;white-space:pre-wrap;overflow-wrap:anywhere;}
 .board-pop .badge{font-family:var(--font-body);}
 /* 게시판 관리 */
 .mg-body{display:flex;flex-direction:column;gap:var(--s3);}
@@ -861,22 +930,22 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
   </div>
 </form></dialog>
 
-<dialog id="dlgBoard"><div class="board-pop">
-  <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
-  <div class="board-sign"><h2>게시판</h2></div>
-  <div class="tabs" role="tablist" aria-label="게시판">
-    <button class="tab" type="button" role="tab" id="boardTabnotice" data-tab="notice" aria-controls="boardBody">공지사항</button>
-    <button class="tab" type="button" role="tab" id="boardTabcal" data-tab="cal" aria-controls="boardBody">금샘탕 일정</button>
-    <button class="tab" type="button" role="tab" id="boardTabqna" data-tab="qna" aria-controls="boardBody">Q&amp;A</button>
-    <button class="tab" type="button" role="tab" id="boardTabrules" data-tab="rules" aria-controls="boardBody" hidden>탕 이용 수칙</button>
+<dialog id="dlgBoard"><div class="wb"><i></i><i></i><i></i><i></i><div class="wb-face">
+  <div class="wb-top"><h2>게시판</h2><button class="wb-x" type="button" data-close aria-label="닫기">&times;</button></div>
+  <div class="wb-tabs" role="tablist" aria-label="게시판">
+    <button type="button" role="tab" id="boardTabnotice" data-tab="notice" aria-controls="boardBody">공지</button>
+    <button type="button" role="tab" id="boardTabcal" data-tab="cal" aria-controls="boardBody">일정</button>
+    <button type="button" role="tab" id="boardTabqna" data-tab="qna" aria-controls="boardBody">Q&amp;A</button>
+    <button type="button" role="tab" id="boardTabrules" data-tab="rules" aria-controls="boardBody" hidden>이용 수칙</button>
   </div>
-  <div class="board-white" id="boardBody" role="tabpanel" aria-labelledby="boardTabnotice"></div>
-  <div class="actions">
-    <button class="btn" type="button" id="calAdd" hidden>일정 올리기</button>
-    <button class="btn btn--primary" type="button" id="boardMore">더 보기</button>
-    <button class="btn" type="button" id="boardManage" hidden>게시판 관리</button>
+  <div class="wb-body" id="boardBody" role="tabpanel" aria-labelledby="boardTabnotice"></div>
+  <div class="wb-foot">
+    <canvas id="boardPic" width="72" height="60" aria-hidden="true"></canvas>
+    <button class="wb-btn" type="button" id="calAdd" hidden>일정 올리기</button>
+    <button class="wb-btn" type="button" id="boardMore">더 보기</button>
+    <button class="wb-btn" type="button" id="boardManage" hidden>게시판 관리</button>
   </div>
-</div></dialog>
+</div></div></dialog>
 
 <!-- 게시판 관리. 사장님과 범쨩에게만 열리고, 되는지는 서버가 한 번 더 본다 -->
 <dialog id="dlgManage"><div class="board-pop">
@@ -1127,12 +1196,12 @@ const ROOMS={
  day:{back:'#5ac8e0',back2:'#4ebcd6',shade:'#27305f',light:'#fffdf2',edge:'#25365a',
    stone:'#a9b4b8',joint:'#6d8286',marble:'#ece2d8',gran:'#ab8f86',outer:'#f3efe9',teal:'#3aa79b',water:'#63cfc4',
    blue:'#2c56b8',cold:'#5aaeea',navy:'#2743a0',bowl:'#3f6fe0',wood:'#c98450',heat:'#e8603c',lam:'#d9bfa6',
-   white:'#f6f7f8',steel:'#b9c4cf',glass:'#9fe0dc',win:'#c4ecfb',red:'#d8262c',logo:'#2196dd',mat:'#2f9d62',p1:'#f29ab4',p2:'#7cc4ee',mint:'#8fd6c4',iron:'#59606e',
+   white:'#f6f7f8',steel:'#b9c4cf',glass:'#9fe0dc',win:'#c4ecfb',red:'#d8262c',logo:'#2196dd',mat:'#2f9d62',p1:'#f29ab4',p2:'#7cc4ee',mint:'#8fd6c4',iron:'#59606e',fr:'#7a705b',or:'#d9822b',
    sw:'#aeb6bd',vm:'#e3e9e1',vl:'#8fb09b',rw:'#e2dcd4',rb:'#a8714c',rg:'#878d92',fa:'#7fa08e',fb:'#a3aaa0',fc:'#5f7d72',fj:'#d3cabb',brick:'#c0492f',log:'#c08a63',lt:'#dcae88',hat:'#b06a38'},
  night:{back:'#0b1026',back2:'#0e1530',shade:'#070b24',light:'#cfe6ff',edge:'#050919',
    stone:'#46547e',joint:'#2c3860',marble:'#6d7aa8',gran:'#574c74',outer:'#7f8bb8',teal:'#1f7f8c',water:'#2fb0b4',
    blue:'#24439c',cold:'#3a86d8',navy:'#1d2f82',bowl:'#3560d8',wood:'#9c5a44',heat:'#ff6a3c',lam:'#5d5478',
-   white:'#aab6da',steel:'#7886b0',glass:'#5fc0d0',win:'#1a2a60',red:'#ff5c5c',logo:'#4fa9ff',mat:'#25745a',p1:'#c56a98',p2:'#4f86d0',mint:'#4f9a96',iron:'#343b5a',
+   white:'#aab6da',steel:'#7886b0',glass:'#5fc0d0',win:'#1a2a60',red:'#ff5c5c',logo:'#4fa9ff',mat:'#25745a',p1:'#c56a98',p2:'#4f86d0',mint:'#4f9a96',iron:'#343b5a',fr:'#5b5670',or:'#d58a4a',
    sw:'#6b769c',vm:'#96a3bd',vl:'#4f7a86',rw:'#8f94b4',rb:'#7a5148',rg:'#525c7e',fa:'#476a78',fb:'#5c6888',fc:'#354f66',fj:'#7f88a8',brick:'#93393a',log:'#8a6054',lt:'#a87c6c',hat:'#7c4a3c'}};
 
 /* ---------- 캐릭터 색 : 노랑은 사장님 자리 ---------- */
@@ -1319,19 +1388,21 @@ function bake(mode){
  box(9.3,9.85,10.8,11.5,0,1.1,'mint',{top:['mint',.12],right:(a,b,z)=>(b-11.15)**2+(z-.72)**2<.045?['white',.2]:['mint',0]});
  cyl(9.55,9.55,.27,0,.75,(a,b,z)=>['p2',fr(z,.15)<1/Hz?-.16:.04],{top:['p2',.16]}); cyl(9.55,10.2,.27,0,.6,(a,b,z)=>['p1',fr(z,.15)<1/Hz?-.16:.04],{top:['p1',.16]});
  /* 탈의실 : 게시판, 평상, 제빙기, 체중계 */
- /* 게시판 : 금샘탕 벽의 하얀 게시판. 이름, 화이트보드 달력, 걸어둔 키링과 스티커 */
- const pegs=(c,k)=>{
-  if(c<1||k<1||c>=BW-1||k>=BH-1) return ['steel',.04];
-  if(c>=2&&c<BW-2&&k>=2&&k<13){ return bit(BOARD,c-5,k-4)==='#'?['white',.4]:['blue',k===12?-.14:0]; }
-  if(c>=2&&c<27&&k>=14&&k<BH-2){ if(c===2||c===26||k===14||k===BH-3) return ['steel',0]; const y=k-16, x=c-4;      /* 화이트보드 */
-   if(y>=0&&y<6&&y%2===0) return x>=0&&x<[13,18,16][y/2]&&x!==4?[['mat','blue','red'][y/2],.05]:['white',.3];
-   if(k>=22){ const h=(k-22)%3, v=(c-3)%3; if(!h||!v) return ['steel',.16]; const col=(c-3-v)/3, row=(k-22-h)/3; if(h===1&&v===1) return col===6&&row%2===0?['logo',0]:[col?'iron':'red',.12]; }
-   return ['white',.3]; }
-  if(c>=28&&c<BW-2){ if(k===14) return ['steel',-.08]; const x=c-28;                                                   /* 걸이와 키링 */
-   if(k<22&&k>14){ const q=[[1,'red',4],[4,'logo',6],[7,'mat',3]].find(q=>x===q[0]||x===q[0]+1); if(q&&k===15) return x===q[0]?['steel',-.15]:['white',.2]; if(q&&k-16<q[2]) return [q[1],.04]; }
-   for(const [k0,m] of [[23,'p2'],[BH-10,'p1']]) if(k>=k0&&k<k0+8&&x<9){ if(k===k0||k===k0+7||x===0||x===8) return ['steel',.1]; return k===k0+2&&x%2?['red',.05]:k===k0+4&&x>1&&x<7?['blue',.05]:[m,.2]; } }
-  return ['white',.14]; };
- box(BD[0],BD[1],0,.14,BD[2],BD[3],'white',{shadow:false,top:['white',.2],left:(a,b,z)=>pegs(Math.floor((a-BD[0])*S),Math.floor((BD[3]-z)*Hz))});
+ /* 게시판 : 금샘탕 벽의 자석 화이트보드. 올리브색 테두리와 회색 모서리, 손글씨 이름, 자석으로 붙인 종이 넉 장 */
+ const paper=[[4,15,11,21],[17,15,9,10],[17,26,9,10],[28,15,8,21]];
+ const pegs=(c,k)=>{ const e=BW-1, f=BH-1;
+  if(c<2||k<2||c>e-2||k>f-2){ if((c<4||c>e-4)&&(k<4||k>f-4)) return ['iron',.12]; return ['fr',k===0||c===0?.2:k===f||c===e?-.12:.04]; }
+  if(k<13) return bit(BOARD,c-5,k-4)==='#'?['navy',-.1]:['white',.12];
+  for(let n=0;n<4;n++){ const [x0,y0,w,h]=paper[n], x=c-x0, y=k-y0; if(x<0||y<0||x>=w||y>=h) continue;
+   if(y===0&&(x===1||x===w-2)) return ['iron',-.2];                                                      /* 자석 */
+   if(n===0){ if(y<5) return y===2&&x>1&&x<w-2?['white',.4]:['logo',.12]; if(x===0||x===w-1||y>h-3) return ['logo',.12];
+    if(y===6) return x>1&&x<w-2?[x===5?'red':'blue',.05]:['white',.45]; return y>8&&y<h-3&&(y-9)%2===0&&x>1&&x<w-2&&(x*y)%5?['steel',-.05]:['white',.45]; }
+   if(x===0||y===0||x===w-1||y===h-1) return ['steel',.12];
+   if(n===1) return y>2&&y%2===1&&x>1&&x<w-(y===7?4:2)?['iron',.05]:['white',.45];
+   if(n===2){ const q=Math.hypot(x-4,y-5.4); return q<1.2?['p1',.1]:q<3.1?[q>2.2?'iron':'white',q>2.2?0:.45]:['white',.45]; }
+   return y===3||y===4?(x>1&&x<w-2?['blue',.12]:['white',.45]):y===7||y===8&&h>12||y===15?(x>1&&x<w-2?['or',.05]:['white',.45]):(y===11||y===13||y===18)&&x>1&&x<w-2?['iron',.1]:['white',.45]; }
+  return ['white',.12]; };
+ box(BD[0],BD[1],0,.14,BD[2],BD[3],'fr',{shadow:false,top:['fr',.2],left:(a,b,z)=>pegs(Math.floor((a-BD[0])*S),Math.floor((BD[3]-z)*Hz))});
  box(11.05,12.85,4.1,7.7,.12,.42,'wood',{top:planks('wood',.36,1),left:['wood',.02]}); box(12.55,12.8,7.4,7.65,0,.12,'wood',{shadow:false}); box(12.55,12.8,4.15,4.4,0,.12,'wood',{shadow:false});
  box(10.25,10.95,1.3,2.1,0,1.3,'white',{top:['white',.12],left:(a,b,z)=>z>.55&&z<.95&&a>10.38&&a<10.82?['cold',.1]:['white',.05]});
  box(10.5,11.1,2.9,3.5,0,.1,'steel'); box(10.5,10.6,3.15,3.25,.1,1.15,'steel',{shadow:false}); box(10.45,10.68,2.98,3.42,1.15,1.4,'white',{shadow:false});
@@ -3361,11 +3432,12 @@ function startOnline(){
     $('#sayForm').addEventListener('submit',e=>{ e.preventDefault(); sayBath(); });
     $('#boardBtn').addEventListener('click',()=>openBoard());
     $$('#dlgBoard [data-tab]').forEach(b=>b.addEventListener('click',()=>drawBoard(b.dataset.tab)));
-    $('#boardMore').addEventListener('click',boardMore);
+    $('#boardMore').addEventListener('click',()=>boardMore(boardTab));
     $('#calAdd').addEventListener('click',()=>editEvent(null));
     $('#boardManage').addEventListener('click',()=>openManage('posts')); $('#manageBtn').addEventListener('click',()=>openManage('posts'));
     $$('#dlgManage [data-mtab]').forEach(b=>b.addEventListener('click',()=>{ mgTab=b.dataset.mtab; drawManage(true); }));
     $$('#dlgBpost [data-kind]').forEach(b=>b.addEventListener('click',()=>bpKind(b.dataset.kind))); $('#bpForm').addEventListener('submit',saveBpost);
+    boardMq.addEventListener('change',()=>{ if($('#dlgBoard').open) drawBoard(boardTab); });
     $('#dlgBoard').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });   /* 바깥을 누르면 닫힌다 */
     darkMq.addEventListener('change',()=>{ if(Online.room){ bakeBath(); paintBath(true); } });
     stillMq.addEventListener('change',()=>paintBath(true));
@@ -3534,11 +3606,12 @@ function paintBath(force){
 }
 /** 보일 때만 1초에 열네 장쯤 그린다. 화면 밖이거나 모션 줄이기면 멈춘다. */
 function bathRun(){
-  if(Online.raf||stillMq.matches||document.hidden||!Online.room||!(Online.shown||$('#dlgChar').open)) return;
+  const show=()=>Online.shown||$('#dlgChar').open||$('#dlgBoard').open;
+  if(Online.raf||stillMq.matches||document.hidden||!Online.room||!show()) return;
   const tick=ms=>{
     Online.raf=0;
-    if(ms-Online.last>=70){ Online.last=ms; paintBath(); if($('#dlgChar').open) paintChar(); }
-    if(!stillMq.matches&&!document.hidden&&(Online.shown||$('#dlgChar').open)) Online.raf=requestAnimationFrame(tick);
+    if(ms-Online.last>=70){ Online.last=ms; paintBath(); if($('#dlgChar').open) paintChar(); if($('#dlgBoard').open) paintBoardPic(); }
+    if(!stillMq.matches&&!document.hidden&&show()) Online.raf=requestAnimationFrame(tick);
   };
   Online.raf=requestAnimationFrame(tick);
 }
@@ -3601,6 +3674,8 @@ async function openMember(key){
 
 /* 게시판 창 : 공지사항, 금샘탕 일정, Q&A, 탕 이용 수칙
    공지 = 운영 패널의 한 줄 공지 + 게시판 관리에서 올린 글(Board.notices). 고정이 먼저, 그다음은 최근순. */
+/* 넓은 화면이면 가로 보드에 넷을 다 펼치고, 아니면 세로 보드에서 탭을 넘긴다 */
+const boardMq=matchMedia('(min-width:1000px) and (min-height:560px)'); let boardDots={};
 let boardTab='notice', calMonth=null, events=[];
 const Board={on:false, notices:[], pins:new Map(), rules:null, sig:''};
 const ms=t=>t?Date.parse(t)||0:0;
@@ -3654,29 +3729,62 @@ function drawBoardNew(){
     if(on&&!dot){ const i=el('i','new'); i.setAttribute('role','img'); i.setAttribute('aria-label','새 소식'); b.append(i); } else if(!on&&dot) dot.remove(); });
 }
 function openBoard(tab){
-  const f=boardFresh(), order=['notice','cal','qna','rules']; loadEvents();
+  const f=boardFresh(), order=['notice','cal','qna','rules']; boardDots={}; loadEvents();
   drawBoard(tab||(f[boardTab]?boardTab:order.find(k=>f[k])||boardTab));   /* 새 소식이 있는 탭부터 편다 */
   if(!$('#dlgBoard').open) $('#dlgBoard').showModal();
+  paintBoardPic(); bathRun();
 }
 function drawBoard(tab){
   if(tab==='rules'&&!Board.on) tab='notice';
-  boardTab=tab; const box=$('#boardBody'); box.textContent='';
-  $('#boardTabrules').hidden=!Board.on; $('#dlgBoard .tabs').classList.toggle('four',Board.on);
+  const box=$('#boardBody'), wide=boardMq.matches, wb=$('#dlgBoard .wb');
+  const at=wide===wb.classList.contains('wide')&&(wide||tab===boardTab)?[box,...box.querySelectorAll('section')].map(x=>x.scrollTop):[];
+  boardTab=tab; box.textContent=''; wb.classList.toggle('wide',wide); box.classList.toggle('two',!Board.on);
+  $('#boardTabrules').hidden=!Board.on;
   $$('#dlgBoard [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
-  box.setAttribute('aria-labelledby','boardTab'+tab);
-  $('#boardMore').hidden=tab==='cal'||tab==='rules'||(tab==='notice'&&!allNotices().length);
-  $('#calAdd').hidden=tab!=='cal'||!Me.can('moderate');
+  box.setAttribute('role',wide?'group':'tabpanel');
+  if(wide){ box.removeAttribute('aria-labelledby'); box.setAttribute('aria-label','게시판 내용'); $('.wb-top h2').after($('#boardPic')); }
+  else{ box.removeAttribute('aria-label'); box.setAttribute('aria-labelledby','boardTab'+tab); $('.wb-foot').prepend($('#boardPic')); }
+  $('#boardMore').hidden=wide||!boardHasMore(tab);
+  $('#calAdd').hidden=!(wide||tab==='cal')||!Me.can('moderate');
   $('#boardManage').hidden=!canKeep();
-  ({notice:drawNoticeTab,cal:drawCalTab,qna:drawQnaTab,rules:drawRulesTab})[tab](box);
-  try{ localStorage.setItem('udfc.bseen',JSON.stringify({...boardSeen(),[tab]:boardMarks()[tab]})); }catch(e){}
+  if(wide) drawWide(box); else BOARD_DRAW[tab](box);
+  const seen=wide?['notice','cal','qna',...(Board.on?['rules']:[])]:[tab], m=boardMarks(), s=boardSeen(); seen.forEach(k=>{ s[k]=m[k]; });
+  try{ localStorage.setItem('udfc.bseen',JSON.stringify(s)); }catch(e){}
+  [box,...box.querySelectorAll('section')].forEach((x,i)=>{ if(at[i]) x.scrollTop=at[i]; });
   drawBoardNew();
 }
+const BOARD_NAME={notice:'공지',cal:'일정',qna:'Q&A',rules:'이용 수칙'};
+const BOARD_DRAW={notice:b=>drawNoticeTab(b),cal:b=>drawCalTab(b),qna:b=>drawQnaTab(b),rules:b=>drawRulesTab(b)};
+const boardHasMore=k=>k==='qna'||(k==='notice'&&!!allNotices().length);
+/** 가로 보드. 일정 / 공지와 Q&A / 이용 수칙 세 칸이고, 칸마다 따로 내려 본다. */
+function drawWide(box){
+  const f=boardFresh(); for(const k in f) if(f[k]) boardDots[k]=true;     /* 여는 동안에는 새 소식 점을 남겨둔다 */
+  [['cal'],['notice','qna'],...(Board.on?[['rules']]:[])].forEach(ks=>{
+    const sec=el('section'); sec.tabIndex=0; sec.setAttribute('aria-label',ks.map(k=>BOARD_NAME[k]).join(', '));
+    ks.forEach(k=>{
+      const h=el('div','wb-h'), t=el('h3','',BOARD_NAME[k]);
+      if(boardDots[k]){ const i=el('i','new'); i.setAttribute('role','img'); i.setAttribute('aria-label','새 소식'); t.append(i); }
+      h.append(t);
+      if(boardHasMore(k)){ const b=el('button','wb-btn','더 보기'); b.type='button'; b.setAttribute('aria-label',BOARD_NAME[k]+' 더 보기'); b.addEventListener('click',()=>boardMore(k)); h.append(b); }
+      sec.append(h); BOARD_DRAW[k](sec);
+    });
+    box.append(sec);
+  });
+}
+/** 게시판에 앉아 있는 노란 사장님 슬라임 */
+function paintBoardPic(){
+  if(!Online.room) return;
+  const cv=$('#boardPic'), g=cv.getContext('2d'), im=g.createImageData(cv.width,cv.height), p=Bath.pose({seed:2,jump:-9},bathNow(),stillMq.matches);
+  Bath.sprite(im.data,cv.width,cv.height,{x:36,y:54-p.up*10,w:46,type:bathShape('',true),color:Bath.colorOf('owner'),sx:p.sx,sy:p.sy,sway:p.sway,blink:p.blink});
+  g.putImageData(im,0,0);
+}
+const paperNote=t=>{ const d=el('div','board-item'); d.append(el('p','',t)); return d; };
 const pinBadge=()=>el('span','badge badge--pin','고정');
 const dots=t=>kstDay(t).replace(/-/g,'.');
 const dayText=d=>`${+d.slice(5,7)}/${+d.slice(8)} (${'일월화수목금토'[new Date(d+'T00:00:00Z').getUTCDay()]})`;
 function drawNoticeTab(box){
   const l=allNotices();
-  if(!l.length) box.append(el('p','','지금은 걸려 있는 공지가 없어요.'));
+  if(!l.length) box.append(paperNote('지금은 걸려 있는 공지가 없어요.'));
   l.forEach(n=>{
     const d=el('div','board-item'), who=el('div','who'); if(n.pin) who.append(pinBadge());
     if(n.at0) who.append(el('span','t-meta',dots(n.at0)));
@@ -3685,34 +3793,42 @@ function drawNoticeTab(box){
     if(n.body) d.append(el('div','body',n.body)); box.append(d);
   });
 }
+/** 이용 수칙. 빈 줄로 나눈 덩어리마다 종이 한 장이고, 여러 장이면 첫 줄을 크게 적는다. */
 function drawRulesTab(box){
-  box.append(Board.rules?el('div','body',Board.rules.body):el('p','','아직 적어둔 이용 수칙이 없어요.'));
-  if(Board.rules){ box.firstChild.style.whiteSpace='pre-wrap'; box.firstChild.style.overflowWrap='anywhere'; }
+  if(!Board.rules){ box.append(paperNote('아직 적어둔 이용 수칙이 없어요.')); return; }
+  const l=Board.rules.body.split(/\n[^\S\n]*\n\s*/).map(x=>x.trim()).filter(Boolean);
+  l.forEach(x=>{
+    const n=x.indexOf('\n'), d=el('div','board-item board-rule'+(l.length<2?' plain':''));
+    if(l.length<2) d.append(el('div','body',x));
+    else{ d.append(el('h3','',n<0?x:x.slice(0,n))); if(n>=0) d.append(el('div','body',x.slice(n+1).trim())); }
+    box.append(d);
+  });
 }
 function drawQnaTab(box){
   const qs=DB.questions.filter(q=>!q.hidden).sort(byQ), pins=qs.filter(qPin).length;
-  if(!qs.length) box.append(el('p','','아직 올라온 질문이 없어요.'));
+  if(!qs.length) box.append(paperNote('아직 올라온 질문이 없어요.'));
   qs.slice(0,pins+5).forEach(q=>{
     const d=el('div','board-item'), who=el('div','who'); if(qPin(q)) who.append(pinBadge());
     who.append(el('span','nick',q.nick),el('span','t-meta',q.day.replace(/-/g,'.')));
     d.append(who,el('div','body',q.body));
-    if(q.answer){ const a=el('div','qa'); a.append(el('p','t-meta','사장님 답변'),el('div','body',q.answer)); d.append(a); }
+    if(q.answer) d.append(el('div','body ans','사장님: '+q.answer));
     else d.append(el('p','t-meta','답변을 기다리는 중이에요.'));
     box.append(d);
   });
 }
 /** 화이트보드 달력. 위에는 그달 일정을 색색으로, 아래에는 달력을 그린다. */
-function drawCalTab(box){
+function drawCalTab(out){
+  const paper=el('div','board-item board-cal'), box=el('div'); paper.append(box); out.append(paper);
   if(!calMonth) calMonth=kstDay().slice(0,7);
   const [y,m]=calMonth.split('-').map(Number), two=n=>String(n).padStart(2,'0');
   const list=[...events,...Board.notices.filter(n=>n.day)].filter(e=>e.day.startsWith(calMonth)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0), pens=['#1a8468','#2a4fa8','#c8304e'];
   const go=n=>{ const d=new Date(Date.UTC(y,m-1+n,1)); calMonth=d.toISOString().slice(0,7); drawBoard('cal'); };
   const head=el('div','cal-head'), arrow=(t,l,n)=>{ const b=el('button','',t); b.type='button'; b.setAttribute('aria-label',l); b.addEventListener('click',()=>{ go(n); $(`.cal-head [aria-label="${l}"]`).focus(); }); return b; };
-  head.append(arrow('‹','이전 달',-1),el('span','',(y===+kstDay().slice(0,4)?'':y+'년 ')+m+'월 일정'),arrow('›','다음 달',1));
+  head.append(arrow('‹','이전 달',-1),el('h3','',(y===+kstDay().slice(0,4)?'':y+'년 ')+m+'월 프로그램'),arrow('›','다음 달',1));
   const ul=el('ul','cal-list');
   list.forEach((e,i)=>{
     const li=el('li'); li.style.setProperty('--pen',pens[i%3]);
-    li.append(el('span','',dayText(e.day)),el('span','',e.title));
+    li.append(el('span','',dayText(e.day).split(' ')[0]),el('span','',e.title));
     if(canKeep()||(e.kind==='event'&&Me.can('moderate'))){
       const row=el('span','row'), ed=el('button','btn','고치기'), rm=el('button','btn','지우기'); ed.type=rm.type='button';
       ed.addEventListener('click',()=>editEvent(e)); rm.addEventListener('click',()=>dropBpost(e)); row.append(ed,rm); li.append(row);
@@ -3799,14 +3915,14 @@ function mgQna(box){
 }
 function mgRules(box){
   const f=el('div','field'), l=el('label','','이용 수칙'), ta=el('textarea'); ta.id='mgRules'; ta.rows=12; ta.maxLength=2000; l.htmlFor='mgRules';
-  ta.value=Board.rules?Board.rules.body:''; ta.placeholder='한 줄에 하나씩 적으시면 보기 좋아요';
+  ta.value=Board.rules?Board.rules.body:''; ta.placeholder='입욕 전에 꼭 샤워해주세요\n비누로 깨끗하게 씻고 들어가요\n\n(한 줄 띄우면 다음 종이로 넘어가요)';
   const save=el('button','btn btn--primary','저장'); save.type='button';
   save.addEventListener('click',async()=>{
     save.disabled=true;
     try{ await Api.saveRules(ta.value.trim()); toast('이용 수칙을 저장했어요','good'); await loadEvents(); }
     catch(x){ toast(errMsg(x),'bad'); } save.disabled=false;
   });
-  f.append(l,ta,el('span','hint','비우고 저장하면 수칙이 내려가요. 사장님과 범쨩만 고칠 수 있어요.')); box.append(f,save);
+  f.append(l,ta,el('span','hint','한 줄 띄우면 종이가 나뉘고, 종이마다 첫 줄이 크게 보여요. 비우고 저장하면 수칙이 내려가요. 사장님과 범쨩만 고칠 수 있어요.')); box.append(f,save);
 }
 /** 공지와 일정이 같이 쓰는 서식. e 가 없으면 새 공지로 시작한다. */
 function openBpost(e){
@@ -3836,10 +3952,10 @@ async function saveBpost(ev){
   bpBusy=false; $('#bpSave').disabled=false;
 }
 /** 페이지의 원래 칸으로 데려간다. */
-function boardMore(){
-  $('#dlgBoard').close();
-  const to=boardTab==='notice'?$('#noticeSlot'):$('#fanmeeting');
-  setTimeout(()=>to.scrollIntoView({behavior:stillMq.matches?'auto':'smooth',block:boardTab==='notice'?'center':'start'}),0);
+function boardMore(k){
+  $('#dlgBoard').close(); const top=k==='notice';
+  const to=top?$('#noticeSlot'):$('#fanmeeting');
+  setTimeout(()=>to.scrollIntoView({behavior:stillMq.matches?'auto':'smooth',block:top?'center':'start'}),0);
 }
 
 /* 내 캐릭터 창 */
