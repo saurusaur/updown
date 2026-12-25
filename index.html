@@ -499,10 +499,10 @@ dialog::backdrop{
 /* 보이는 단추는 작게, 누르는 자리는 위로 넉넉하게. 이름과 말풍선은 이 위에 그려진다 */
 .char-btn{position:absolute;right:0;bottom:0;padding:10px 5px 5px;border:0;background:transparent;line-height:0;cursor:pointer;}
 .char-btn .btn{min-height:26px;padding:1px 8px 0;font-size:13px;line-height:1;font-weight:400;white-space:nowrap;}
-.chat-btn{bottom:33px;padding-bottom:2px;}.chat-btn:not([hidden])+.char-btn{padding-top:2px;}.chat-btn[hidden]{display:none;}
+.chat-btn,.group-btn{bottom:33px;padding-bottom:2px;}.has-group .chat-btn{bottom:63px;}.chat-btn:not([hidden])~.char-btn,.group-btn:not([hidden])+.char-btn{padding-top:2px;}.char-btn[hidden]{display:none;}
 .char-btn:focus-visible{outline:none;}.char-btn:focus-visible .btn{background:var(--yolk);color:#141414;}
-@media(max-width:350px){.char-btn .btn{padding-inline:5px;font-size:12px;}.chat-btn{bottom:31px;}.chat-btn .btn,.chat-btn:not([hidden])+.char-btn .btn{min-height:24px;}}
-@media(min-width:560px){.chat-btn{bottom:38px;}.bath-note,.bath-tip,.bath-count{font-size:16px;top:12px;}.bath-tip{right:14px;}.bath-note{left:12px;}.bath-count{left:14px;}.char-btn{padding:8px;}.char-btn .btn{min-height:30px;padding-inline:10px;font-size:15px;}}
+@media(max-width:350px){.char-btn .btn{padding-inline:5px;font-size:12px;}.chat-btn,.group-btn{bottom:31px;}.has-group .chat-btn{bottom:59px;}.chat-btn .btn,.group-btn .btn,.chat-btn:not([hidden])~.char-btn .btn,.group-btn:not([hidden])+.char-btn .btn{min-height:24px;}}
+@media(min-width:560px){.chat-btn,.group-btn{bottom:38px;}.has-group .chat-btn{bottom:75px;}.bath-note,.bath-tip,.bath-count{font-size:16px;top:12px;}.bath-tip{right:14px;}.bath-note{left:12px;}.bath-count{left:14px;}.char-btn{padding:8px;}.char-btn .btn{min-height:30px;padding-inline:10px;font-size:15px;}}
 .bath-names{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;pointer-events:none;overflow:hidden;}
 .bath-names span{position:absolute;left:0;top:0;white-space:nowrap;padding:0 2px;
   font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;color:#fff;
@@ -522,7 +522,7 @@ dialog::backdrop{
 .say-mute{margin-top:6px;min-height:40px;padding:5px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;text-align:center;border:var(--bd);background:var(--card-2);font:400 14px/1.35 var(--font-body);word-break:keep-all;}
 .say-mute[hidden]{display:none;}.say-mute b{font-weight:400;color:#c01f1f;font-variant-numeric:tabular-nums;}.say-log:empty+.say-mute,.say-log.none+.say-mute{margin-top:0;}.say-log p[hidden]{display:none;}
 /* 남의 캐릭터를 누르면 뜨는 작은 카드 */
-.who-card{position:fixed;top:0;right:0;bottom:0;left:0;margin:auto;width:208px;height:fit-content;max-height:88vh;max-height:88svh;overflow:auto;padding:12px 14px 14px;word-break:keep-all;}
+.who-card{position:fixed;top:0;right:0;bottom:0;left:0;margin:auto;width:248px;height:fit-content;max-height:88vh;max-height:88svh;overflow:auto;padding:12px 14px 14px;word-break:keep-all;}
 .who-card.why{width:284px;width:min(92vw,284px);}
 .who-card h2{margin:0;padding-right:26px;font:400 18px/1.3 var(--font-head);overflow-wrap:anywhere;}.who-card h3{margin:2px 0 0;font:400 18px/1.3 var(--font-head);}.who-card h3[hidden]{display:none;}.who-card.why h2{font-size:13px;color:var(--grey);}.who-card p{margin:2px 0 0;font:400 13px/1.45 var(--font-body);color:var(--grey);}
 .who-top{display:flex;align-items:center;gap:10px;}.who-top>div{flex:1;min-width:0;}#whoPic{flex:none;display:block;width:54px;height:54px;image-rendering:pixelated;}
@@ -530,7 +530,7 @@ dialog::backdrop{
 .tap{border:0;background:transparent;padding:5px 3px;line-height:0;cursor:pointer;}.tap .btn,.tap .chip{display:inline-flex;align-items:center;min-height:27px;padding:1.6px 9px 0;font:400 13px/1 var(--font-body);white-space:nowrap;}.tap .chip{padding-inline:7px;}
 .tap:focus-visible{outline:none;}.tap:focus-visible .btn,.tap:focus-visible .chip{outline:2px solid #1c4fb8;outline-offset:-4px;}.tap[disabled]{cursor:not-allowed;}.tap[disabled] .btn{opacity:.5;}
 .tap[aria-checked="true"] .chip{background:#d42121;color:#fff;}
-#whoReport{margin:1px 0 0 -3px;}.who-card .sheet-close{top:0;right:0;width:40px;height:40px;}
+#whoOne{display:flex;margin:1px 0 0 -3px;}#whoOne[hidden]{display:none;}.follow-btn{margin-bottom:var(--s3);}.who-card .sheet-close{top:0;right:0;width:40px;height:40px;}
 .who-card .chips{display:flex;flex-wrap:wrap;gap:0;margin:5px -3px 3px;}
 .who-card textarea{min-height:50px!important;width:100%;}.who-card textarea+p{margin-top:6px;}.who-card .err{color:var(--red);}.who-card .err:empty{display:none;}
 .who-acts{display:flex;justify-content:flex-end;margin:5px -3px -5px;}
@@ -851,6 +851,7 @@ input[type=date]{width:100%;}
 여는 중이에요</h2>
           <span class="bath-tip">가고싶은 곳 터치!</span>
           <button class="char-btn chat-btn" type="button" id="chatBtn" hidden><span class="btn btn--sm">채팅 관리</span></button>
+          <button class="char-btn group-btn" type="button" id="groupBtn" hidden><span class="btn btn--sm">그룹 해산</span></button>
           <button class="char-btn" type="button" id="charBtn"><span class="btn btn--sm" id="charText">내 캐릭터</span></button>
           <div class="bath-names" id="bathNames" aria-hidden="true"></div>
         </div>
@@ -1054,7 +1055,7 @@ input[type=date]{width:100%;}
   <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
   <div class="who-top">
     <canvas id="whoPic" width="54" height="54" aria-hidden="true"></canvas>
-    <div><h2 id="whoName"></h2><div id="whoOne"><button class="tap" type="button" id="whoReport"><span class="btn">신고하기</span></button></div><h3 id="whyTitle" hidden>왜 신고하나요?</h3></div>
+    <div><h2 id="whoName"></h2><div id="whoOne"><button class="tap" type="button" id="whoFollow"><span class="btn">따라다니기</span></button><button class="tap" type="button" id="whoReport"><span class="btn">신고하기</span></button></div><h3 id="whyTitle" hidden>왜 신고하나요?</h3></div>
   </div>
   <form id="whoWhy" novalidate hidden>
     <div class="chips" id="whyCats" role="radiogroup" aria-labelledby="whyTitle"></div>
@@ -1938,6 +1939,9 @@ const ERR={
   CHAT_FAST:'조금만 천천히 말해주세요.',
   CHAT_MUTED:'신고가 들어와서 10분 동안 채팅을 쉬어요.',
   CHAT_GONE:'하루가 지나 이미 지워진 말이에요.',
+  FOLLOW_GONE:'방금 나가셔서 따라갈 수 없었어요.',
+  FOLLOW_OUT:'탕에 들어간 다음에 따라갈 수 있어요.',
+  FOLLOW_LOOP:'내 뒤를 따라오고 있는 분이라 따라갈 수 없어요.',
   REPORT_GONE:'방금 나가셔서 신고할 수 없었어요.',
   REPORT_ADMIN:'매니저님과 운영자는 신고할 수 없어요.',
   REPORT_AGAIN:'이미 신고하셨어요. 운영진이 확인할게요.',
@@ -2068,6 +2072,9 @@ const ApiSupabase={
     try{ return await SB.rpc('fc_chat_report',{p_token:this.token,p_key:key,p_why:why}); }
     catch(e){ if(e.status!==404) throw e; return SB.rpc('fc_chat_report',{p_token:this.token,p_key:key}); }   /* 까닭을 아직 안 받는 서버 */
   },
+  /** 따라가기. key 가 없으면 그만 따라간다 */
+  follow(key){ return SB.rpc('fc_follow',{p_token:this.token,p_key:key||null}); },
+  disband(){ return SB.rpc('fc_disband',{p_token:this.token}); },
   chatLog(){ return SB.rpc('fc_chat_log',{p_token:this.token}); },
   chatHide(id,on){ return SB.rpc('fc_chat_hide',{p_token:this.token,p_id:id,p_hide:on}); },
   chatUnmute(id){ return SB.rpc('fc_chat_unmute',{p_token:this.token,p_member_id:id}); },
@@ -3680,7 +3687,7 @@ function startOnline(){
     $('#bathRoom').addEventListener('keydown',keyBath);
     /* 폰에서 치던 중에 방이나 보내기를 눌러도 키보드가 안 닫힌다 */
     for(const q of ['#bathRoom','#saySend']) $(q).addEventListener('mousedown',e=>{ if(Kb.say) e.preventDefault(); });
-    $('#charBtn').addEventListener('click',openChar); $('#chatBtn').addEventListener('click',openChats); $('#whoReport').addEventListener('click',reportWho); $('#whoWhy').addEventListener('submit',sendWhy);
+    $('#charBtn').addEventListener('click',openChar); $('#chatBtn').addEventListener('click',openChats); $('#groupBtn').addEventListener('click',disband); $('#whoFollow').addEventListener('click',()=>{ const k=$('#dlgWho').dataset.key; $('#dlgWho').close(); followWho(k); }); $('#whoReport').addEventListener('click',reportWho); $('#whoWhy').addEventListener('submit',sendWhy);
     $('#dlgWho').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });
     $('#sayIn').addEventListener('mousedown',e=>{ if(e.target.readOnly) e.preventDefault(); });
     $('#sayIn').addEventListener('click',e=>{ if(e.target.readOnly) greetFirst(); });
@@ -3772,17 +3779,20 @@ function bakeBath(){
 
 /** 서버가 준 위치로 캐릭터를 보낸다. 새로 온 사람은 위에서 떨어지고, 옮긴 사람은 걸어간다. */
 function placeOnline(first){
-  const mine=myKey(), t=bathNow(), next=new Map(), past=first?pastHeat():null;
+  const mine=myKey(), t=bathNow(), next=new Map(), past=first?pastHeat():null, moved=new Map();
   for(const r of Online.rows){
     const to=Bath.settle(+r.a,+r.b), was=Online.chars.get(r.nick_key), h=hash32(r.nick_key);
     const c=was||{key:r.nick_key,seed:h%97/7,flip:!!(h&2),a:to[0],b:to[1],lift:0,to,type:bathShape(r.nick_key,r.is_owner)};
     Object.assign(c,{name:r.nick,color:Bath.colorOf(r.color),owner:!!r.is_owner,me:r.nick_key===mine});
     if(!was){ ground(c,true); c.warmAt=t; if(past&&past.h[c.key]){ c.heat=+past.h[c.key]||0; c.warmAt=t-past.ago; } if(!first&&!stillMq.matches) c.go={t,len:DROP_S,drop:true,from:to}; }
-    else if(Math.hypot(to[0]-c.to[0],to[1]-c.to[1])>.05) walkTo(c,to);
-    heatFrom(c,r);
+    else if(Math.hypot(to[0]-c.to[0],to[1]-c.to[1])>.05){ if(r.follow) moved.set(r.nick_key,to); else{ moved.set(r.nick_key,null); walkTo(c,to); } }
+    if(!moved.get(r.nick_key)) heatFrom(c,r);
     next.set(r.nick_key,c);
   }
   Online.chars=next;
+  /* 따라가는 사람은 맨 앞사람이 걷기 시작한 바로 그때 같이 떠나서, 앞사람이 간 길을 줄지어 간다 */
+  for(const r of Online.rows) if(!r.follow){ const go=moved.has(r.nick_key); lineOf(r.nick_key).forEach((q,i)=>{ const to=moved.get(q.nick_key); if(to||go) trailTo(next.get(q.nick_key),next.get(r.nick_key),i+1,to||next.get(q.nick_key).to); }); }
+  for(const r of Online.rows) if(moved.get(r.nick_key)) heatFrom(next.get(r.nick_key),r);
   drawBathText(); drawNames(); paintBath(true); bathRun();
 }
 function walkTo(c,to){
@@ -3791,6 +3801,32 @@ function walkTo(c,to){
   /* 가는 쪽을 본다. 두 그림 가운데 하나(a)는 원래 왼쪽을, 다른 하나는 오른쪽을 보고 있다 */
   if(Math.abs((to[0]-to[1])-(c.a-c.b))>.4) c.flip=((to[0]-to[1])<(c.a-c.b))!==(c.type==='a');
   c.go={t:bathNow(),len:Math.max(.35,far/(WALK*pace(c))),hops:Math.max(1,Math.round(far/1.25)),from:[c.a,c.b]};
+}
+/* 따라다니기 : 서버가 누가 누구를 따라가는지(follow)와 줄 선 순서(follow_no), 멈출 자리를 알려준다. 가는 모습은 여기서 그린다 */
+const TAIL=1.05;   /* 앞뒤 사이 거리 */
+const canFollow=()=>!!Online.rows&&Online.rows.some(r=>'follow' in r);
+/** 그 사람 뒤에 선 사람들. 줄 선 순서대로 */
+function lineOf(key){
+  const has=new Set([key]), out=[]; let more=true;
+  while(more){ more=false; for(const r of Online.rows) if(r.follow&&has.has(r.follow)&&!has.has(r.nick_key)){ has.add(r.nick_key); out.push(r); more=true; } }
+  return out.sort((p,q)=>p.follow_no-q.follow_no);
+}
+/** lead 가 걷고 있는 길을 i 번째로 뒤따라가다가 자기 자리(to)로 간다 */
+function trailTo(c,lead,i,to){
+  if(!c) return; const L=lead&&lead.go, t=bathNow(), g=c.go;
+  if(stillMq.matches||!L||L.drop||L.trail){ if(Math.hypot(to[0]-c.to[0],to[1]-c.to[1])>.05||g) walkTo(c,to); return; }
+  if(g&&g.trail===L&&!g.peel){ warm(c,t); c.to=to; return; }   /* 이미 줄에 있으면 멈출 자리만 바꾼다 */
+  warm(c,t); c.to=to; const D=Math.hypot(lead.to[0]-L.from[0],lead.to[1]-L.from[1]), v=D/L.len, s=t-L.t;
+  c.go={trail:L,end:lead.to,D,v,back:i*TAIL,s,e:Math.max(i*TAIL/v,s+.3),from:[c.a,c.b],face:c.a-c.b,i};
+}
+/** 줄지어 가는 한 장면. 앞사람이 떠난 자리까지 와서 그 길을 따라가고, 앞사람이 멈추면 저마다 자리로 흩어진다. 다 왔으면 true */
+function trailStep(c,t){
+  const g=c.go, T=g.trail, u=t-T.t, on=s=>{ const k=Math.max(0,Math.min(1,s/g.D)); return [T.from[0]+(g.end[0]-T.from[0])*k,T.from[1]+(g.end[1]-T.from[1])*k]; }; let p, k=0;
+  if(u<T.len||!g.peel&&u<g.s+.05){ const m=u<g.e?Math.max(0,(u-g.s)/(g.e-g.s)):1, q=on(g.v*Math.max(u,g.e)-g.back); p=[g.from[0]+(q[0]-g.from[0])*m,g.from[1]+(q[1]-g.from[1])*m]; }
+  else{ if(!g.peel) g.peel={t:Math.max(T.t+T.len,Math.min(t,T.t+T.len+.1)),from:[c.a,c.b],to:c.to,len:Math.max(.3,Math.hypot(c.to[0]-c.a,c.to[1]-c.b)/(WALK*1.15))};
+    k=Math.min(1,(t-g.peel.t)/g.peel.len); p=[g.peel.from[0]+(g.peel.to[0]-g.peel.from[0])*k,g.peel.from[1]+(g.peel.to[1]-g.peel.from[1])*k]; }
+  [c.a,c.b]=p; const d=c.a-c.b-g.face; if(Math.abs(d)>.3){ c.flip=(d<0)!==(c.type==='a'); g.face=c.a-c.b; }
+  c.lift=Math.abs(Math.sin(Math.PI*(u*g.v/1.25-g.i*.35)))*Math.min(1,(u-g.s)/.15,(1-k)*4)*(c.kind==='w'?.3:.7); ground(c,k>=1); return k>=1;
 }
 /* 체온. 뜨거운 데 있으면 1 까지 올라 빨개지고 느려진다. 냉탕은 -1 까지 내려 파래지고 빨라진다.
    그 밖의 자리(탈의실, 욕실 바닥, 바가지탕)에서는 제 색으로 돌아온다. 서버가 자리를 옮긴 때의 체온과 그 시각을
@@ -3854,6 +3890,7 @@ function drawBathText(){
   const rows=Online.rows; if(!rows) return;
   $('#bathTitle').textContent=rows.length?`지금 ${rows.length}명 목욕 중`:'지금은 탕이\n비어 있어요';
   $('#charText').textContent=Me.row?'내 캐릭터':'이름표 달고 입장'; $('#chatBtn').hidden=!canChats();
+  { const m=myRow(), on=!!m&&(!!m.follow||rows.some(r=>r.follow===m.nick_key)); $('#groupBtn').hidden=!on; $('#bathStage').classList.toggle('has-group',on); }
   $('#bathNote').textContent=Online.fails>=3?'연결이 끊겼어요. 다시 부르는 중이에요.'
     :Me.row&&!myRow()?'지금은 탕 밖에 계세요.':'';
   const by=new Map(); for(const r of rows){ const k=Bath.at(...Bath.settle(+r.a,+r.b)).name; by.set(k,[...(by.get(k)||[]),r.nick]); }
@@ -3895,6 +3932,7 @@ function paintBath(force){
   const R=Online.room; if(!R||!(force||Online.shown)) return;
   const t=bathNow(), still=stillMq.matches; let moved=false;
   for(const c of Online.chars.values()) if(c.go){
+    if(c.go.trail){ moved=true; if(trailStep(c,t)){ c.go=null; c.lift=0; c.jump=t-.56; } continue; }
     const g=c.go, k=still?1:Math.min(1,(t-g.t)/g.len); moved=true;
     c.a=g.from[0]+(c.to[0]-g.from[0])*k; c.b=g.from[1]+(c.to[1]-g.from[1])*k;
     c.lift=g.drop?(1-k*k)*4:Math.abs(Math.sin(k*Math.PI*g.hops))*(c.kind==='w'?.3:.7);
@@ -3921,8 +3959,10 @@ function bathRun(){
 /** 걸어가기. 내 화면은 바로 움직이고 서버에는 마지막으로 누른 곳만 보낸다. */
 function goTo(a,b){
   const r=myRow(), c=r&&Online.chars.get(r.nick_key); if(!c) return;
-  const to=Bath.settle(a,b).map(v=>Math.round(v*100)/100); [r.a,r.b]=to;
+  const to=Bath.settle(a,b).map(v=>Math.round(v*100)/100); [r.a,r.b]=to; if(r.follow) r.follow=null;   /* 다른 곳을 누르면 그만 따라간다 */
   walkTo(c,to); if(r.warmAt!=null){ r.heat=c.heat; r.warmAt=c.warmAt; }
+  /* 나를 따라오는 사람도 내 화면에서 바로 같이 떠난다. 멈출 자리는 곧 서버가 알려준다 */
+  lineOf(r.nick_key).forEach((q,i)=>trailTo(Online.chars.get(q.nick_key),c,i+1,Bath.settle(to[0]+1.3*Math.cos(i*2.4),to[1]+1.3*Math.sin(i*2.4))));
   Online.want=to; Online.seq++; drawBathText(); drawNames(); paintBath(true); bathRun();
   clearTimeout(Online.timer); Online.timer=setTimeout(pollOnline,250);
 }
@@ -3934,7 +3974,7 @@ function tapBath(e){
     Math.abs(R.X(c.a,c.b)-x)<S*(c.owner?.85:.7)&&y<R.Y(c.a,c.b,c.z)+1&&y>R.Y(c.a,c.b,c.z)-S*1.5);
   if(hit){ hit.jump=bathNow(); Online.front=hit.key; drawNames();
     if(Me.can('moderate')&&!hit.me) openMember(hit.key);   /* 운영자에게만 회원 정보가 뜬다 */
-    else if(!hit.me&&Online.mod&&!isAdminNick(hit.name)) openWho(hit);   /* 그 밖의 사람에게는 신고하기 */
+    else if(!hit.me&&(canFollow()||Online.mod&&!isAdminNick(hit.name))) openWho(hit);   /* 그 밖의 사람에게는 따라다니기와 신고하기 */
     return; }
   const p=R.pick(x,y); if(!p) return;
   if(!Me.row){ toast('이름표를 달면 내 캐릭터가 탕에 들어가요.'); return; }
@@ -4055,9 +4095,30 @@ async function sayBath(){
   finally{ sayBath.busy=false; }
 }
 
+const amFollowing=k=>{ const m=myRow(); return !!m&&m.follow===k; };
+/** 따라다니기, 그만 따라가기 */
+async function followWho(key){
+  const r=Online.rows&&Online.rows.find(q=>q.nick_key===key), stop=amFollowing(key);
+  if(!Me.row){ toast('이름표를 달면 따라다닐 수 있어요.'); return; } if(banBlocked()||followWho.busy) return;
+  if(!stop&&!myRow()){ pollOnline(); toast('탕에 들어가는 중이에요. 잠깐만 기다려주세요.'); return; }
+  followWho.busy=true;
+  try{ if(Online.want){ await Api.online(Online.want,null); Online.want=null; }   /* 방금 누른 곳으로 먼저 간다. 뒤바뀌면 따라가기가 풀린다 */
+    await Api.follow(stop?null:key); toast(stop?'그만 따라가요.':(r?r.nick:'')+'님을 따라다녀요. 다른 곳을 누르면 멈춰요.','good'); }
+  catch(e){ toast(errMsg(e),'bad'); }
+  finally{ followWho.busy=false; }
+  Online.rev=null; Online.seq++; pollOnline();
+}
+/** 그룹 해산 : 나를 따라오는 사람을 다 떼어내고, 내가 따라가던 중이면 나도 빠진다 */
+async function disband(){
+  if(disband.busy) return; disband.busy=true; const m=myRow(), led=!!m&&Online.rows.some(r=>r.follow===m.nick_key);
+  try{ await Api.disband(); toast(led?'그룹을 해산했어요.':'그룹에서 나왔어요.','good'); } catch(e){ toast(errMsg(e),'bad'); }
+  finally{ disband.busy=false; }
+  Online.rev=null; Online.seq++; pollOnline();
+}
+
 /* 신고 : 남의 캐릭터를 누르면 뜬다. 두 명이 10분 안에 신고하면 서버가 그 사람의 채팅을 10분 쉬게 한다 */
 function openWho(c){
-  $('#whoName').textContent=c.name; { const cv=$('#whoPic'), g=cv.getContext('2d'), im=g.createImageData(cv.width,cv.height); Bath.sprite(im.data,cv.width,cv.height,{x:27,y:50,w:46,type:c.type,color:c.color,flip:c.flip,sx:1,sy:1,sway:0}); g.putImageData(im,0,0); } $('#dlgWho').dataset.key=c.key; whoStep(false); $('#dlgWho').showModal();
+  $('#whoName').textContent=c.name; { const cv=$('#whoPic'), g=cv.getContext('2d'), im=g.createImageData(cv.width,cv.height); Bath.sprite(im.data,cv.width,cv.height,{x:27,y:50,w:46,type:c.type,color:c.color,flip:c.flip,sx:1,sy:1,sway:0}); g.putImageData(im,0,0); } $('#dlgWho').dataset.key=c.key; $('#whoFollow').hidden=!canFollow(); $('#whoFollow').firstChild.textContent=amFollowing(c.key)?'그만 따라가기':'따라다니기'; $('#whoReport').hidden=!Online.mod||isAdminNick(c.name); whoStep(false); $('#dlgWho').showModal();
 }
 /** 작은 카드의 두 화면. 누구인지, 그리고 왜 신고하는지 */
 const WHY=['욕설이나 비방','도배','불쾌한 말','기타']; let whyPick='';
@@ -4140,6 +4201,7 @@ async function openMember(key){
   catch(e){ d.close(); toast(errMsg(e),'bad'); return; }
   const m=rows.find(x=>x.nickKey===key); box.textContent='';
   if(!m){ box.append(el('p','t-meta','회원 정보를 못 찾았어요.')); return; }
+  if(canFollow()&&key!==myKey()&&Online.rows.some(r=>r.nick_key===key)){ const b=smallBtn(amFollowing(key)?'그만 따라가기':'따라다니기',()=>{ d.close(); followWho(key); },' follow-btn'); box.append(b); }
   const c=Online.chars.get(key), joined=kstDay(Date.parse(m.joinedAt)||m.joinedAt).replace(/-/g,'.');
   box.append(memberCard(m,async()=>{ pollOnline(); await openMember(key); }),
     el('p','t-meta','입덕한 날 '+joined+(c?' · 지금 '+Bath.at(c.a,c.b).name:' · 지금은 방에 없어요')));

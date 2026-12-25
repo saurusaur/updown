@@ -284,8 +284,6 @@ returns text language sql stable as $$
               else (fc_colors())[1 + (v.id % array_length(fc_colors(), 1))::int] end
 $$;
 
--- 지금 있는 사람. 45초 안에 소식이 있었던 사람만, 차단된 사람은 빼고.
--- 시각과 토큰은 내보내지 않는다.
 -- 끝까지 변하는 데 걸리는 초: 고온탕, 온탕, 냉탕, 사우나, 다른 자리에서 원래 색으로 돌아오는 시간,
 -- 그리고 반대쪽 물에 들어갔을 때 원래 색까지 오는 시간.
 -- 페이지도 이 숫자를 받아서 센다. 빠르기를 바꿀 때는 여기 숫자만 고쳐서 이 함수 하나만 다시 만들면 된다.
@@ -311,15 +309,6 @@ returns double precision language sql stable as $$
     when h * g < 0 then greatest(-1, least(1, g * (s - abs(h) * (fc_heat_secs())[6])))
     else greatest(-1, least(1, h + g * s)) end
 $$;
-
-create or replace view v_bathers as
-  select m.nick, m.nick_key, fc_color_of(m) as color, fc_is_owner(m) as is_owner, p.a, p.b,
-         round(p.heat::numeric, 3) as heat, (extract(epoch from p.heat_at) * 1000)::bigint as heat_at,
-         1 as pace, fc_heat_secs() as secs   -- pace 는 예전 페이지가 보던 것. 지금은 secs 를 본다
-  from fc_bathers p join fc_members m on m.id = p.member_id
-  where p.seen_at > now() - interval '45 seconds'
-    and (m.banned_until is null or m.banned_until <= now())
-  order by p.came_at, m.id;
 
 -- 채팅 신고와 채팅 관리 ----------------------------------------------------
 -- 남의 캐릭터를 눌러 신고한다. 서로 다른 두 명이 10분 안에 같은 사람을 신고하면 그 사람은 10분 동안 채팅을 쉰다.
@@ -454,6 +443,98 @@ begin
 end $$;
 revoke all on function fc_need_chat_admin(uuid) from anon, authenticated, public;
 
+-- 따라다니기 ----------------------------------------------------------------
+-- 남의 캐릭터를 눌러 따라다닌다. 앞사람이 자리를 옮기면 서버가 뒷사람들 자리도 그 곁으로 같이 옮겨서, 모두 같은 줄을 본다.
+-- 다른 곳을 누르면 그만두고, 앞사람이 나가면 끝난다. 해산하면 내 뒤의 줄이 다 풀린다.
+alter table fc_bathers add column if not exists follow_id bigint references fc_members(id) on delete set null;
+alter table fc_bathers add column if not exists follow_at timestamptz;
+-- 지금 방에 있는 사람
+create or replace function fc_here()
+returns setof fc_bathers language sql stable as $$
+  select p.* from fc_bathers p join fc_members m on m.id = p.member_id
+   where p.seen_at > now() - interval '45 seconds' and (m.banned_until is null or m.banned_until <= now())
+$$;
+-- 내 뒤에 선 사람들. 나를 따라오는 사람과 그 뒤를 따라오는 사람까지, 따라온 순서대로
+create or replace function fc_line(p_id bigint)
+returns bigint[] language sql stable as $$
+  with recursive l as (
+    select h.member_id, h.follow_at from fc_here() h where h.follow_id = p_id
+    union select h.member_id, h.follow_at from fc_here() h join l on h.follow_id = l.member_id)
+  select coalesce(array_agg(member_id order by follow_at, member_id), '{}') from l where member_id <> p_id
+$$;
+-- 따라온 사람이 멈출 수 있는 자리. 페이지 쪽 Bath 의 방 모양에서 골랐다
+create or replace function fc_seats()
+returns table (a float8, b float8) language sql immutable as $$
+  select * from unnest(
+    array[0.75,1,1,1,1,1,1,1,1,1,1,1.56,1.6,1.7,1.7,1.7,1.7,1.7,1.7,1.7,1.7,1.7,1.8,1.8,2.3,2.38,2.4,2.4,2.4,2.6,2.75,2.82,2.82,2.82,2.82,2.82,3,3,3,3.1,3.19,3.2,3.4,3.6,3.7,3.8,3.8,3.9,4,4.2,4.2,4.23,4.23,4.23,4.23,4.23,4.4,4.5,4.6,4.6,5,5,5,5,5,5.1,5.1,5.1,5.1,5.2,5.2,5.3,5.7,5.78,5.78,5.8,5.9,6,6.1,6.1,6.1,6.3,6.4,6.5,6.5,6.5,6.63,6.63,6.9,6.9,6.9,6.9,7.1,7.1,7.2,7.3,7.47,7.47,7.7,7.7,7.7,7.7,7.8,7.8,7.8,7.8,7.8,8.2,8.2,8.2,8.32,8.32,8.4,8.5,8.5,8.5,8.5,8.6,8.6,8.7,8.8,8.9,9,9.1,9.1,9.4,9.4,9.5,9.7,9.8,10.2,10.6,10.6,10.6,10.6,10.6,10.6,10.6,10.6,10.6,10.6,10.6,11,11.3,11.3,11.3,11.3,11.3,11.4,11.5,11.5,11.5,11.5,11.5,11.6,11.7,12,12,12,12.1,12.2,12.2,12.3,12.4,12.4,12.4,12.4,12.4,12.7,12.8,12.8,12.9,12.9]::float8[],
+    array[0.55,3.7,4.5,5.3,6.1,6.9,7.7,8.5,9.3,10.1,10.9,0.55,11.5,4.1,4.9,5.7,6.5,7.3,8.1,8.9,9.7,10.5,1.4,2.2,11.1,0.55,3.7,4.5,10.1,1.4,2.35,5.22,6.18,7.15,8.12,9.08,3.1,10.7,11.5,4.1,0.55,9.9,1.4,2.2,11.1,3.7,4.5,10.3,0.55,1.4,2.8,5.22,6.18,7.15,8.12,9.08,11.5,4.1,9.9,10.7,4.8,5.6,6.4,7.4,8.3,1.1,2.1,2.9,9.1,3.7,11.3,10.3,7.8,0.68,1.67,8.6,10.9,3.12,4.65,5.53,6.4,7.2,3.9,2.5,8,11.5,0.68,1.67,4.65,5.53,6.4,9.7,7.2,10.9,8.4,3.12,0.68,1.67,4.65,5.53,6.4,11.5,2.4,3.8,7.6,9,10.4,3.1,8.3,9.7,0.68,1.67,11,4.2,5,5.8,6.6,7.4,9,2.4,10.3,3.5,8.1,0.5,1.3,2.8,8.8,2,3.6,8,8.7,0.5,2.5,3.9,4.7,5.5,6.3,7.1,7.9,9.4,10.2,11,8.6,0.9,1.7,9.8,10.6,11.4,2.5,3.3,4.6,5.47,6.33,7.2,8,9,0.5,1.3,10.2,2.1,2.9,3.7,8.4,4.6,5.47,6.33,7.2,9.4,0.9,1.7,10.1,2.5,3.3]::float8[])
+$$;
+-- p_ids 를 순서대로 p_lead 곁의 빈 자리에 세운다. 같은 물이 먼저고, 다 찼으면 가까운 다른 데로 간다
+create or replace function fc_gather(p_lead bigint, p_ids bigint[])
+returns void language plpgsql as $$
+declare l fc_bathers; g float8; ta float8[]; tb float8[]; x bigint; sa float8; sb float8;
+begin
+  select * into l from fc_bathers where member_id = p_lead;
+  g := fc_heat_rate(l.a, l.b);
+  select array_agg(h.a::float8), array_agg(h.b::float8) into ta, tb from fc_here() h where h.member_id <> all (p_ids);
+  foreach x in array p_ids loop
+    select q.a, q.b into sa, sb
+      from fc_seats() q, lateral (select min(sqrt((t.a - q.a) ^ 2 + (t.b - q.b) ^ 2)) as d from unnest(ta, tb) t(a, b)) n
+     order by coalesce(n.d < 0.7, false), fc_heat_rate(q.a::numeric, q.b::numeric) is distinct from g, coalesce(n.d < 1.1, false),
+              (q.a - l.a) ^ 2 + (q.b - l.b) ^ 2, q.a, q.b
+     limit 1;
+    update fc_bathers p set a = sa, b = sb, heat_at = now(),
+           heat = fc_warm(p.heat, fc_heat_rate(p.a, p.b), extract(epoch from now() - p.heat_at)::float8)
+     where p.member_id = x;
+    ta := ta || sa; tb := tb || sb;
+  end loop;
+end $$;
+revoke all on function fc_here(), fc_line(bigint), fc_seats(), fc_gather(bigint, bigint[]) from public, anon, authenticated;
+
+-- 지금 있는 사람. 45초 안에 소식이 있었던 사람만, 차단된 사람은 빼고.
+-- 토큰은 내보내지 않는다. follow 는 따라가는 사람, follow_no 는 줄 선 순서.
+create or replace view v_bathers as
+  select m.nick, m.nick_key, fc_color_of(m) as color, fc_is_owner(m) as is_owner, p.a, p.b,
+         round(p.heat::numeric, 3) as heat, (extract(epoch from p.heat_at) * 1000)::bigint as heat_at,
+         1 as pace, fc_heat_secs() as secs,   -- pace 는 예전 페이지가 보던 것. 지금은 secs 를 본다
+         w.nick_key as follow, case when w.id is not null then rank() over (order by p.follow_at, m.id) end as follow_no
+  from fc_bathers p join fc_members m on m.id = p.member_id
+  left join fc_bathers q on q.member_id = p.follow_id and q.seen_at > now() - interval '45 seconds'
+  left join fc_members w on w.id = q.member_id and (w.banned_until is null or w.banned_until <= now())
+  where p.seen_at > now() - interval '45 seconds'
+    and (m.banned_until is null or m.banned_until <= now())
+  order by p.came_at, m.id;
+
+-- 따라가기. p_key 가 비면 그만 따라간다.
+create or replace function fc_follow(p_token uuid, p_key text)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+declare v fc_members; me fc_bathers; t bigint;
+begin
+  v := fc_auth(p_token);
+  perform pg_advisory_xact_lock(hashtext('fc_follow'));
+  if p_key is null then update fc_bathers set follow_id = null where member_id = v.id; return; end if;
+  select * into me from fc_here() where member_id = v.id;
+  if me.member_id is null then raise exception 'FOLLOW_OUT'; end if;
+  select h.member_id into t from fc_here() h join fc_members m on m.id = h.member_id where m.nick_key = p_key;
+  if t is null or t = v.id then raise exception 'FOLLOW_GONE'; end if;
+  if t = me.follow_id then return; end if;
+  if t = any (fc_line(v.id)) then raise exception 'FOLLOW_LOOP'; end if;
+  update fc_bathers set follow_id = t, follow_at = clock_timestamp() where member_id = v.id;
+  perform fc_gather(t, v.id || fc_line(v.id));
+end $$;
+
+-- 그룹 해산. 내 뒤의 줄을 다 풀고, 내가 누구를 따라가던 중이면 나도 빠진다.
+create or replace function fc_disband(p_token uuid)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+declare v fc_members;
+begin
+  v := fc_auth(p_token);
+  perform pg_advisory_xact_lock(hashtext('fc_follow'));
+  update fc_bathers set follow_id = null where follow_id is not null and member_id = any (v.id || fc_line(v.id));
+end $$;
+
 -- 방 한 번 들여다보기. 토큰이 없으면 구경만 하고, 있으면 출석을 겸한다.
 -- p_a, p_b 를 보내면 그 위치로 옮긴다. 안 보내면 있던 곳, 처음이면 탕이나 평상 근처.
 -- p_rev 가 지금 모습과 같으면 짧게 rev 만 돌려줘서 전송량을 아낀다.
@@ -463,7 +544,7 @@ returns json language plpgsql security definer
 set search_path = public, extensions as $$
 declare
   v fc_members; na numeric; nb numeric; k int;
-  people json; chats json; r text; news bigint; gone json; mu timestamptz;
+  people json; chats json; r text; news bigint; gone json; mu timestamptz; fresh boolean; ids bigint[];
 begin
   if p_token is not null then
     v := fc_auth(p_token);
@@ -472,6 +553,9 @@ begin
       na := round(least(greatest(p_a, 0.6), 12.9)::numeric, 2);
       nb := round(least(greatest(p_b, 0.5), 11.5)::numeric, 2);
     end if;
+    fresh := not exists (select 1 from fc_bathers where member_id = v.id and seen_at > now() - interval '45 seconds');
+    -- 줄이 걸린 일은 한 번에 하나씩. 여러 사람 자리를 같이 옮기기 때문이다
+    if na is not null or fresh then perform pg_advisory_xact_lock(hashtext('fc_follow')); end if;
     k := 1 + floor(random() * 6)::int;
     insert into fc_bathers as p (member_id, a, b)
     values (v.id,
@@ -483,8 +567,11 @@ begin
            -- 자리를 옮길 때 그때까지의 체온을 적어둔다. 나갔다 오면 처음부터
            heat = case when p.seen_at <= now() - interval '45 seconds' then 0 when na is null then p.heat
                   else fc_warm(p.heat, fc_heat_rate(p.a, p.b), extract(epoch from now() - p.heat_at)::float8) end,
-           heat_at = case when na is null and p.seen_at > now() - interval '45 seconds' then p.heat_at else now() end
+           heat_at = case when na is null and p.seen_at > now() - interval '45 seconds' then p.heat_at else now() end,
+           follow_id = case when na is null and p.seen_at > now() - interval '45 seconds' then p.follow_id end   -- 다른 곳을 누르면 그만 따라간다
      where na is not null or p.seen_at < now() - interval '10 seconds';   -- 가만히 있으면 10초에 한 번만 적는다
+    if fresh then update fc_bathers set follow_id = null where follow_id = v.id;   -- 나갔다 온 사람 뒤에는 줄이 안 남는다
+    elsif na is not null then ids := fc_line(v.id); if cardinality(ids) > 0 then perform fc_gather(v.id, ids); end if; end if;
   end if;
 
   -- 게시판에 마지막으로 뭔가 올라온 때. 바뀌면 페이지가 공지, 질문, 일정을 다시 받아온다
@@ -532,13 +619,17 @@ begin
   return new_id;
 end $$;
 
--- 나가기. 마지막 자리는 남겨둔다.
+-- 나가기. 마지막 자리는 남겨두고, 나를 따라오던 줄은 풀린다.
 create or replace function fc_leave(p_token uuid)
 returns void language plpgsql security definer
 set search_path = public, extensions as $$
+declare i bigint;
 begin
-  update fc_bathers p set seen_at = now() - interval '1 day'
-    from fc_members m where m.token = p_token and p.member_id = m.id;
+  select id into i from fc_members where token = p_token;
+  if i is null then return; end if;
+  perform pg_advisory_xact_lock(hashtext('fc_follow'));
+  update fc_bathers set follow_id = null where follow_id = i;
+  update fc_bathers set seen_at = now() - interval '1 day', follow_id = null where member_id = i;
 end $$;
 
 -- 색 고르기. 화면에서 노랑을 못 누르게 하는 것과 별개로 서버에서도 막는다.
@@ -571,5 +662,6 @@ grant execute on function fc_say(uuid,text) to anon, authenticated;
 grant execute on function fc_chat_report(uuid,text,text), fc_chat_log(uuid), fc_chat_hide(uuid,bigint,boolean), fc_chat_unmute(uuid,bigint),
   fc_chat_reported(uuid), fc_chat_report_done(uuid,bigint) to anon, authenticated;
 grant execute on function fc_leave(uuid) to anon, authenticated;
+grant execute on function fc_follow(uuid,text), fc_disband(uuid) to anon, authenticated;
 grant execute on function fc_set_color(uuid,text) to anon, authenticated;
 notify pgrst, 'reload schema';
