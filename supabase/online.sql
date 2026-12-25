@@ -28,6 +28,9 @@ create table if not exists fc_bathers (
   seen_at   timestamptz  not null default now()
 );
 create index if not exists fc_bathers_seen on fc_bathers (seen_at);
+-- 체온. heat_at 때의 값이고, 그 뒤로 얼마나 변했는지는 지금 자리와 지난 시간으로 셈한다. 1 이면 새빨갛고 -1 이면 새파랗다.
+alter table fc_bathers add column if not exists heat double precision not null default 0;
+alter table fc_bathers add column if not exists heat_at timestamptz not null default now();
 alter table fc_bathers enable row level security;
 revoke all on fc_bathers from anon, authenticated;
 
@@ -88,7 +91,7 @@ set search_path = public, extensions as $$
 declare v fc_members;
 begin
   v := fc_need_admin(p_token);
-  if v.nick_key <> fc_norm('강다운') and v.nick_key <> fc_norm('범쨩') then raise exception 'NOT_KEEPER'; end if;
+  if v.nick_key <> fc_norm('매니저') and v.nick_key <> fc_norm('범쨩') then raise exception 'NOT_KEEPER'; end if;
   return v;
 end $$;
 
@@ -201,7 +204,7 @@ revoke all on function fc_need_keeper(uuid), fc_board_touch() from anon, authent
 -- 사장님 본인 계정인가
 create or replace function fc_is_owner(v fc_members)
 returns boolean language sql stable as $$
-  select v.is_admin and v.nick_key = fc_norm('강다운')
+  select v.is_admin and v.nick_key = fc_norm('매니저')
 $$;
 
 -- 화면에 보일 색. 사장님은 저장된 값과 상관없이 늘 노랑이고,
@@ -215,8 +218,30 @@ $$;
 
 -- 지금 있는 사람. 45초 안에 소식이 있었던 사람만, 차단된 사람은 빼고.
 -- 시각과 토큰은 내보내지 않는다.
+-- 그 자리에서 1초에 변하는 체온. 탕 자리는 페이지 쪽 Bath 의 TUBS 와 같아야 한다.
+-- 고온탕과 사우나 1분, 온탕 1분 30초, 냉탕 1분이면 끝까지 간다.
+create or replace function fc_heat_rate(a numeric, b numeric)
+returns double precision language sql immutable as $$
+  select case
+    when a > 2.1 and a < 4.95 and b > 4.5  and b < 9.8  then 1/60.0
+    when a > 5.4 and a < 8.4  and b > 3.95 and b < 7.1  then 1/90.0
+    when a > 5.1 and a < 9.0  and b < 2.35              then -1/60.0
+    when a < 4.75 and b < 3.3                           then 1/60.0
+    else 0 end::double precision
+$$;
+-- s 초 뒤의 체온. 보통 자리에서는 20초에 다 돌아오고, 반대쪽 물이면 먼저 돌아온 다음 변한다.
+create or replace function fc_warm(h double precision, g double precision, s double precision)
+returns double precision language sql immutable as $$
+  select case
+    when g = 0 then sign(h) * greatest(0, abs(h) - s / 20)
+    when h * g < 0 and s < abs(h) * 20 then h + sign(g) * s / 20
+    when h * g < 0 then greatest(-1, least(1, g * (s - abs(h) * 20)))
+    else greatest(-1, least(1, h + g * s)) end
+$$;
+
 create or replace view v_bathers as
-  select m.nick, m.nick_key, fc_color_of(m) as color, fc_is_owner(m) as is_owner, p.a, p.b
+  select m.nick, m.nick_key, fc_color_of(m) as color, fc_is_owner(m) as is_owner, p.a, p.b,
+         round(p.heat::numeric, 3) as heat, (extract(epoch from p.heat_at) * 1000)::bigint as heat_at
   from fc_bathers p join fc_members m on m.id = p.member_id
   where p.seen_at > now() - interval '45 seconds'
     and (m.banned_until is null or m.banned_until <= now())
@@ -247,7 +272,11 @@ begin
       coalesce(nb, (array[7.0, 5.6, 1.2,  6.0, 8.2, 11.0])[k] + round((random() * 0.8 - 0.4)::numeric, 2)))
     on conflict (member_id) do update
        set a = coalesce(na, p.a), b = coalesce(nb, p.b), seen_at = now(),
-           came_at = case when p.seen_at > now() - interval '45 seconds' then p.came_at else now() end
+           came_at = case when p.seen_at > now() - interval '45 seconds' then p.came_at else now() end,
+           -- 자리를 옮길 때 그때까지의 체온을 적어둔다. 나갔다 오면 처음부터
+           heat = case when p.seen_at <= now() - interval '45 seconds' then 0 when na is null then p.heat
+                  else fc_warm(p.heat, fc_heat_rate(p.a, p.b), extract(epoch from now() - p.heat_at)::float8) end,
+           heat_at = case when na is null and p.seen_at > now() - interval '45 seconds' then p.heat_at else now() end
      where na is not null or p.seen_at < now() - interval '10 seconds';   -- 가만히 있으면 10초에 한 번만 적는다
   end if;
 
@@ -263,7 +292,8 @@ begin
    where c.created_at > now() - interval '8 seconds'
      and (m.banned_until is null or m.banned_until <= now());
   if r = p_rev then return json_build_object('rev', r); end if;
-  return json_build_object('rev', r, 'online', people, 'chats', chats, 'news', news);
+  return json_build_object('rev', r, 'online', people, 'chats', chats, 'news', news,
+    'now', (extract(epoch from now()) * 1000)::bigint);
 end $$;
 
 -- 한마디. 인사를 마친 사람만, 서른 자까지, 1초에 한 번, 30초에 열 번까지.

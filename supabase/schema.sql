@@ -261,9 +261,9 @@ $$;
 -- 각자 자기 8자리로 처음 한 번 등록한 뒤 그 번호로 들어온다.
 -- 운영자 이름 목록. 여기만 고치면 운영자가 늘거나 줄어든다.
 -- (페이지 쪽 ADMIN_NICKS 도 같이 맞춰주세요.)
--- '강다운' 은 사장님 본인 자리다. 권한은 같고 화면 문구만 다르다.
+-- '매니저' 는 사장님 본인 자리다. 권한은 같고 화면 문구만 다르다.
 create or replace function fc_admin_nicks()
-returns text[] language sql immutable as $$ select array['범쨩','빵야씨','강다운'] $$;
+returns text[] language sql immutable as $$ select array['범쨩','빵야씨','매니저'] $$;
 
 -- 범쨩이 사람에게 따로 알려주는 리셋 코드. 값은 이 파일에 적지 않는다.
 -- 서버에만 두고, 범쨩이 따로 들고 있다가 사람에게 알려준다.
@@ -311,11 +311,18 @@ update fc_members
    and is_admin
    and not exists (select 1 from fc_members m2 where m2.nick_key = fc_norm('빵야씨'));
 
+-- 사장님 자리는 '강다운' 에서 '매니저' 로 이름만 옮겨 준다. 비번, 글, 권한은 그대로다.
+update fc_members
+   set nick = '매니저', nick_key = fc_norm('매니저')
+ where nick_key = fc_norm('강다운')
+   and is_admin
+   and not exists (select 1 from fc_members m2 where m2.nick_key = fc_norm('매니저'));
+
 -- 이름표 달기 ------------------------------------------------------------
 create or replace function fc_join(p_nick text, p_pin text)
 returns json language plpgsql security definer
 set search_path = public, extensions as $$
-declare v fc_members; k text; n text;
+declare v fc_members; k text; n text; bare text;
 begin
   n := btrim(p_nick); k := fc_norm(n);
   n := coalesce(n,''); p_pin := coalesce(p_pin,'');
@@ -323,8 +330,11 @@ begin
   if p_pin !~ '^\d{4}$' then raise exception 'PIN_FORMAT'; end if;
   if n !~ '^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9._-]+$'                then raise exception 'NICK_CHARS'; end if;
   if fc_is_admin_nick(k)                                     then raise exception 'ADMIN_RESERVED'; end if;
-  if k = any (array['관리자','운영자','어드민','admin','사장님','금샘탕','사우나범','범짱'])
-                                                             then raise exception 'NICK_BANNED'; end if;
+  -- 점, 밑줄, 줄표를 끼워 넣어도 막는다
+  bare := regexp_replace(k, '[._-]', '', 'g');
+  if bare like '%매니저%' then raise exception 'NICK_MANAGER'; end if;
+  if bare = '강다운' or k = any (array['관리자','운영자','어드민','admin','사장님','금샘탕','사우나범','범짱'])
+  then raise exception 'NICK_BANNED'; end if;
   insert into fc_members (nick, nick_key, pin_hash)
   values (n, k, crypt(p_pin, gen_salt('bf', 10))) returning * into v;
   return fc_profile(v);

@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>금샘탕 팬클럽</title>
+<meta name="description" content="금샘탕 강다운 사장님을 좋아하는 사람들이 모여 주접 떠는 곳이에요. 팬이 만든 비공식 페이지예요.">
+<link rel="icon" type="image/png" sizes="96x96" href="icon-96.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="금샘탕 팬클럽">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="금샘탕 팬클럽">
+<meta property="og:title" content="금샘탕 팬클럽">
+<meta property="og:description" content="금샘탕 강다운 사장님을 좋아하는 사람들이 모여 주접 떠는 곳이에요. 팬이 만든 비공식 페이지예요.">
+<meta property="og:url" content="https://saurusaur.github.io/updown/">
+<meta property="og:image" content="https://saurusaur.github.io/updown/icon-576.png">
+<meta property="og:image:width" content="576">
+<meta property="og:image:height" content="576">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -1594,11 +1608,14 @@ const POST_COOLDOWN=60*1000, PAGE=20;
 const TRIES=3, PIN_LOCK=5*60*1000, ADMIN_LOCK=10*60*1000;
 const LS={nick:'udfc.nick',lock:'udfc.lock',data:'udfc.data',qSeen:'udfc.qseen'};
 /* 운영자 이름. 서버의 fc_admin_nicks() 와 같은 목록을 들고 있어야 한다.
-   OWNER_NICK 은 사장님 본인 자리다 — 권한은 같고 문구만 달라진다. */
-const ADMIN_NICKS=['범쨩','빵야씨','강다운'];
-const OWNER_NICK='강다운';
+   사장님 본인 자리는 매니저다. 권한은 같고 문구만 달라진다. 예전 이름 강다운도 같은 자리로 알아듣고,
+   남이 못 쓰게 막아 둔다. */
+const OWNER_NICKS=['매니저','강다운'];
+const ADMIN_NICKS=['범쨩','빵야씨',...OWNER_NICKS];
+/** 지금 서버에 있는 사장님 이름 */
+const ownerNick=()=>DB.members.some(m=>m.isAdmin&&m.nickKey==='강다운')?'강다운':'매니저';
 const isAdminNick=t=>ADMIN_NICKS.some(a=>nickKey(a)===nickKey(t));
-const isOwnerNick=t=>nickKey(t||'')===nickKey(OWNER_NICK);
+const isOwnerNick=t=>OWNER_NICKS.includes(nickKey(t||''));
 /** 지금 보고 있는 사람이 사장님인가. */
 const meIsOwner=()=>!!Me.row&&Me.row.isAdmin&&isOwnerNick(Me.nick);
 /* 비번 리셋은 운영자 중에서도 범쨩만 한다. 남의 비번을 지우는 일이라 한 사람에게만 둔다. */
@@ -1649,7 +1666,10 @@ function checkNick(raw){
   if(t.length<LIM.NICK_MIN) return{err:'두 글자는 넘겨주세요'};
   if(t.length>LIM.NICK_MAX) return{err:'열두 글자가 한계예요. 줄여주실 수 있죠?'};
   if(!/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9._-]+$/.test(t)) return{err:'한글, 영문, 숫자랑 . _ - 만 쓸 수 있어요.'};
-  if(isAdminNick(t)) return{admin:true,nick:ADMIN_NICKS.find(a=>nickKey(a)===nickKey(t))};
+  if(isAdminNick(t)) return{admin:true,nick:isOwnerNick(t)?ownerNick():ADMIN_NICKS.find(a=>nickKey(a)===nickKey(t))};
+  const bare=nickKey(t).replace(/[._-]/g,'');
+  if(bare.includes('매니저')) return{err:ERR.NICK_MANAGER};
+  if(bare==='강다운') return{err:ERR.NICK_BANNED};
   if(BANNED.some(b=>nickKey(t)===nickKey(b))) return{err:'그 이름은 오해 살 수 있어서 못 써요. 다른 걸로!'};
   return{nick:t};
 }
@@ -1788,6 +1808,7 @@ const ERR={
   NICK_LEN:'이름은 두 글자에서 열두 글자 사이로 해주세요.',
   NICK_CHARS:'한글, 영문, 숫자와 . _ - 만 쓸 수 있어요.',
   NICK_BANNED:'그 이름은 오해 살 수 있어서 못 써요. 다른 걸로!',
+  NICK_MANAGER:'"매니저"가 들어간 이름은 쓸 수 없어요. 다른 걸로 부탁드려요!',
   ADMIN_RESERVED:'그 이름은 운영자용으로 예약돼 있어요.',
   NO_MEMBER:'그런 이름표는 없어요.',
   BAD_PIN:'비번이 맞지 않아요.',
@@ -1887,6 +1908,7 @@ const ApiSupabase={
     DB.links=(links||[]).map(l=>Object.assign({},l.urls));
     DB.members=members.map(m=>({_id:m.id,id:m.id,nick:m.nick,nickKey:m.nick_key,
       joinedDay:kstDay(Date.parse(m.joined_at)),greetedAt:t(m.greeted_at),isAdmin:m.is_admin}));
+    if(Me.row&&Me.row.isAdmin&&isOwnerNick(Me.nick)&&Me.nick!==ownerNick()){ Me.nick=Me.row.nick=ownerNick(); Me.row.nickKey=Me.row.id=nickKey(Me.nick); }   /* 켜 둔 화면에서 이름이 바뀐 때 */
     if(Me.nick){ const mine=DB.members.find(m=>m.nickKey===Me.key);
       if(mine&&Me.row){ Me.row.greetedAt=mine.greetedAt; Me.row.joinedDay=mine.joinedDay; } }
   },
@@ -2771,6 +2793,7 @@ async function adminGate(nick){
       lockClear('admin'); toast(nick+' 출근!','good'); await reload(); renderAll(); return true;
     }catch(e){
       if(String(e.message)==='NEED_RESET') return await openReset(nick,8);
+      if(String(e.message)==='NO_MEMBER'&&isOwnerNick(nick)){ await reload(); if(ownerNick()!==nick){ nick=ownerNick(); toast('이름이 '+nick+'로 바뀌었어요. 8자리를 한 번만 더 넣어주세요.'); continue; } }
       if(String(e.message)!=='BAD_PIN'){ toast(errMsg(e),'bad'); return false; }
       const l=lockHit('admin',TRIES,ADMIN_LOCK);
       if(l.until>Date.now()){ toast('3번 틀렸어요. 10분 뒤에 다시 오세요. 그동안 냉탕이라도 다녀오시고요.','bad'); return false; }
@@ -3553,7 +3576,9 @@ async function pollOnline(){
     Online.rev=res.rev;
     if(Board.today!==kstDay()){ const first=!Board.today; Board.today=kstDay(); if(!first){ paintSoon(); drawBoardNew(); if($('#dlgBoard').open) drawBoard(boardTab); } }   /* 자정이 지나면 기간을 다시 본다 */
     if(res.news!=null&&res.news!==Online.news){ const known=Online.news!=null; Online.news=res.news; if(known) pullNews(); else loadEvents(); }
-    if(res.online){ const first=!Online.rows; Online.rows=res.online; Online.stir=Date.now(); hearBath(res.chats||[]); placeOnline(first); }
+    if(res.online){ const first=!Online.rows; Online.rows=res.online;
+      if(res.now) for(const r of Online.rows) if(r.heat_at!=null) r.warmAt=bathNow()-Math.max(0,res.now-r.heat_at)/1000;
+      Online.stir=Date.now(); hearBath(res.chats||[]); placeOnline(first); }
   }catch(e){
     if(n!==Online.seq) return;
     if(e.status===404){                       /* 서버에 아직 이 기능이 없다 */
@@ -3595,29 +3620,33 @@ function placeOnline(first){
     Object.assign(c,{name:r.nick,color:Bath.colorOf(r.color),owner:!!r.is_owner,me:r.nick_key===mine});
     if(!was){ ground(c,true); c.warmAt=t; if(past&&past.h[c.key]){ c.heat=+past.h[c.key]||0; c.warmAt=t-past.ago; } if(!first&&!stillMq.matches) c.go={t,len:DROP_S,drop:true,from:to}; }
     else if(Math.hypot(to[0]-c.to[0],to[1]-c.to[1])>.05) walkTo(c,to);
+    heatFrom(c,r);
     next.set(r.nick_key,c);
   }
   Online.chars=next;
   drawBathText(); drawNames(); paintBath(true); bathRun();
 }
 function walkTo(c,to){
-  const far=Math.hypot(to[0]-c.a,to[1]-c.b); c.to=to; warm(c,bathNow());
+  const far=Math.hypot(to[0]-c.a,to[1]-c.b); warm(c,bathNow()); c.to=to;
   if(stillMq.matches||far<.05){ [c.a,c.b]=to; c.go=null; c.lift=0; ground(c,true); return; }
   /* 가는 쪽을 본다. 두 그림 가운데 하나(a)는 원래 왼쪽을, 다른 하나는 오른쪽을 보고 있다 */
   if(Math.abs((to[0]-to[1])-(c.a-c.b))>.4) c.flip=((to[0]-to[1])<(c.a-c.b))!==(c.type==='a');
   c.go={t:bathNow(),len:Math.max(.35,far/(WALK*pace(c))),hops:Math.max(1,Math.round(far/1.25)),from:[c.a,c.b]};
 }
 /* 체온. 뜨거운 데 오래 있으면 1 까지 올라 빨개지고 느려진다. 냉탕은 -1 까지 내려 파래지고 빨라진다.
-   그 밖의 자리(탈의실, 욕실 바닥, 바가지탕)에서는 20초쯤이면 제 색으로 돌아온다. 서버에는 두지 않고
-   보는 화면마다 센다. 같이 있던 사람들은 같은 걸 보고, 나중에 들어온 사람에게는 그때부터 오른다. */
+   그 밖의 자리(탈의실, 욕실 바닥, 바가지탕)에서는 20초쯤이면 제 색으로 돌아온다. 서버가 자리를 옮긴 때의
+   체온과 그 시각을 들고 있어서 모두 같은 걸 본다(fc_warm 과 같은 셈이어야 한다). 서버에 아직 체온이
+   없으면(r.heat 가 안 오면) 보는 화면마다 센다. */
 const HEAT={'고온탕':1/60,'사우나':1/60,'온탕':1/90,'냉탕':-1/60}, CALM=1/20;
 function warm(c,t){
-  const dt=Math.max(0,t-(c.warmAt==null?t:c.warmAt)), g=HEAT[Bath.at(c.a,c.b).name]||0; let h=c.heat||0; c.warmAt=t;
+  const dt=Math.max(0,t-(c.warmAt==null?t:c.warmAt)), p=c.sure?c.to:[c.a,c.b], g=HEAT[Bath.at(p[0],p[1]).name]||0; let h=c.heat||0; c.warmAt=t;
   if(!g) h=Math.sign(h)*Math.max(0,Math.abs(h)-CALM*dt);
   else if(h*g<0){ const need=Math.abs(h)/CALM; h=dt<need?h+Math.sign(g)*CALM*dt:g*(dt-need); }   /* 반대쪽 물이면 먼저 식거나 녹는다 */
   else h+=g*dt;
   c.heat=Math.max(-1,Math.min(1,h));
 }
+/** 서버가 센 체온을 받아 적는다. */
+function heatFrom(c,r){ if(r.warmAt==null) return; c.sure=true; c.heat=+r.heat||0; c.warmAt=r.warmAt; warm(c,bathNow()); }
 const pace=c=>{ const h=c.heat||0; return h>0?1-.55*h:1-.7*h; };
 /* 새로고침해도 이어지게 떠날 때 적어두고, 45초 안에 돌아오면 그동안 거기 있었던 걸로 친다 */
 function keepHeat(){ try{ const h={}; for(const [k,c] of Online.chars){ warm(c,bathNow()); if(c.heat) h[k]=+c.heat.toFixed(3); }
@@ -3720,7 +3749,8 @@ function bathRun(){
 function goTo(a,b){
   const r=myRow(), c=r&&Online.chars.get(r.nick_key); if(!c) return;
   const to=Bath.settle(a,b).map(v=>Math.round(v*100)/100); [r.a,r.b]=to;
-  walkTo(c,to); Online.want=to; Online.seq++; drawBathText(); drawNames(); paintBath(true); bathRun();
+  walkTo(c,to); if(r.warmAt!=null){ r.heat=c.heat; r.warmAt=c.warmAt; }
+  Online.want=to; Online.seq++; drawBathText(); drawNames(); paintBath(true); bathRun();
   clearTimeout(Online.timer); Online.timer=setTimeout(pollOnline,250);
 }
 function tapBath(e){
