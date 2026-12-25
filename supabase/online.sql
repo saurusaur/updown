@@ -275,29 +275,30 @@ $$;
 -- 지금 있는 사람. 45초 안에 소식이 있었던 사람만, 차단된 사람은 빼고.
 -- 시각과 토큰은 내보내지 않는다.
 -- 그 자리에서 1초에 변하는 체온. 탕 자리는 페이지 쪽 Bath 의 TUBS 와 같아야 한다.
--- 고온탕과 사우나 1분, 온탕 1분 30초, 냉탕 1분이면 끝까지 간다.
+-- 고온탕, 사우나, 냉탕은 30초, 온탕은 45초면 끝까지 간다.
 create or replace function fc_heat_rate(a numeric, b numeric)
 returns double precision language sql immutable as $$
   select case
-    when a > 2.1 and a < 4.95 and b > 4.5  and b < 9.8  then 1/60.0
-    when a > 5.4 and a < 8.4  and b > 3.95 and b < 7.1  then 1/90.0
-    when a > 5.1 and a < 9.0  and b < 2.35              then -1/60.0
-    when a < 4.75 and b < 3.3                           then 1/60.0
+    when a > 2.1 and a < 4.95 and b > 4.5  and b < 9.8  then 1/30.0
+    when a > 5.4 and a < 8.4  and b > 3.95 and b < 7.1  then 1/45.0
+    when a > 5.1 and a < 9.0  and b < 2.35              then -1/30.0
+    when a < 4.75 and b < 3.3                           then 1/30.0
     else 0 end::double precision
 $$;
--- s 초 뒤의 체온. 보통 자리에서는 20초에 다 돌아오고, 반대쪽 물이면 먼저 돌아온 다음 변한다.
+-- s 초 뒤의 체온. 보통 자리에서는 10초에 다 돌아오고, 반대쪽 물이면 먼저 돌아온 다음 변한다.
 create or replace function fc_warm(h double precision, g double precision, s double precision)
 returns double precision language sql immutable as $$
   select case
-    when g = 0 then sign(h) * greatest(0, abs(h) - s / 20)
-    when h * g < 0 and s < abs(h) * 20 then h + sign(g) * s / 20
-    when h * g < 0 then greatest(-1, least(1, g * (s - abs(h) * 20)))
+    when g = 0 then sign(h) * greatest(0, abs(h) - s / 10)
+    when h * g < 0 and s < abs(h) * 10 then h + sign(g) * s / 10
+    when h * g < 0 then greatest(-1, least(1, g * (s - abs(h) * 10)))
     else greatest(-1, least(1, h + g * s)) end
 $$;
 
 create or replace view v_bathers as
   select m.nick, m.nick_key, fc_color_of(m) as color, fc_is_owner(m) as is_owner, p.a, p.b,
-         round(p.heat::numeric, 3) as heat, (extract(epoch from p.heat_at) * 1000)::bigint as heat_at
+         round(p.heat::numeric, 3) as heat, (extract(epoch from p.heat_at) * 1000)::bigint as heat_at,
+         1 as pace   -- 체온이 변하는 빠르기. 페이지가 이걸 보고 같은 빠르기로 센다
   from fc_bathers p join fc_members m on m.id = p.member_id
   where p.seen_at > now() - interval '45 seconds'
     and (m.banned_until is null or m.banned_until <= now())

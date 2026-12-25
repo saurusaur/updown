@@ -713,6 +713,7 @@ input[type=date]{width:100%;}
 #charPic{display:block;width:144px;height:132px;margin:0 auto;image-rendering:pixelated;
   background:var(--bg);border:var(--bd);}
 .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s2);}
+.swatches + .hint{margin-top:var(--s2);}
 .swatch{height:44px;padding:0;border:var(--bd);cursor:pointer;background:var(--c);position:relative;}
 .swatch[aria-checked="true"]{outline:3px solid var(--ink);outline-offset:2px;}
 .swatch[aria-checked="true"]::after{content:'';position:absolute;inset:0;margin:auto;width:14px;height:14px;
@@ -1520,7 +1521,7 @@ function sprite(buf,W,H,o,depth){
  /* 이미 빨간(파란) 몸은 더 짙은 빨강(서리 같은 하늘색)으로 물든다. warmth(v) 는 귀 끝(0)에서 1, 눈 위에서 0 */
  const hk=Math.min(1,Math.abs(o.heat||0)), hot=o.heat>0; let HT=hot?[238,30,18]:[36,104,244], HD=hot?[150,4,20]:[14,40,164], HL=hot?[255,138,112]:[156,210,255];
  if(hk&&Math.hypot(base[0]-HT[0],base[1]-HT[1],base[2]-HT[2])<95){ if(hot){ HT=[168,4,34]; HD=[104,0,26]; HL=[232,60,60]; } else { HT=[150,222,255]; HD=[84,160,226]; HL=[226,247,255]; } }
- const h0=.06*hk-.25*(1-hk), h1=.44*hk, warmth=v=>{ const q=Math.max(0,Math.min(1,(h1-v)/(h1-h0))); return q*q*(3-2*q)*Math.min(1,hk*2.5); };
+ const h0=.2*hk-.25*(1-hk), h1=.6*hk, warmth=v=>{ const q=Math.max(0,Math.min(1,(h1-v)/(h1-h0))); return q*q*(3-2*q)*Math.min(1,hk*2.5); };
  const uv=(x,y)=>{ const v=1-(o.y-(y+.5))/h; let u=(x+.5-o.x)/w; u-=sw*(1-v)**2; u+=.5; if(o.flip) u=1-u; return [u,v]; };
  const at=(u,v)=>{ if(u<0||u>=1||v<0||v>=1) return 0; return m.b[(v*m.h|0)*m.w+(u*m.w|0)]; };
  const inn=(x,y)=>{ const [u,v]=uv(x,y); return at(u,v); };
@@ -3630,19 +3631,20 @@ function walkTo(c,to){
   c.go={t:bathNow(),len:Math.max(.35,far/(WALK*pace(c))),hops:Math.max(1,Math.round(far/1.25)),from:[c.a,c.b]};
 }
 /* 체온. 뜨거운 데 오래 있으면 1 까지 올라 빨개지고 느려진다. 냉탕은 -1 까지 내려 파래지고 빨라진다.
-   그 밖의 자리(탈의실, 욕실 바닥, 바가지탕)에서는 20초쯤이면 제 색으로 돌아온다. 서버가 자리를 옮긴 때의
+   그 밖의 자리(탈의실, 욕실 바닥, 바가지탕)에서는 10초쯤이면 제 색으로 돌아온다. 서버가 자리를 옮긴 때의
    체온과 그 시각을 들고 있어서 모두 같은 걸 본다(fc_warm 과 같은 셈이어야 한다). 서버에 아직 체온이
-   없으면(r.heat 가 안 오면) 보는 화면마다 센다. */
-const HEAT={'고온탕':1/60,'사우나':1/60,'온탕':1/90,'냉탕':-1/60}, CALM=1/20;
+   없으면(r.heat 가 안 오면) 보는 화면마다 센다. 빠르기(c.pace)도 서버가 알려준다: pace 를 안 보내는 예전 서버는
+   지금의 절반으로 세므로 0.5. 그래야 SQL 을 돌리기 전에도 색이 튀지 않는다. */
+const HEAT={'고온탕':1/30,'사우나':1/30,'온탕':1/45,'냉탕':-1/30}, CALM=1/10;
 function warm(c,t){
-  const dt=Math.max(0,t-(c.warmAt==null?t:c.warmAt)), p=c.sure?c.to:[c.a,c.b], g=HEAT[Bath.at(p[0],p[1]).name]||0; let h=c.heat||0; c.warmAt=t;
+  const dt=Math.max(0,t-(c.warmAt==null?t:c.warmAt))*(c.pace||1), p=c.sure?c.to:[c.a,c.b], g=HEAT[Bath.at(p[0],p[1]).name]||0; let h=c.heat||0; c.warmAt=t;
   if(!g) h=Math.sign(h)*Math.max(0,Math.abs(h)-CALM*dt);
   else if(h*g<0){ const need=Math.abs(h)/CALM; h=dt<need?h+Math.sign(g)*CALM*dt:g*(dt-need); }   /* 반대쪽 물이면 먼저 식거나 녹는다 */
   else h+=g*dt;
   c.heat=Math.max(-1,Math.min(1,h));
 }
 /** 서버가 센 체온을 받아 적는다. */
-function heatFrom(c,r){ if(r.warmAt==null) return; c.sure=true; c.heat=+r.heat||0; c.warmAt=r.warmAt; warm(c,bathNow()); }
+function heatFrom(c,r){ if(r.warmAt==null) return; c.sure=true; c.pace=+r.pace||.5; c.heat=+r.heat||0; c.warmAt=r.warmAt; warm(c,bathNow()); }
 const pace=c=>{ const h=c.heat||0; return h>0?1-.55*h:1-.7*h; };
 /* 새로고침해도 이어지게 떠날 때 적어두고, 45초 안에 돌아오면 그동안 거기 있었던 걸로 친다 */
 function keepHeat(){ try{ const h={}; for(const [k,c] of Online.chars){ warm(c,bathNow()); if(c.heat) h[k]=+c.heat.toFixed(3); }
@@ -4329,7 +4331,7 @@ async function openChar(){
   const d=$('#dlgChar'), colors=$('#charColors'), old=r.color;
   charPick={color:r.color,type:bathShape(r.nick_key,r.is_owner),jump:bathNow()};
   const note=()=>{ $('#charNote').textContent=r.is_owner?'노랑은 매니저님만 쓰는 색이에요.'
-    :colorName(charPick.color)+' · 노랑은 매니저님 색이라 없어요.'; };
+    :colorName(charPick.color); };
   colorBoxes(colors,r.is_owner?[['owner','매니저님 노랑',Bath.OWNER]]:Bath.COLORS,r.color,v=>{
     charPick.color=v; charPick.jump=bathNow(); note(); paintChar(); });
   note();
