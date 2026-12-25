@@ -652,12 +652,21 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .wide .board-rule{padding:24px 16px 10px;}
 .wide .board-cal{background-color:#8ecbe9;}
 .wide .board-cal>div{padding:6px 12px 12px;border-radius:8px;background:#fff;}
+.cal td .off{display:block;font-style:normal;font-size:12px;line-height:1.05;color:#c01d3e;white-space:nowrap;overflow:hidden;}
+.cal td.shut .cal-day small{max-height:1.05em;}
+.day-off{color:#c01d3e;}
+.mg-dows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.mg-dow{min-height:44px;padding:0;border:2px solid var(--line);background:transparent;color:var(--ink);font:400 var(--t-body)/1 var(--font-body);cursor:pointer;}
+.mg-dow.on{background:#d42121;color:#fff;}
+.mg-add{display:flex;gap:var(--s2);align-items:stretch;}.mg-add .input{flex:1;min-width:0;}
+.mg-day{display:flex;align-items:center;gap:var(--s2);padding:6px 0;border-bottom:1px dashed var(--grey);}.mg-day span{white-space:nowrap;}.mg-day small{flex:1;min-width:0;color:var(--ink-soft);font-size:var(--t-meta);}
 .wide .cal-head h3{font-size:26px;font-size:min(31px,calc((100cqi - 92px)/5.6));line-height:38px;}
 .wide .cal-head h3.yr{font-size:20px;font-size:min(31px,calc((100cqi - 92px)/7.8));}
 .wide .cal-list{font-size:24px;}
 .wide .cal td{height:58px;font-size:20px;}
 .wide .cal td b{min-width:28px;}
 .wide .cal td small{font-size:15px;}
+.wide .cal td .off{font-size:14px;}
 .wide .cal th{font-size:13px;}
 /* 링크 버튼과, 일정을 누르면 뜨는 종이 */
 .wb-link{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin-top:10px;color:#0f1626;text-decoration:none;}
@@ -1029,6 +1038,7 @@ input[type=date]{width:100%;}
   <div class="tabs" role="tablist" aria-label="게시판 관리">
     <button class="tab" type="button" role="tab" id="mgTabposts" data-mtab="posts" aria-controls="mgBody">공지와 일정</button>
     <button class="tab" type="button" role="tab" id="mgTabqna" data-mtab="qna" aria-controls="mgBody">Q&amp;A</button>
+    <button class="tab" type="button" role="tab" id="mgTabclosed" data-mtab="closed" aria-controls="mgBody">휴무일</button>
     <button class="tab" type="button" role="tab" id="mgTabrules" data-mtab="rules" aria-controls="mgBody">탕 이용 수칙</button>
   </div>
   <div class="mg-body" id="mgBody" role="tabpanel" aria-labelledby="mgTabposts"></div>
@@ -1967,6 +1977,8 @@ const ApiSupabase={
   dropBpost(kind,id){ return SB.rpc('fc_board_drop',{p_token:this.token,p_kind:kind,p_id:id}); },
   pinPost(kind,id,on){ return SB.rpc('fc_board_pin',{p_token:this.token,p_kind:kind,p_id:id,p_on:on}); },
   saveRules(t){ return SB.rpc('fc_board_rules',{p_token:this.token,p_body:t}); },
+  closedWeek(l){ return SB.rpc('fc_closed_week',{p_token:this.token,p_dows:l}); },
+  closedDay(d,on){ return SB.rpc('fc_closed_day',{p_token:this.token,p_day:d,p_closed:on}); },
   setColor(c){ return SB.rpc('fc_set_color',{p_token:this.token,p_color:c}); },
   /* 창을 닫는 중에도 나가야 해서 keepalive. 못 가도 45초 뒤에는 서버가 뺀다 */
   leave(){ if(this.token) SB.call('/rest/v1/rpc/fc_leave',
@@ -2001,7 +2013,9 @@ const ApiDoc={
   async dropEvent(id){ this._ev(this._ev().filter(e=>e.id!==id)); },
   /* 게시판 관리도 이 기기 안에서만 */
   _bd(v){ try{ if(v) localStorage.setItem('udfc.board',JSON.stringify(v)); return JSON.parse(localStorage.getItem('udfc.board'))||[]; }catch(e){ return v||[]; } },
-  async board(){ return this._bd(); },
+  async board(){ const l=this._bd(); return l.some(x=>x.kind==='closed_week')?l:[...l,{kind:'closed_week',id:1,body:'3'}]; },
+  async closedWeek(w){ this._bd([...this._bd().filter(x=>x.kind!=='closed_week'),{kind:'closed_week',id:1,body:w.join(',')}]); },
+  async closedDay(d,on){ this._bd([...this._bd().filter(x=>!(/^(closed|open)_day$/.test(x.kind)&&x.day===d)),...(on==null?[]:[{kind:on?'closed_day':'open_day',id:d,day:d}])]); },
   async saveBpost(kind,id,title,body,day,pin){
     const now=new Date().toISOString();
     if(kind==='event'){ this._ev([...this._ev().filter(e=>e.id!==id),{id:id||Date.now(),day,title,body,updated_at:now}]); return; }
@@ -3853,7 +3867,7 @@ CCTV 미설치
 
 서기집문
 좋은 일이 대문 앞에 줄지어 모이다.`};
-const Board={on:false, notices:[], pins:new Map(), rules:null, sig:''};
+const Board={on:false, week:[3], days:new Map(), canClose:false, notices:[], pins:new Map(), rules:null, sig:''};
 const ms=t=>t?Date.parse(t)||0:0;
 const canKeep=()=>Board.on&&!Me.banned&&(meIsOwner()||meIsBum());
 const boardNotice=()=>DB.notices.find(x=>x._id==='notice_active'&&x.active&&x.body);
@@ -3871,6 +3885,9 @@ const spanText=e=>dayText(e.day)+(e.end>e.day?' ~ '+(e.end.slice(0,4)===e.day.sl
 const onDay=(e,d)=>e.day<=d&&d<=e.end;
 const hung=n=>!n.only||onDay(n,kstDay());
 const liveNotices=()=>Board.notices.filter(hung);
+/* 휴무일 : 매주 쉬는 요일(week)과, 하루만 다르게 정한 날(days, 참이면 쉬고 거짓이면 연다). 서버에 아직 없으면 수요일만 쉰다 */
+const DOW=['일','월','화','수','목','금','토'], dowOf=d=>new Date(d+'T00:00:00Z').getUTCDay(), addDay=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const isClosed=d=>Board.days.has(d)?Board.days.get(d):Board.week.includes(dowOf(d));
 const calItems=()=>[...events,...liveNotices().filter(n=>n.day)];
 const startAt=n=>n.only?Math.max(n.at,Date.parse(n.day+'T00:00:00+09:00')):n.at;   /* 기간이 시작될 때 새 소식으로 친다 */
 function allNotices(){
@@ -3890,9 +3907,11 @@ async function loadEvents(){
     Board.on=true;
     Board.notices=bd.filter(x=>x.kind==='notice').map(x=>readSpan({kind:'notice',id:x.id,title:x.title,body:x.body||'',day:x.day?String(x.day).slice(0,10):'',pin:ms(x.pinned_at),at0:ms(x.created_at),at:ms(x.updated_at)})).sort(byPin);
     Board.pins=new Map(bd.filter(x=>x.kind==='question').map(x=>[+x.id,ms(x.pinned_at)]));
+    const w=bd.find(x=>x.kind==='closed_week'); Board.canClose=!!w; Board.week=w?String(w.body||'').split(',').filter(Boolean).map(Number):[3];
+    Board.days=new Map(bd.filter(x=>x.kind==='closed_day'||x.kind==='open_day').map(x=>[String(x.day).slice(0,10),x.kind==='closed_day']));
     const r=bd.find(x=>x.kind==='rules'); Board.rules=r?{body:r.body,at:ms(r.updated_at)}:HOUSE_RULES;
   }
-  const sig=JSON.stringify([Board.on,Board.notices,[...Board.pins],Board.rules]);
+  const sig=JSON.stringify([Board.on,Board.notices,[...Board.pins],Board.rules,Board.week,[...Board.days]]);
   if(sig!==Board.sig){ Board.sig=sig; paintSoon(); }
   if($('#dlgBoard').open) drawBoard(boardTab); if($('#dlgDay').open) drawDay(); drawBoardNew(); drawManage();
 }
@@ -4054,10 +4073,11 @@ function drawCalTab(out){
   for(let c=0;c<first+last;c+=7){
     const tr=el('tr'); for(let i=0;i<7;i++){ const n=c+i-first+1, td=el('td'); if(n>=1&&n<=last){
       const day=calMonth+'-'+two(n), ev=list.filter(e=>onDay(e,day)); td.className=[i?'':'sun',ev.length?'on':'',day===today?'today':''].join(' ').trim();
-      if(!ev.length) td.append(el('b','',n));
+      const off=isClosed(day)?el('i','off','휴무일'):null; if(off) td.classList.add('shut');
+      if(!ev.length){ td.append(el('b','',n)); if(off) td.append(off); }
       else{
-        const b=el('button','cal-day'); b.type='button'; b.title=ev.map(e=>e.title).join('\n'); b.setAttribute('aria-label',dayText(day)+' '+ev.map(e=>e.title).join(', '));
-        b.append(el('b','',n),el('small','',ev[0].title.split(/[:：]/)[0]+(ev.length>1?' +'+(ev.length-1):''))); b.addEventListener('click',()=>openDay(day)); td.append(b);
+        const b=el('button','cal-day'); b.type='button'; b.title=ev.map(e=>e.title).join('\n'); b.setAttribute('aria-label',dayText(day)+' '+ev.map(e=>e.title).join(', ')+(off?', 휴무일':''));
+        b.append(el('b','',n),el('small','',ev[0].title.split(/[:：]/)[0]+(ev.length>1?' +'+(ev.length-1):''))); if(off) b.append(off); b.addEventListener('click',()=>openDay(day)); td.append(b);
       } }
       tr.append(td); } t.append(tr);
   }
@@ -4072,6 +4092,7 @@ function drawDay(){
   if(!list.length){ if($('#dlgDay').open) $('#dlgDay').close(); return false; }
   const day=dayNow.one?list[0].day:dayNow.day, box=$('#dayBody'); box.textContent='';
   $('#dayTitle').textContent=(day.slice(0,4)===kstDay().slice(0,4)?'':day.slice(0,4)+'년 ')+(dayNow.one?spanText(list[0]):dayText(day));
+  if(!dayNow.one&&isClosed(day)) box.append(el('p','day-off','휴무일이에요'));
   list.forEach(e=>{
     const d=el('article','day-item'), {text,link}=splitLink(e.body); d.append(el('h3','',e.title)); if(!dayNow.one&&e.end>e.day) d.append(el('p','',spanText(e)));
     if(text) d.append(el('p','',text)); if(link) d.append(linkButton(link)); box.append(d);
@@ -4104,7 +4125,7 @@ async function dropBpost(e){
 let mgTab='posts', ruleDraft=null, bpNow=null, bpBusy=false;
 function openManage(tab){
   if(!canKeep()) return;
-  mgTab=tab||mgTab; if(mgTab==='rules') $('#mgBody').textContent='';
+  mgTab=tab||mgTab; if(mgTab==='closed'&&!Board.canClose) mgTab='posts'; if(mgTab==='rules') $('#mgBody').textContent='';
   if(!$('#dlgManage').open) $('#dlgManage').showModal();
   drawManage(true); loadEvents();
 }
@@ -4114,8 +4135,8 @@ function drawManage(force){
   const box=$('#mgBody');
   if(!force&&mgTab==='rules'&&$('#mgRules')) return;                  /* 적고 있는 수칙을 덮어쓰지 않는다 */
   $$('#dlgManage [data-mtab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mtab===mgTab)));
-  box.setAttribute('aria-labelledby','mgTab'+mgTab); box.textContent='';
-  ({posts:mgPosts,qna:mgQna,rules:mgRules})[mgTab](box);
+  $('#mgTabclosed').hidden=!Board.canClose; box.setAttribute('aria-labelledby','mgTab'+mgTab); box.textContent='';
+  ({posts:mgPosts,qna:mgQna,rules:mgRules,closed:mgClosed})[mgTab](box);
 }
 /** 바꾸기 전에 한 번 더 묻는다. 지우는 일은 빨강, 나머지는 노랑 단추 */
 async function confirmSave(title,msg,yes,red){
@@ -4152,6 +4173,35 @@ function mgQna(box){
   qs.forEach(q=>{ const on=!!qPin(q); box.append(mgRow({pin:on,meta:q.nick+' · '+q.day.replace(/-/g,'.')+(q.answer?' · 답변 도착':' · 답변 대기'),title:q.body,body:q.answer||'',
     btns:[mgButton(q.answer?'답변 고치기':'답변 달기',q.answer?'':'btn--primary',async()=>{ await answerQ(q); drawManage(true); }),
       mgButton(on?'고정 풀기':'고정하기','',()=>setPin('question',+q.id,!on,q.body))]})); });
+}
+/** 휴무일 : 매주 쉬는 요일을 고르고, 하루만 쉬거나 여는 날을 더하고 뺀다 */
+const longDay=d=>(d.slice(0,4)===kstDay().slice(0,4)?'':d.slice(0,4)+'년 ')+(+d.slice(5,7))+'월 '+(+d.slice(8))+'일 ('+DOW[dowOf(d)]+')';
+async function setClosed(title,ask,yes,run,done,red){
+  if(!await confirmSave(title,ask,yes,red)) return;
+  try{ await run(); toast(done,'good'); await loadEvents(); drawManage(true); }catch(x){ toast(errMsg(x),'bad'); }
+}
+let closedPick='';
+function mgClosed(box){
+  const today=kstDay();
+  box.append(el('h3','','매주 쉬는 요일'));
+  const days=el('div','mg-dows'); days.setAttribute('role','group'); days.setAttribute('aria-label','매주 쉬는 요일');
+  DOW.forEach((n,i)=>{ const on=Board.week.includes(i), b=el('button','mg-dow'+(on?' on':''),n); b.type='button'; b.setAttribute('aria-pressed',String(on)); b.setAttribute('aria-label',n+'요일');
+    b.addEventListener('click',()=>setClosed('매주 쉬는 요일','매주 '+n+'요일을 '+(on?'영업하는 날로':'휴무일로')+' 바꿀까요?\n달력에 바로 보여요.','네, 바꿀게요',()=>Api.closedWeek(on?Board.week.filter(x=>x!==i):[...Board.week,i]),'매주 '+n+'요일을 '+(on?'영업일로':'휴무일로')+' 바꿨어요')); days.append(b); });
+  box.append(days);
+  box.append(el('h3','','휴무일 추가'));
+  const f=el('form','mg-add'), d=el('input','input'), err=el('p','post-err'); d.type='date'; d.id='clDay'; d.value=closedPick; d.setAttribute('aria-label','쉬는 날짜'); err.setAttribute('role','alert'); d.addEventListener('input',()=>{ closedPick=d.value; err.textContent=''; });
+  const add=el('button','btn btn--primary','추가'); add.type='submit'; f.append(d,add); box.append(f,err);
+  f.addEventListener('submit',e=>{ e.preventDefault(); const v=d.value;
+    if(!v){ err.textContent='쉬는 날짜를 골라주세요.'; d.focus(); return; }
+    if(isClosed(v)){ err.textContent=longDay(v)+'은 이미 휴무일이에요.'; return; }
+    setClosed('휴무일 추가',longDay(v)+'을 휴무일로 할까요?\n달력에 바로 보여요.','네, 추가할게요',async()=>{ await Api.closedDay(v,Board.week.includes(dowOf(v))?null:true); closedPick=''; },'휴무일을 추가했어요'); });
+  const list=[], far=[...Board.days].filter(x=>x[1]).map(x=>x[0]); for(let i=0;i<35;i++){ const x=addDay(today,i); if(isClosed(x)) list.push(x); } far.forEach(x=>{ if(x>=today&&!list.includes(x)) list.push(x); }); list.sort();
+  box.append(el('h3','','다가오는 휴무일')); if(!list.length) box.append(el('p','t-meta','앞으로 5주 안에 휴무일이 없어요.'));
+  const line=(x,note,btn)=>{ const r=el('div','mg-day'); r.append(el('span','',longDay(x)),el('small','',note),btn); return r; };
+  list.forEach(x=>{ const own=Board.days.get(x)===true, wk=Board.week.includes(dowOf(x));
+    box.append(line(x,wk?'매주':'추가한 날',mgButton('빼기','',()=>setClosed('휴무일 빼기',longDay(x)+'을 휴무일에서 뺄까요?'+(wk?'\n이 날만 영업하는 날이 돼요.':''),'네, 뺄게요',()=>Api.closedDay(x,wk?false:null),'휴무일에서 뺐어요',true)))); });
+  const open=[...Board.days].filter(x=>!x[1]&&x[0]>=today&&Board.week.includes(dowOf(x[0]))).map(x=>x[0]).sort();
+  if(open.length){ box.append(el('h3','','이 날은 영업해요')); open.forEach(x=>box.append(line(x,'쉬는 요일이지만 영업',mgButton('다시 휴무로','',()=>setClosed('다시 휴무일로',longDay(x)+'을 다시 휴무일로 할까요?','네, 되돌릴게요',()=>Api.closedDay(x,null),'다시 휴무일로 바꿨어요'))))); }
 }
 /** 이용 수칙 : 카드 한 장에 강조와 설명. 저장하기 전에 적던 것은 탭을 옮기거나 창을 닫아도 남겨둔다. */
 function mgRules(box){

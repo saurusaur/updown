@@ -120,12 +120,26 @@ revoke all on fc_rules from anon, authenticated;
 
 alter table fc_questions add column if not exists pinned_at timestamptz;
 
+-- 휴무일. 매주 쉬는 요일은 fc_rules 에, 하루만 다른 날은 fc_closed 에 둔다.
+alter table fc_rules add column if not exists closed_dows int[] not null default '{3}';
+create table if not exists fc_closed (
+  day    date    primary key,
+  closed boolean not null
+);
+alter table fc_closed enable row level security;
+revoke all on fc_closed from anon, authenticated;
+
 create or replace view v_board as
   select 'notice'::text as kind, id, title, body, day, pinned_at, created_at, updated_at from fc_board
   union all
   select 'question', id, null, null, null, pinned_at, null, null from fc_questions where pinned_at is not null and not hidden
   union all
-  select 'rules', id, null, body, null, null, null, updated_at from fc_rules where body <> '';
+  select 'rules', id, null, body, null, null, null, updated_at from fc_rules where body <> ''
+  union all
+  select 'closed_week', id, null, array_to_string(closed_dows, ','), null, null, null, null from fc_rules
+  union all
+  select case when closed then 'closed_day' else 'open_day' end, day - date '2000-01-01', null, null, day, null, null, null
+    from fc_closed where day > current_date - 400;
 
 create or replace function fc_board_touch()
 returns void language sql security definer
@@ -197,6 +211,28 @@ begin
   b := btrim(replace(coalesce(p_body, ''), chr(13), ''), E' \n\t');
   if char_length(b) > 2000 then raise exception 'RULES_LONG'; end if;
   update fc_rules set body = b, updated_at = now(), touched_at = clock_timestamp() where id = 1;
+end $$;
+
+-- 매주 쉬는 요일. 0 이 일요일, 6 이 토요일
+create or replace function fc_closed_week(p_token uuid, p_dows int[])
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform fc_need_keeper(p_token);
+  if exists (select 1 from unnest(p_dows) d where d is null or d not between 0 and 6) then raise exception 'BAD_DOW'; end if;
+  update fc_rules set closed_dows = array(select distinct d from unnest(coalesce(p_dows, '{}')) d order by d) where id = 1;
+  perform fc_board_touch();
+end $$;
+-- 하루만 다르게. true 는 쉬는 날, false 는 여는 날, 비우면 요일대로
+create or replace function fc_closed_day(p_token uuid, p_day date, p_closed boolean)
+returns void language plpgsql security definer
+set search_path = public, extensions as $$
+begin
+  perform fc_need_keeper(p_token);
+  if p_day is null then raise exception 'BOARD_DAY'; end if;
+  if p_closed is null then delete from fc_closed where day = p_day;
+  else insert into fc_closed values (p_day, p_closed) on conflict (day) do update set closed = excluded.closed; end if;
+  perform fc_board_touch();
 end $$;
 
 revoke all on function fc_need_keeper(uuid), fc_board_touch() from anon, authenticated, public;
@@ -341,6 +377,7 @@ end $$;
 -- 뷰 안에서 부르는 함수는 보는 사람에게도 실행 권한이 있어야 한다. 읽는 표가 없어 열어둬도 된다.
 grant execute on function fc_is_owner(fc_members), fc_color_of(fc_members), fc_colors() to anon, authenticated;
 grant select on v_bathers, v_events, v_board to anon, authenticated;
+grant execute on function fc_closed_week(uuid,int[]), fc_closed_day(uuid,date,boolean) to anon, authenticated;
 grant execute on function fc_admin_event(uuid,bigint,date,text) to anon, authenticated;
 grant execute on function fc_admin_event_del(uuid,bigint) to anon, authenticated;
 grant execute on function fc_board_save(uuid,text,bigint,text,text,date,boolean) to anon, authenticated;
