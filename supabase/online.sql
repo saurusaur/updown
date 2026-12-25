@@ -274,10 +274,11 @@ $$;
 
 -- 지금 있는 사람. 45초 안에 소식이 있었던 사람만, 차단된 사람은 빼고.
 -- 시각과 토큰은 내보내지 않는다.
--- 끝까지 변하는 데 걸리는 초: 고온탕, 온탕, 냉탕, 사우나, 그리고 다른 자리에서 원래 색으로 돌아오는 시간.
+-- 끝까지 변하는 데 걸리는 초: 고온탕, 온탕, 냉탕, 사우나, 다른 자리에서 원래 색으로 돌아오는 시간,
+-- 그리고 반대쪽 물에 들어갔을 때 원래 색까지 오는 시간.
 -- 페이지도 이 숫자를 받아서 센다. 빠르기를 바꿀 때는 여기 숫자만 고쳐서 이 함수 하나만 다시 만들면 된다.
 create or replace function fc_heat_secs()
-returns int[] language sql immutable as $$ select array[10, 10, 10, 10, 15] $$;
+returns int[] language sql immutable as $$ select array[10, 10, 10, 10, 15, 2] $$;
 -- 그 자리에서 1초에 변하는 체온. 탕 자리는 페이지 쪽 Bath 의 TUBS 와 같아야 한다.
 create or replace function fc_heat_rate(a numeric, b numeric)
 returns double precision language sql stable as $$
@@ -289,11 +290,13 @@ returns double precision language sql stable as $$
     else 0 end::double precision
   from (select fc_heat_secs() as s) q
 $$;
--- s 초 뒤의 체온. 다른 자리에서는 0 으로 돌아오고, 탕에서는 반대쪽이었어도 같은 빠르기로 곧장 변한다.
+-- s 초 뒤의 체온. 다른 자리에서는 0 으로 돌아온다. 반대쪽 물이면 먼저 빠르게 0 까지 온 다음 그 물대로 변한다.
 create or replace function fc_warm(h double precision, g double precision, s double precision)
 returns double precision language sql stable as $$
   select case
     when g = 0 then sign(h) * greatest(0, abs(h) - s / (fc_heat_secs())[5])
+    when h * g < 0 and s < abs(h) * (fc_heat_secs())[6] then h + sign(g) * s / (fc_heat_secs())[6]
+    when h * g < 0 then greatest(-1, least(1, g * (s - abs(h) * (fc_heat_secs())[6])))
     else greatest(-1, least(1, h + g * s)) end
 $$;
 
