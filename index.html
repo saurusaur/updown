@@ -517,10 +517,13 @@ dialog::backdrop{
 .say-log:first-child{margin-top:0;}.say-log:empty+.say-box,.say-log.none+.say-box{margin-top:0;}
 .say-log p{overflow-wrap:anywhere;}
 .say-log b{margin-right:6px;font-weight:400;color:var(--blue-ink);}
-.say-box{position:relative;margin-top:6px;line-height:1;}
-.say-box input[type=text]{display:block;height:40px;padding:0 42px 0 10px;}
+.say-box{position:relative;margin-top:6px;height:40px;line-height:1;background:var(--card-2);border:var(--bd);}
+.say-box:focus-within{background:var(--bg-soft);outline:3px solid var(--blue-ink);outline-offset:1px;}
+#sayIn{display:block;width:calc(100% - 38px);height:100%;min-height:0!important;max-height:none;padding:0 0 0 10px;border:0;background:transparent;outline:0;
+  line-height:34px;white-space:nowrap;overflow:auto hidden;scrollbar-width:none;resize:none;field-sizing:fixed;}
+#sayIn::-webkit-scrollbar{display:none;}
 /* 보내기는 입력창 안. 적은 게 있을 때만 켜진다 */
-.say-send{position:absolute;right:3px;top:3px;width:34px;height:34px;padding:0;border:0;display:grid;place-items:center;
+.say-send{position:absolute;right:0;top:0;width:34px;height:34px;padding:0;border:0;display:grid;place-items:center;
   cursor:pointer;background:var(--yolk);color:#141414;}
 .say-send:disabled{background:transparent;color:var(--ink);opacity:.35;cursor:default;}
 .say-send svg{width:16px;height:16px;display:block;shape-rendering:crispEdges;}
@@ -564,15 +567,14 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
   background:radial-gradient(circle 5px at 14px 13px,#34332f 86%,transparent),radial-gradient(circle 5px at calc(100% - 14px) 13px,#34332f 86%,transparent),#fff;}
 .board-item+.board-item{margin-top:12px;}
 .board-item .who{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;}
-/* 질문 카드 오른쪽 위의 작은 단추. 보이는 것보다 넓게 눌린다 */
+/* 질문 카드 오른쪽 위의 작은 단추. 페이지 단추와 같은 모양이고, 보이는 것보다 넓게 눌린다 */
 .board-item.can-ans{position:relative;}
-.board-item.can-ans .who{padding-right:84px;min-height:24px;}
+.board-item.can-ans .who{padding-right:84px;min-height:26px;}
 .board-item.can-ans .nick{overflow-wrap:anywhere;}
-.board-item .q-ans{position:absolute;top:21px;right:14px;padding:2px 9px;border:2px solid #0f1626;border-radius:7px;background:#ffcb12;color:#0f1626;font:inherit;font-size:13px;line-height:1.5;font-weight:700;white-space:nowrap;cursor:pointer;}
-.wide .board-item .q-ans{top:25px;right:18px;}
-.board-item .q-ans::after{content:'';position:absolute;inset:-12px -12px -10px -14px;}
-.board-item .q-ans:active{transform:translateY(1px);}
-.board-item .q-ans:focus-visible{outline:3px solid #1c4fb8;outline-offset:2px;}
+.board-item .q-ans{position:absolute;top:13px;right:4px;padding:10px;border:0;background:transparent;line-height:0;cursor:pointer;}
+.board-item .q-ans .btn{min-height:28px;padding:1.6px 9px 0;font-size:13px;line-height:1;font-weight:400;white-space:nowrap;}
+.wide .board-item .q-ans{top:17px;right:8px;}
+.board-item .q-ans:focus-visible{outline:none;}.board-item .q-ans:focus-visible .btn{background:#fff;}
 .board-item .nick,.board-item .t-meta{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:14px;line-height:1.6;font-weight:400;color:#4e5f78;}
 .board-item .ttl{font-size:20px;line-height:1.4;font-weight:400;overflow-wrap:anywhere;}
 .board-item .body{font-size:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:anywhere;}
@@ -789,7 +791,7 @@ input[type=date]{width:100%;}
   <div class="wrap">
 
     <div class="hero">
-      <h1 class="mark"><img src="data:image/png;base64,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" width="123" height="41" alt="금샘탕 팬클럽"></h1>
+      <h1 class="mark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAewAAACkCAYAAABVVh3VAAAFgElEQVR42u3dsascRRwH8KwcaniFRQhpBCGdRDEgqUT/gkAKi5QhhYiVQuD9FQoGXhNSPFJaWATEWiI2SkBJRNJoYxOC5aEGZKx3Huy8ye7s7sx+Pt2+u7d3O7t3X4bf/Xa6MyOFEMIZAKColwwBAAhsAEBgA4DABgAENgAgsAFAYAMAc+py/yG37/q9L38xygX98Nk7k+7P+VrX+fnzyuWi7+/1n372+iv6fKSul6lff+z16fti3vNvhg0AFRDYACCwAQCBDQACGwAQ2ACAwAaAluym3qG+vLL0Xbd9fvRdL/v6c38+9F37vjDDBoDGCGwAENgAgMAGAIENAAhsAEBgA0BLJu/DnrpPuDb6FNd9PTg/4Puilu+Lrus6M2wAqIzABgCBDQAIbAAQ2ACAwAYABDYAtKQzBH0hhJDz/KXXy81V2/tt/Xitf73s66/tetna+te+LxIBrQ8bAOojsAFAYAMAU9gZAoB5uJc9ZtgAILABAIENACSpYQPACsR912bYAFAhgQ0AAhsAENgAILABAIENAAhsAGiJPuxM1r8u+35bP17rXy/7+mu7Xqx/7fvCDBsAGiOwAUBgAwACGwAENgAgsAEAgQ0ALdmFEIJhOL219RECUKfU+tdm2ABQIYENAAIbABDYACCwAQCBDQAIbABoSZfqwy69Xih55l5f13hb/7rm15/782H9a98XWQGsDxsA2iOwAUBgAwACGwAENgAgsAEAgQ0ALdkZAgAoL7fv2gwbACoksAFAYAMAAhsABDYAILABAIENAC1JrocNAEwQuPqwAaB9AhsABDYAILABQGADAAIbABDYANCSrvYD0EcOUGkAjexLNsMGAAQ2ACCwAUBgAwACGwAQ2AAgsAGAgnZbO+DzFz9o6nie/f5g0uMrvb+tnZ+5z//WPg9jj7/0eMTv7+alg1H7O/51P/h47v5T+8MMGwAQ2AAgsAGABewMAUAZcU35+NtPBp//+M7t3vZbH386uL9YvP/c/alpm2EDAAIbAAQ2ALACm6thp/o2S/cdz93X3Nr5qd3a+p7nHm999sPiGnNKqiaeuz993GbYAIDABgCBDQCswOb7sGuvWU9dE3Tv8HVz7/AHqz6eq2cf9rZTNeYTnt4d9/wLH43a/9Hhf4OP//Gk/7g+bjNsAEBgA4DABgAKaL6GXbrGNff+W+tTbr3vunXO37yOjzO/ss9d723uvzvqbR8dDv97XLOO3br2vLetpm2GDQAC2xAAgMAGACZgPeyNm7uvVd/1vOeztKXPZ/V96bl915hhAwACGwAQ2ADQPjVsgFbENfFo++DNV3rb+9/+7W2n+q5jX9x/ubet79oMGwAEtiEAAIENAEygq/0AQghhSyds6vWq517/Glpy4t7ZqfWv3/i87Bv68bWspy9dw+66rnMVmWEDgMAGAAQ2ABBRw2ZW7iWep/RvBKY+H2v/TcPY47169mFvO1mzjkU17Avn3+5tP332aPDfk89P1LDjmnVKXNNWszbDBgAENgAIbABgBpu7l/jWanbAi8uuWZ+73t/+6yuDiBk2AAhsAEBgAwB5NteHrYZNSbVdX/rih8U17KPD4XttH3z4fW97//X7/cdv/FP0/e7vvTrq/0vfS1wfthk2AAhsAEBgAwCn0Hwftpp1W+PfOvcOr/v6i2vWJx4fWWPGDBsAENgAgMAGgA3YGYI8W6/JLl2z9BsClpTbp9yasethY4YNAAIbABDYAMApqGFTla39hkCf87K++fvd/h/u9+8tfuvacx9KzLABAIENAAIbAJiWGjbAKcV9xzcvHWz6+FOsf22GDQACGwAQ2ADAC6i+vhBCCE4jwAoDRg3bDBsABDYAILABAIENAAIbABDYAIDABoB6/Q9uYLaJsf9qsAAAAABJRU5ErkJggg==" width="123" height="41" alt="금샘탕 팬클럽"></h1>
     </div>
     <p class="hero-sub">금샘탕과 강다운 매니저님을 좋아하는<br>사람들이 모여 주접떠는 곳이에요.</p>
 
@@ -811,8 +813,9 @@ input[type=date]{width:100%;}
         <div class="bath-foot">
           <div class="say-log" id="bathLog" role="log" aria-live="polite" aria-label="오간 채팅" tabindex="0"></div>
           <form class="say-box" id="sayForm">
-            <input type="text" id="sayIn" maxlength="30" autocomplete="off" enterkeyhint="send"
-                   placeholder="한마디 하기" aria-label="한마디 하기">
+            <!-- 한 줄짜리 textarea : 크롬은 input 이면 키보드 위에 열쇠, 카드, 주소 줄을 띄운다 -->
+            <textarea id="sayIn" rows="1" maxlength="30" autocomplete="off" enterkeyhint="send"
+                      placeholder="한마디 하기" aria-label="한마디 하기"></textarea>
             <button class="say-send" type="submit" id="saySend" aria-label="보내기" disabled>
               <svg viewBox="0 0 9 9" fill="currentColor" aria-hidden="true"><path d="M4 0h1v1h1v1h1v1h1v1h1v1H6v4H3V5H0V4h1V3h1V2h1V1h1z"/></svg>
             </button>
@@ -3565,8 +3568,11 @@ function startOnline(){
     /* 폰에서 치던 중에 방이나 보내기를 눌러도 키보드가 안 닫힌다 */
     for(const q of ['#bathRoom','#saySend']) $(q).addEventListener('mousedown',e=>{ if(Kb.say) e.preventDefault(); });
     $('#charBtn').addEventListener('click',openChar);
-    $('#sayIn').addEventListener('keydown',e=>{ if(e.key==='Escape') e.target.blur(); });
-    $('#sayIn').addEventListener('input',saySync);
+    $('#sayIn').addEventListener('keydown',e=>{ if(e.key==='Escape') e.target.blur();
+      else if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); sayBath(); } });
+    $('#sayIn').addEventListener('beforeinput',e=>{ if(/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&e.cancelable){ e.preventDefault(); sayBath(); } });
+    $('#sayIn').addEventListener('input',e=>{ const b=e.target, nl=/[\r\n]/.test(b.value);   /* 줄바꿈은 안 남긴다. 폰 키보드의 보내기가 줄바꿈으로 오기도 한다 */
+      if(nl) b.value=b.value.replace(/\s*[\r\n]+\s*/g,' ').replace(/^ | $/g,''); saySync(); if(nl&&!/Paste|Drop/.test(e.inputType||'')) sayBath(); });
     $('#sayForm').addEventListener('submit',e=>{ e.preventDefault(); sayBath(); });
     $('#boardBtn').addEventListener('click',()=>openBoard());
     $$('#dlgBoard [data-tab]').forEach(b=>b.addEventListener('click',()=>drawBoard(b.dataset.tab)));
@@ -3842,15 +3848,16 @@ function watchKeyboard(){
   document.addEventListener('focusin',e=>{ if(!typingNow()) return; if(e.target===$('#sayIn')&&!Kb.up) Kb.from=scrollY; if(touch.matches&&!Kb.up) Kb.soon=true; kbSync(); later(800,()=>{ Kb.soon=false; kbSync(); }); });
   document.addEventListener('focusout',()=>later(500,()=>{ Kb.soon=false; if(!typingNow()) Kb.up=false; kbSync(); }));
   (v||window).addEventListener('resize',kbSync); kbSync();
-  if(v) v.addEventListener('scroll',()=>{ if(Kb.say&&Date.now()<Kb.till) seatSoon(); });   /* 아이폰은 키보드가 뜬 뒤에 화면을 스스로 민다 */
+  for(const x of [v,window]) if(x) x.addEventListener('scroll',()=>{ if(Kb.say&&Date.now()<Kb.till) seatSoon(); },{passive:true});   /* 키보드가 뜬 뒤에 브라우저가 화면을 스스로 밀기도 한다 */
   for(const n of ['touchmove','wheel']) document.addEventListener(n,e=>{ if(Kb.say&&!(e.target.closest&&e.target.closest('#bathLog'))) Kb.free=true; },{passive:true});
 }
 watchKeyboard();
 async function sayBath(){
   const box=$('#sayIn'), text=box.value.replace(/\s+/g,' ').trim(); if(!text) return;
-  if(!await needFull()) return;
-  try{ await Api.say(text); if(box.value.replace(/\s+/g,' ').trim()===text){ if(document.activeElement===$('#saySend')) box.focus({preventScroll:true}); box.value=''; saySync(); } pollOnline(); }
+  if(sayBath.busy) return; sayBath.busy=true;   /* 엔터가 두 번 와도 한 번만 보낸다 */
+  try{ if(!await needFull()) return; await Api.say(text); if(box.value.replace(/\s+/g,' ').trim()===text){ if(document.activeElement===$('#saySend')) box.focus({preventScroll:true}); box.value=''; saySync(); } pollOnline(); }
   catch(e){ toast(errMsg(e),'bad'); }
+  finally{ sayBath.busy=false; }
 }
 
 /* 운영 : 캐릭터를 누르면 뜨는 회원 정보. 카드와 메뉴는 회원 관리 창과 같은 것을 쓴다 */
@@ -4076,7 +4083,7 @@ function drawQnaTab(box){
     const d=el('div','board-item'), who=el('div','who'); if(qPin(q)) who.append(pinBadge());
     who.append(el('span','nick',q.nick),el('span','t-meta',q.day.replace(/-/g,'.')));
     if(!q.answer&&canKeep()){   /* 매니저님과 범쨩은 카드에서 바로 답한다. 고치기는 관리 창에서 */
-      const b=el('button','q-ans','답변 달기'); b.type='button'; b.setAttribute('aria-label',q.nick+'님 질문에 답변 달기');
+      const b=el('button','q-ans'); b.append(el('span','btn btn--sm btn--primary','답변 달기')); b.type='button'; b.setAttribute('aria-label',q.nick+'님 질문에 답변 달기');
       b.addEventListener('click',async()=>{ await answerQ(q); if($('#dlgBoard').open) drawBoard(boardTab); }); d.classList.add('can-ans'); d.append(b);
     }
     d.append(who,el('div','body',q.body));
