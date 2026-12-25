@@ -278,7 +278,7 @@ $$;
 -- 그리고 반대쪽 물에 들어갔을 때 원래 색까지 오는 시간.
 -- 페이지도 이 숫자를 받아서 센다. 빠르기를 바꿀 때는 여기 숫자만 고쳐서 이 함수 하나만 다시 만들면 된다.
 create or replace function fc_heat_secs()
-returns int[] language sql immutable as $$ select array[10, 10, 10, 10, 15, 2] $$;
+returns int[] language sql immutable as $$ select array[5, 5, 5, 5, 8, 5] $$;
 -- 그 자리에서 1초에 변하는 체온. 탕 자리는 페이지 쪽 Bath 의 TUBS 와 같아야 한다.
 create or replace function fc_heat_rate(a numeric, b numeric)
 returns double precision language sql stable as $$
