@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>금샘탕 팬클럽</title>
 <meta name="description" content="금샘탕 강다운 사장님을 좋아하는 사람들이 모여 주접 떠는 곳이에요. 팬이 만든 비공식 페이지예요.">
-<link rel="icon" type="image/png" sizes="96x96" href="icon-96.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="96x96" href="icon-96.png?v=2">
+<link rel="apple-touch-icon" href="icon-192.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="apple-mobile-web-app-title" content="금샘탕 팬클럽">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="금샘탕 팬클럽">
 <meta property="og:title" content="금샘탕 팬클럽">
 <meta property="og:description" content="금샘탕 강다운 사장님을 좋아하는 사람들이 모여 주접 떠는 곳이에요. 팬이 만든 비공식 페이지예요.">
 <meta property="og:url" content="https://saurusaur.github.io/updown/">
-<meta property="og:image" content="https://saurusaur.github.io/updown/icon-576.png">
+<meta property="og:image" content="https://saurusaur.github.io/updown/icon-576.png?v=2">
 <meta property="og:image:width" content="576">
 <meta property="og:image:height" content="576">
 <meta name="twitter:card" content="summary">
@@ -273,36 +273,11 @@ input:focus,textarea:focus{background:var(--bg-soft);outline:3px solid var(--blu
   gap:var(--s2);margin-top:var(--s5);margin-bottom:var(--s6);}
 
 /* --- 12. 히어로 + 레터링 ----------------------------------------- */
-.hero{display:grid;grid-template-columns:auto auto auto;align-items:center;
-  justify-content:center;gap:var(--s3);padding-block:var(--s5) var(--s2);}
-@media (max-width:480px){ .hero{gap:var(--s2);} }
-.steam{display:flex;gap:2px;}
-.steam svg{width:16px;height:54px;flex:none;}
-.steam svg:nth-child(1){height:40px;transform:rotate(-6deg);}
-.steam svg:nth-child(2){height:58px;}
-.steam svg:nth-child(3){height:46px;transform:rotate(5deg);}
-.steam-r{transform:scaleX(-1);}
-@media (max-width:420px){.steam svg:nth-child(3){display:none;}}
-.steam svg{transform:none!important;width:16px;}
-.steam svg:nth-child(1){height:32px;}
-.steam svg:nth-child(2){height:48px;}
-.steam svg:nth-child(3){height:40px;}
-
-/* 금샘탕 로고 스타일 — 납작한 파랑 글씨에 빨강 포인트. 아웃라인 없음. */
-.lettering{
-  font:400 var(--t-hero)/1 var(--font-display);
-  letter-spacing:-.06em;
-  color:var(--logo-blue);
-  -webkit-text-stroke:0;
-  text-align:center;display:block;margin:0;
-  transform:rotate(-2deg);
-}
-.lettering span{display:inline-block;}
-.lettering .sp{width:.18em;}
-.lettering .hot{color:var(--logo-red);}
-
+.hero{--mark:246px;display:flex;justify-content:center;padding-block:var(--s4) var(--s1);}
+.mark{line-height:0;}
+.mark img{display:block;width:var(--mark);height:auto;}
 .hero-sub{text-align:center;margin-top:var(--s2);text-wrap:balance;
-  max-width:42ch;margin-inline:auto;font:400 var(--t-hand)/1.5 var(--font-hand);
+  max-width:246px;margin-inline:auto;font:400 var(--t-hand)/1.5 var(--font-hand);
           color:var(--ink-soft);}
 
 /* --- 13. 공감 버튼 ----------------------------------------------- */
@@ -326,7 +301,7 @@ input:focus,textarea:focus{background:var(--bg-soft);outline:3px solid var(--blu
 
 /* 배경 위에 직접 놓이는 메타 텍스트 — 카드 안이 아니라 대비를 올려야 한다 */
 main > .wrap > footer .t-meta,.hero-sub{color:var(--ink-soft);}
-@media (min-width:720px){ .hero-sub{max-width:none;} }
+@media (min-width:720px){ .hero{--mark:369px;} .hero-sub{max-width:369px;} }
 
 /* --- 14. 빈 상태 ------------------------------------------------- */
 .empty{display:flex;flex-direction:column;align-items:center;gap:var(--s2);
@@ -594,21 +569,18 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .board-rule h3+.body{margin-top:8px;}
 /* 제목과 프로그램은 손글씨 */
 .cal-head{display:flex;align-items:center;justify-content:space-between;}
-.cal-head h3,.cal-head h3 small,.cal-head button,.cal-list li,.cal-ev,.cal-ev span,.cal td,.cal td *{font-family:'Gaegu','Do Hyeon',sans-serif;}
+.cal-head h3,.cal-head button,.cal-list li,.cal-ev,.cal-ev span,.cal td,.cal td *{font-family:'Gaegu','Do Hyeon',sans-serif;}
 .cal-head h3{flex:1;min-width:0;white-space:nowrap;font-size:22px;font-size:min(26px,calc((100cqi - 92px)/5.6));line-height:32px;font-weight:700;text-align:center;}
 /* 해가 바뀌어 연도가 붙어도 한 줄에 들어가게 폭에 맞춰 줄인다 */
-.cal-head h3.yr{font-size:18px;font-size:min(26px,calc((100cqi - 92px)/7.8));}
-.cal-head h3 small{font-size:.65em;font-weight:700;}
 .board-cal>div{container-type:inline-size;}
 .cal-head button{width:44px;height:44px;flex:none;padding:0;border:0;background:transparent;color:inherit;font-size:30px;line-height:1;font-weight:700;cursor:pointer;}
 .cal-list{list-style:none;margin:6px 0 10px;padding:0;font-size:20px;line-height:1.45;font-weight:700;}
 .cal-list li{color:var(--pen);display:flex;gap:0 8px;align-items:baseline;flex-wrap:wrap;}
 .cal-ev{flex:1 1 55%;min-width:0;display:flex;gap:0 8px;align-items:baseline;min-height:32px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;}
 .cal-ev span:first-child{flex:none;}
-.cal-ev span:last-child{flex:0 1 auto;min-width:0;text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:4px;}
-.cal-ev:hover span:last-child{text-decoration-style:solid;}
-.cal-list .row{display:flex;gap:6px;margin-left:auto;}
-.cal-list .btn{min-height:32px;padding:0 8px;font-size:12px;background:#fff;color:#0f1626;box-shadow:none;}
+.cal-ev span:last-child{flex:0 1 auto;min-width:0;}
+.cal-ev span:last-child::after{content:'\00a0>';}   /* 누르면 열린다는 표시 */
+@supports (content:'a'/''){ .cal-ev span:last-child::after{content:'\00a0>'/'';} }
 .cal{width:100%;table-layout:fixed;border-collapse:collapse;}
 .cal th{border:1px solid #8b95a3;font-size:11px;line-height:1.8;font-weight:700;padding:0;text-align:center;}
 .cal td{border:1px solid #8b95a3;height:46px;padding:1px 2px;vertical-align:top;font-size:17px;line-height:1.3;font-weight:700;}
@@ -655,13 +627,15 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .cal td .off{display:block;font-style:normal;font-size:12px;line-height:1.05;color:#c01d3e;white-space:nowrap;overflow:hidden;}
 .cal td.shut .cal-day small{max-height:1.05em;}
 .day-off{color:#c01d3e;}
+.mg-month{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2);}
+.mg-month h3{margin:0!important;flex:1;text-align:center;}
+.mg-month button{width:44px;height:44px;flex:none;padding:0;border:0;background:transparent;color:inherit;font:400 26px/1 var(--font-body);cursor:pointer;}
 .mg-dows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
 .mg-dow{min-height:44px;padding:0;border:2px solid var(--line);background:transparent;color:var(--ink);font:400 var(--t-body)/1 var(--font-body);cursor:pointer;}
 .mg-dow.on{background:#d42121;color:#fff;}
 .mg-add{display:flex;gap:var(--s2);align-items:stretch;}.mg-add .input{flex:1;min-width:0;}
 .mg-day{display:flex;align-items:center;gap:var(--s2);padding:6px 0;border-bottom:1px dashed var(--grey);}.mg-day span{white-space:nowrap;}.mg-day small{flex:1;min-width:0;color:var(--ink-soft);font-size:var(--t-meta);}
 .wide .cal-head h3{font-size:26px;font-size:min(31px,calc((100cqi - 92px)/5.6));line-height:38px;}
-.wide .cal-head h3.yr{font-size:20px;font-size:min(31px,calc((100cqi - 92px)/7.8));}
 .wide .cal-list{font-size:24px;}
 .wide .cal td{height:58px;font-size:20px;}
 .wide .cal td b{min-width:28px;}
@@ -675,13 +649,13 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .wb-note{position:fixed;inset:0;margin:auto;width:min(86vw,420px);height:fit-content;max-height:80svh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
   padding:16px 18px 18px;word-break:keep-all;overflow-wrap:anywhere;}
 dialog[open] .wb-note{animation:boardpop .2s steps(4,end);}
-.wb-note h2,.wb-note h3,.wb-note p{margin:0;font-family:'Gaegu','Do Hyeon',sans-serif;font-weight:700;}
-.wb-note h2{padding-right:36px;font-size:24px;line-height:1.2;color:var(--blue-ink);}
-.wb-note h3{font-size:28px;line-height:1.25;color:inherit;}
-.wb-note p{margin-top:6px;font-size:20px;line-height:1.45;white-space:pre-wrap;}
+.wb-note h2,.wb-note h3,.wb-note p{margin:0;font-family:var(--font-body);font-weight:400;}   /* 종이는 페이지 기본 글씨 */
+.wb-note h2{padding-right:36px;font-size:20px;line-height:1.2;color:var(--blue-ink);}
+.wb-note h3{font-size:22px;line-height:1.3;color:inherit;}
+.wb-note p{margin-top:6px;font-size:16px;line-height:1.55;white-space:pre-wrap;}
 .wb-note .wb-x{position:absolute;top:4px;right:4px;margin:0;color:var(--ink);}
 .wb-note .wb-link{background:var(--card);color:var(--ink);border-color:var(--line);}.wb-note .wb-link small{color:var(--grey);}.wb-note .wb-link:hover{background:var(--bg-soft);}
-.wb-note .wb-link,.wb-note .wb-link small{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;}
+.wb-note .wb-link,.wb-note .wb-link small{font-family:var(--font-body);font-weight:400;}
 .day-item{margin-top:4px;}
 .day-item+.day-item{margin-top:16px;padding-top:14px;border-top:2px dashed var(--grey-line);}
 .wb-note button:focus-visible,.wb-note a:focus-visible{outline:3px solid var(--blue-ink);outline-offset:-3px;}
@@ -793,11 +767,7 @@ input[type=date]{width:100%;}
   <div class="wrap">
 
     <div class="hero">
-      <div class="steam steam-l" aria-hidden="true" data-steam></div>
-      <h1 class="lettering" aria-label="금샘탕 팬클럽">
-        <span>금</span><span>샘</span><span>탕</span><span class="sp"></span><span class="hot">팬</span><span>클</span><span>럽</span>
-      </h1>
-      <div class="steam steam-r" aria-hidden="true" data-steam></div>
+      <h1 class="mark"><img src="data:image/png;base64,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" width="123" height="82" alt="금샘탕 팬클럽"></h1>
     </div>
     <p class="hero-sub">금샘탕을 운영하시는 강다운 사장님을 좋아하는 사람들이 모여 주접 떠는 곳이에요.</p>
 
@@ -3881,7 +3851,7 @@ function readSpan(o){
   return o;
 }
 const spanLine=(day,end,only)=>day&&(only||(end&&end>day))?'기간: '+day+' ~ '+(end||day)+(only?' (이 기간에만)':''):'';
-const spanText=e=>dayText(e.day)+(e.end>e.day?' ~ '+(e.end.slice(0,4)===e.day.slice(0,4)?'':e.end.slice(0,4)+'년 ')+dayText(e.end):'');
+const spanText=e=>dayText(e.day)+(e.end>e.day?' ~ '+dayText(e.end):'');
 const onDay=(e,d)=>e.day<=d&&d<=e.end;
 const hung=n=>!n.only||onDay(n,kstDay());
 const liveNotices=()=>Board.notices.filter(hung);
@@ -4054,17 +4024,13 @@ function drawCalTab(out){
   const list=calItems().filter(e=>e.day.slice(0,7)<=calMonth&&calMonth<=e.end.slice(0,7)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0), pens=['#1a8468','#2a4fa8','#c8304e'];
   const go=n=>{ const d=new Date(Date.UTC(y,m-1+n,1)); calMonth=d.toISOString().slice(0,7); drawBoard('cal'); };
   const head=el('div','cal-head'), arrow=(t,l,n)=>{ const b=el('button','',t); b.type='button'; b.setAttribute('aria-label',l); b.addEventListener('click',()=>{ go(n); $(`.cal-head [aria-label="${l}"]`).focus(); }); return b; };
-  const h=el('h3'); if(y!==+kstDay().slice(0,4)){ h.className='yr'; h.append(el('small','',y+'년 ')); } h.append(m+'월 프로그램');
+  const h=el('h3','',m+'월 프로그램');
   head.append(arrow('‹','이전 달',-1),h,arrow('›','다음 달',1));
   const ul=el('ul','cal-list');
   list.forEach((e,i)=>{
     const li=el('li'); li.style.setProperty('--pen',pens[i%3]);
     const open=el('button','cal-ev'); open.type='button'; open.append(el('span','',dayText(e.day).split(' ')[0]+(e.end>e.day?'~'+dayText(e.end).split(' ')[0]:'')),el('span','',e.title));
     open.addEventListener('click',()=>openDay(e.day,e)); li.append(open);
-    if(canKeep()||(e.kind==='event'&&Me.can('moderate'))){
-      const row=el('span','row'), ed=el('button','btn','고치기'), rm=el('button','btn','지우기'); ed.type=rm.type='button';
-      ed.addEventListener('click',()=>editEvent(e)); rm.addEventListener('click',()=>dropBpost(e)); row.append(ed,rm); li.append(row);
-    }
     ul.append(li);
   });
   if(!list.length) ul.append(el('li','','이달에는 아직 일정이 없어요.'));
@@ -4091,7 +4057,7 @@ function drawDay(){
   const list=calItems().filter(e=>dayNow.one?sameItem(e,dayNow.one):onDay(e,dayNow.day));
   if(!list.length){ if($('#dlgDay').open) $('#dlgDay').close(); return false; }
   const day=dayNow.one?list[0].day:dayNow.day, box=$('#dayBody'); box.textContent='';
-  $('#dayTitle').textContent=(day.slice(0,4)===kstDay().slice(0,4)?'':day.slice(0,4)+'년 ')+(dayNow.one?spanText(list[0]):dayText(day));
+  $('#dayTitle').textContent=dayNow.one?spanText(list[0]):dayText(day);
   if(!dayNow.one&&isClosed(day)) box.append(el('p','day-off','휴무일이에요'));
   list.forEach(e=>{
     const d=el('article','day-item'), {text,link}=splitLink(e.body); d.append(el('h3','',e.title)); if(!dayNow.one&&e.end>e.day) d.append(el('p','',spanText(e)));
@@ -4155,6 +4121,7 @@ async function setPin(kind,id,on,name){
   try{ await Api.pinPost(kind,id,on); toast(on?'맨 위에 고정했어요':'고정을 풀었어요','good'); await loadEvents(); }
   catch(x){ toast(errMsg(x),'bad'); }
 }
+let mgMonth='';
 function mgPosts(box){
   const add=el('button','btn btn--primary','새로 올리기'); add.type='button'; add.addEventListener('click',()=>openBpost(null)); box.append(add);
   const row=e=>mgRow({pin:e.pin,title:e.title,body:e.body,
@@ -4163,9 +4130,12 @@ function mgPosts(box){
       mgButton('고치기','',()=>openBpost(e)),mgButton('지우기','',()=>dropBpost(e))]});
   box.append(el('h3','','공지사항')); if(!Board.notices.length) box.append(el('p','t-meta','아직 올린 공지가 없어요.')); Board.notices.forEach(n=>box.append(row(n)));
   const n=boardNotice(); if(n) box.append(mgRow({meta:'페이지 맨 위 한 줄 공지',body:n.body,btns:[mgButton('고치기','',editNotice)]}));
-  const today=kstDay(), next=events.filter(e=>e.end>=today), past=events.filter(e=>e.end<today).reverse();
-  box.append(el('h3','','금샘탕 일정')); if(!next.length) box.append(el('p','t-meta','앞으로 잡힌 일정이 없어요.')); next.forEach(e=>box.append(row(e)));
-  if(past.length){ const d=el('details'); d.append(el('summary','','지난 일정 '+past.length+'개')); past.forEach(e=>d.append(row(e))); box.append(d); }
+  /* 일정은 한 달씩, 날짜 순서대로. 달을 걸친 일정은 양쪽 달에 다 나온다 */
+  const now=kstDay().slice(0,7); if(!mgMonth) mgMonth=now; const [y,m]=mgMonth.split('-').map(Number);
+  const head=el('div','mg-month'), arrow=(t,l,k)=>{ const b=el('button','',t); b.type='button'; b.setAttribute('aria-label',l); b.addEventListener('click',()=>{ mgMonth=new Date(Date.UTC(y,m-1+k,1)).toISOString().slice(0,7); drawManage(true); $(`.mg-month [aria-label="${l}"]`).focus({preventScroll:true}); }); return b; };
+  head.append(arrow('‹','이전 달 일정',-1),el('h3','',(mgMonth.slice(0,4)===now.slice(0,4)?'':y+'년 ')+m+'월 일정'),arrow('›','다음 달 일정',1)); box.append(head);
+  const list=events.filter(e=>e.day.slice(0,7)<=mgMonth&&mgMonth<=e.end.slice(0,7)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0);
+  if(!list.length) box.append(el('p','t-meta','이달에는 아직 일정이 없어요.')); list.forEach(e=>box.append(row(e)));
 }
 function mgQna(box){
   const qs=DB.questions.filter(q=>!q.hidden).sort(byQ);
