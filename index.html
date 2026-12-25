@@ -490,6 +490,12 @@ dialog::backdrop{
 .bath-stage{position:relative;background:var(--bg);line-height:0;}
 .bath-stage canvas{display:block;width:100%;height:auto;image-rendering:pixelated;
   cursor:pointer;touch-action:manipulation;}
+/* 방 그림 위 두 귀퉁이의 작은 글. 왼쪽은 연결이 끊겼을 때만 뜬다. 이름과 말풍선보다 아래에 깔린다 */
+.bath-note,.bath-tip{position:absolute;top:8px;margin:0;pointer-events:none;font:400 13px/1.35 'Do Hyeon','Noto Sans KR',sans-serif;}
+.bath-tip{right:9px;color:var(--ink);}
+.bath-note{left:8px;max-width:36%;padding:3px 7px;background:#0f1626;color:#fff;word-break:keep-all;}
+.bath-note:empty{display:none;}
+@media(min-width:560px){.bath-note,.bath-tip{font-size:16px;top:12px;}.bath-tip{right:14px;}.bath-note{left:12px;}}
 .bath-names{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
 .bath-names span{position:absolute;left:0;top:0;white-space:nowrap;padding:0 2px;
   font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;color:#fff;
@@ -507,7 +513,8 @@ dialog::backdrop{
   margin-left:-3px;background:#fff;border:solid #0f1626;border-width:0 2px 2px 0;}
 /* 채팅 : 방 바로 아래. 오간 말은 위에 쌓이고 입력창은 늘 펼쳐져 있다 */
 .say-log{max-height:calc(var(--t-ui)*4.5); /* 세 줄 */ margin-top:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;font:400 var(--t-ui)/1.5 var(--font-body);}
-.say-log:empty{display:none;}
+.say-log:empty,.say-log.none{display:none;}
+.say-log:first-child{margin-top:0;}.say-log:empty+.say-box,.say-log.none+.say-box{margin-top:0;}
 .say-log p{overflow-wrap:anywhere;}
 .say-log b{margin-right:6px;font-weight:400;color:var(--blue-ink);}
 .say-box{position:relative;margin-top:6px;line-height:1;}
@@ -797,10 +804,11 @@ input[type=date]{width:100%;}
           <canvas id="bathRoom" width="369" height="263" role="application" tabindex="0" aria-label="온라인 목욕탕"></canvas>
           <button class="board-btn" type="button" id="boardBtn" aria-label="게시판 열기"></button>
           <span class="board-new" id="boardNew" aria-hidden="true" hidden>NEW</span>
+          <p class="bath-note" id="bathNote" role="status"></p>
+          <span class="bath-tip">가고싶은 곳 터치!</span>
           <div class="bath-names" id="bathNames" aria-hidden="true"></div>
         </div>
         <div class="bath-foot">
-          <p class="t-meta" id="bathNote"></p>
           <div class="say-log" id="bathLog" role="log" aria-live="polite" aria-label="오간 채팅" tabindex="0"></div>
           <form class="say-box" id="sayForm">
             <input type="text" id="sayIn" maxlength="30" autocomplete="off" enterkeyhint="send"
@@ -1282,7 +1290,7 @@ const OWNER='#ffc90e';
 const COLORS=[
  ['tomato','토마토','#ea4b3c'],['berry','딸기우유','#f78fb0'],['plum','자두','#c2185b'],['grape','포도','#8b5bd6'],
  ['navy','남색','#3a4aa8'],['blue','금샘파랑','#2f6eb5'],['sky','하늘','#5bb8ee'],['teal','타일청록','#27a096'],
- ['green','때수건초록','#3fae5a'],['brown','식혜갈색','#a87350'],['stone','돌멩이','#8a93a3'],/* 금샘탕 수건 색. 서버가 아는 이름은 white 그대로 */ ['white','수건오렌지','#f9701a']];
+ ['green','때수건초록','#3fae5a'],/* 서버가 아는 이름은 brown 그대로 */ ['brown','밀크티갈색','#cba685'],['stone','돌멩이','#8a93a3'],/* 금샘탕 수건 색. 서버가 아는 이름은 white 그대로 */ ['white','수건오렌지','#f9701a']];
 const colorOf=k=>k==='owner'?OWNER:(COLORS.find(c=>c[0]===k)||COLORS[6])[2];
 
 /* ---------- 방 안의 땅 ----------
@@ -1546,24 +1554,25 @@ function sprite(buf,W,H,o,depth){
  const vh=m.h/m.w, map=(u,v0)=>{ const v=v0/vh; const uu=o.flip?1-u:u; return [o.x+(uu-.5+sw*(1-v)**2)*w, o.y-(1-v)*h]; };
  const ell=(u,v,ru,rv,c,ring)=>{ const [cx,cy]=map(u,v), rx=Math.max(ru*w,big?0:1), ry=Math.max(rv*w*Math.min(1.15,(o.sy||1)),big?0:1); for(let y=Math.floor(cy-ry-2);y<=cy+ry+2;y++) for(let x=Math.floor(cx-rx-2);x<=cx+rx+2;x++){ const q=((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2; if(q<1) set(x,y,c); else if(ring&&(((x+.5-cx)/(rx+ring))**2+((y+.5-cy)/(ry+ring))**2)<1) set(x,y,ring===1?inkc:inkc); } };
  const blink=o.blink;
- /* 뜨거우면 흰 눈의 위가 납작해지고 바깥이 처져 눈동자 위쪽이 가려진다. 차가우면 눈을 동그랗게 뜨고 눈동자가 점이 된다.
+ /* 뜨겁거나 차가우면 흰 눈의 위가 납작해지고 바깥이 처져 눈동자 위쪽이 가려진다. wow 면 눈을 동그랗게 뜨고 눈동자가 점이 된다.
     두 눈을 같은 크기의 점 찍은 틀에 맞춰 찍어서 좌우가 똑같고 눈동자가 늘 동그랗다. z 는 0.4(막 시작)~1 */
- function moodEyes(z){ const E=EYES[o.type], bt=o.type==='b', q=o.w/27.3, n=v=>Math.max(1,Math.round(v));
-  const D=hot?n(big?(bt?3.45:2.7)*q:bt?3:2):n(big?(bt?1.95:1.45)*q:bt?2:1), fit=v=>{ const k=Math.round(v); return (k-D)%2?k+(v>=k?1:hot?-1:1):k; };
+ function moodEyes(z){ const E=EYES[o.type], nap=!o.wow, bt=o.type==='b', q=o.w/27.3, n=v=>Math.max(1,Math.round(v));
+  const D=nap?n(big?(bt?3.45:2.7)*q:bt?3:2):n(big?(bt?1.95:1.45)*q:bt?2:1), fit=v=>{ const k=Math.round(v); return (k-D)%2?k+(v>=k?1:nap?-1:1):k; };
   const EW=fit((bt?.176:.158)*o.w+(big||bt?0:.6)), EH=fit((bt?.25:.203)*o.w), ring=bt||lum(base)>.8?(big?thick:1):0;
-  const dot=(x,y)=>hot&&!big||(x+.5-D/2)**2+(y+.5-D/2)**2<Math.max(.1,D*D/4-.3);
+  const dot=(x,y)=>nap&&!big||(x+.5-D/2)**2+(y+.5-D/2)**2<Math.max(.1,D*D/4-.3);
   const eyes=E.map(e=>{ const [cx,cy]=map(e[0],e[1]); return {x:Math.round(cx-EW/2),y:Math.round(cy-EH/2)}; }).sort((p,q)=>p.x-q.x); if(!big&&eyes[1].x-eyes[0].x<EW) eyes[1].x=eyes[0].x+EW;
-  eyes.forEach((e,k)=>{ const out=k?1:-1, cut=x=>hot&&bt?z*EH*(.36+.2*Math.max(0,Math.min(1,(1+out*(x+.5-EW/2)/(EW/2))/2))**2):hot?z*EH*((big?.32:.4)+.2*Math.max(0,Math.min(1,(1+out*(x+.5-EW/2)/(EW/2))/2))):0;
+  if(nap){ const gap=eyes[1].y-eyes[0].y, near=gap*.5*z; eyes[0].y+=Math.round(near/2); eyes[1].y=eyes[0].y+Math.round(gap-near); }   /* 나른해질수록 두 눈 높이가 조금 가까워진다 */
+  eyes.forEach((e,k)=>{ const out=k?1:-1, cut=x=>nap&&bt?z*EH*(.36+.2*Math.max(0,Math.min(1,(1+out*(x+.5-EW/2)/(EW/2))/2))**2):nap?z*EH*((big?.32:.4)+.2*Math.max(0,Math.min(1,(1+out*(x+.5-EW/2)/(EW/2))/2))):0;
    e.S=(x,y)=>((x+.5-EW/2)/(EW/2))**2+((y+.5-EH/2)/(EH/2))**2<1&&y+.5>=cut(x);
-   e.px=(EW-D)/2+(hot?0:(o.shake||0)*(big?n(q*.4):1)); e.py=(EH-D)/2+(hot&&bt?Math.round(EH*.12*z):0); });
+   e.px=(EW-D)/2; e.py=(EH-D)/2+(nap&&bt?Math.round(EH*.12*z):0); });
   const each=f=>{ for(const e of eyes) for(let y=-ring-1;y<=EH+ring;y++) for(let x=-ring-1;x<=EW+ring;x++) f(e,x,y); };
   if(ring) each((e,x,y)=>{ if(e.S(x,y)) return; for(let v=-ring;v<=ring;v++) for(let u=-ring;u<=ring;u++) if(u*u+v*v<=ring*ring+.3&&e.S(x+u,y+v)){ set(e.x+x,e.y+y,inkc); return; } });
   each((e,x,y)=>{ if(e.S(x,y)) set(e.x+x,e.y+y,x>=e.px&&y>=e.py&&x<e.px+D&&y<e.py+D&&dot(x-e.px,y-e.py)?pup:white); });
   /* 원래 눈동자의 흰 반사빛. 처진 눈매가 그 자리를 덮으면 사라진다 */
-  if(hot&&bt&&(big||o.w>24)) for(const e of eyes){ const R=big?Math.round(o.w*.024):0, hx=Math.round(e.px+(D-1)/2+(o.flip?-1:1)*(big?D*.12:1)), hy=Math.round(e.py+(D-1)/2-(big?D*.14:1)), P=[];
+  if(nap&&bt&&(big||o.w>24)) for(const e of eyes){ const R=big?Math.round(o.w*.024):0, hx=Math.round(e.px+(D-1)/2+(o.flip?-1:1)*(big?D*.12:1)), hy=Math.round(e.py+(D-1)/2-(big?D*.14:1)), P=[];
    for(let y=-R;y<=R;y++) for(let x=-R;x<=R;x++) if(x*x+y*y<=R*R+.5) P.push([hx+x,hy+y]); if(P.every(([x,y])=>e.S(x,y))) P.forEach(([x,y])=>set(e.x+x,e.y+y,white)); } }
  if(blink){ for(const e of EYES[o.type]){ const [cx,cy]=map(e[0],e[1]); const r=Math.max(1.6,e[2]*w); for(let x=Math.round(cx-r);x<cx+r;x++) for(let t=0;t<(big?thick:1);t++) set(x,Math.round(cy)+t,lum(base)>.8||!dark?pup:white); } }
- else if(hk>=.5) moodEyes(.4+1.2*(hk-.5));
+ else if(o.wow||hk>=.5) moodEyes(o.wow?1:.4+1.2*(hk-.5));
  else if(o.w<23){ for(const e of EYES[o.type]){ const [cx,cy]=map(e[0],e[1]); const X=Math.round(cx-1.5), Y=Math.round(cy-2), g=o.type==='b'?1:0; for(let y=0;y<4+g;y++) for(let x=0;x<3;x++) set(X+x,Y+y-g,white); for(let y=1;y<3+g;y++) set(X+1,Y+y-g,pup); } }
  else if(o.type==='a'){ for(const e of EYES.a) ell(e[0],e[1],e[2],e[3],white,lum(base)>.8?(big?thick:1):0); for(const e of EYES.a) ell(e[4]+(o.look||0),e[5],.034,.041,big?pup:pup); }
  else { for(const e of EYES.b) ell(e[0],e[1],e[2],e[3],white,big?thick:1); for(const e of EYES.b){ ell(e[4]-.014,e[5]+.02,.052,.074,pup); if(big||o.w>24){ const [cx,cy]=map(e[4]+.006,e[5]-.012); const r=big?Math.round(o.w*.024):0; for(let y=-r;y<=r;y++) for(let x=-r;x<=r;x++) if(x*x+y*y<=r*r+.5) set(Math.round(cx-.5)+x,Math.round(cy-.5)+y,white); } } }
@@ -1580,7 +1589,7 @@ function pose(c,t,still){
  const s=c.seed||0; let q=Math.sin(t*3.1+s*2.4), sy=1+q*.05, up=0, sway=Math.sin(t*3.1+s*2.4-1.1)*.03;
  const per=4.5+(s*1.7)%4, ph=fr(t+s*1.37,per); let p=c.jump!=null&&t-c.jump<1.25?t-c.jump:ph;
  if(p>=0&&p<1.25){ if(p<.16) sy=1-.3*Math.sin(p/.16*Math.PI/2); else if(p<.56){ const k=(p-.16)/.4; up=Math.sin(k*Math.PI)*.62; sy=1+.22*Math.cos(k*Math.PI*.9); sway=.07*Math.cos(k*Math.PI); } else { const k=p-.56; sy=1-.34*Math.exp(-k*5.2)*Math.cos(k*21); sway=.06*Math.exp(-k*4)*Math.sin(k*19); } }
- return {sx:1/Math.sqrt(sy)*(sy<1?1.02:1),sy,sway,up,blink:fr(t*1+s*3.1,3.7)<(c.heat>=.5?.38:.13)}; }
+ return {sx:1/Math.sqrt(sy)*(sy<1?1.02:1),sy,sway,up,blink:fr(t*1+s*3.1,3.7)<(c.wow?0:Math.abs(c.heat||0)>=.5?.38:.13)}; }
 const s0=c=>(c.seed||0)%1;
 function frame(R,out,chars,t,still){
  const {W,H,S,Hz,base,depth,wet,pal}=R; out.set(base);
@@ -1595,7 +1604,7 @@ function frame(R,out,chars,t,still){
   const rx=w*.5, ry=w*.2, d0=c.a+c.b; for(let yy=Math.floor(gy-ry-1);yy<=gy+ry+1;yy++) for(let xx=Math.floor(x-rx-2);xx<=x+rx+2;xx++){ if(xx<0||yy<0||xx>=W||yy>=H) continue; const i=yy*W+xx, q=((xx+.5-x)/rx)**2+((yy+.5-gy)/ry)**2; if(depth[i]>d0+(yy-gy)*2/S+.35) continue; const o=i*4;
    if(wat){ if(q>1&&q<1.45){ const w2=[255,255,255], k=.7; out[o]+=(w2[0]-out[o])*k;out[o+1]+=(w2[1]-out[o+1])*k;out[o+2]+=(w2[2]-out[o+2])*k; } }
    else if(q<1){ const w2=pal.shade||[20,20,50], k=.34; out[o]+=(w2[0]-out[o])*k;out[o+1]+=(w2[1]-out[o+1])*k;out[o+2]+=(w2[2]-out[o+2])*k; } }
-  sprite(out,W,H,{x,y,w,type:c.type||'a',color:c.color,flip:c.flip,sx:p.sx,sy:p.sy,sway:p.sway,blink:p.blink,sweat:c.sweat,clip:wat?Math.round(gy+w*.06):0,depth:d0+.75,look:0,heat:c.heat,shake:still?0:[0,1,0,-1][Math.floor(t*8+s0(c)*4)&3]},depth);
+  sprite(out,W,H,{x,y,w,type:c.type||'a',color:c.color,flip:c.flip,sx:p.sx,sy:p.sy,sway:p.sway,blink:p.blink,sweat:c.sweat,clip:wat?Math.round(gy+w*.06):0,depth:d0+.75,look:0,heat:c.heat,wow:!!c.wow},depth);
   /* 탕에 들어가고 나올 때 튀는 물방울 */
   const sp=c.splash==null?9:t-c.splash; if(!still&&sp>=0&&sp<.6) for(let n=0;n<10;n++){ const q=n/10*6.283+s0(c), px=Math.round(x+Math.cos(q)*(w*.35+sp*26)), py=Math.round(gy+Math.sin(q)*(w*.14+sp*9)-(52-n%3*9)*sp+98*sp*sp); for(let v=0;v<2;v++) for(let u=0;u<(sp<.35?2:1);u++){ if(px+u<0||py+v<0||px+u>=W||py+v>=H) continue; const o=((py+v)*W+px+u)*4, k=v?[150,225,240]:[255,255,255]; out[o]=k[0];out[o+1]=k[1];out[o+2]=k[2]; } }
   pos.push({c,x,y:y-w*(c.type==='b'?1:.74)*p.sy,top:gy+sink-w*(c.type==='b'?1:.74)}); }
@@ -3553,6 +3562,8 @@ function startOnline(){
     window.addEventListener('pageshow',e=>{ if(e.persisted) pollOnline(); });
     $('#bathRoom').addEventListener('click',tapBath);
     $('#bathRoom').addEventListener('keydown',keyBath);
+    /* 폰에서 치던 중에 방이나 보내기를 눌러도 키보드가 안 닫힌다 */
+    for(const q of ['#bathRoom','#saySend']) $(q).addEventListener('mousedown',e=>{ if(Kb.say) e.preventDefault(); });
     $('#charBtn').addEventListener('click',openChar);
     $('#sayIn').addEventListener('keydown',e=>{ if(e.key==='Escape') e.target.blur(); });
     $('#sayIn').addEventListener('input',saySync);
@@ -3689,6 +3700,7 @@ function hearBath(chats){
     const log=$('#bathLog'), low=log.scrollHeight-log.scrollTop-log.clientHeight<30, line=el('p'); line.append(el('b','',r.nick),m.body);
     log.append(line); while(log.childElementCount>30) log.firstChild.remove(); if(low) log.scrollTop=log.scrollHeight;   /* 위로 올려 보는 중이면 그대로 둔다 */
   }
+  if(Kb.say) saySeat();   /* 말이 늘어 입력칸이 밀리면 다시 맞춘다 */
   forgetSays();
 }
 function forgetSays(){
@@ -3702,9 +3714,8 @@ function drawBathText(){
   const rows=Online.rows; if(!rows) return;
   $('#bathTitle').textContent=rows.length?`지금 ${rows.length}명 목욕 중`:'지금은 탕이 비어 있어요';
   $('#charBtn').textContent=Me.row?'내 캐릭터':'이름표 달고 입장';
-  $('#bathNote').textContent=Online.fails>=3?'연결이 잠깐 끊겼어요. 다시 부르는 중이에요.'
-    :myRow()?'가고 싶은 곳을 누르면 걸어가요. 탕에도 들어가 보세요.'
-    :Me.row?'지금은 탕 밖에 계세요.':'이름표를 달면 내 캐릭터가 탕에 들어가요.';
+  $('#bathNote').textContent=Online.fails>=3?'연결이 끊겼어요. 다시 부르는 중이에요.'
+    :Me.row&&!myRow()?'지금은 탕 밖에 계세요.':'';
   const by=new Map(); for(const r of rows){ const k=Bath.at(...Bath.settle(+r.a,+r.b)).name; by.set(k,[...(by.get(k)||[]),r.nick]); }
   $('#bathRoom').setAttribute('aria-label','온라인 목욕탕. '+$('#bathTitle').textContent+'. '+[...by].map(([k,who])=>k+': '+who.join(', ')+'. ').join('')+'방향키로도 움직일 수 있어요.');
 }
@@ -3750,7 +3761,7 @@ function paintBath(force){
     if(!g.drop) ground(c,k>=1);
     if(k>=1){ if(g.drop&&c.kind==='w') c.splash=t; c.go=null; c.lift=0; c.jump=t-.56; }
   }
-  for(const c of Online.chars.values()) warm(c,t);
+  for(const c of Online.chars.values()){ warm(c,t); const q=Bath.at(c.a,c.b); c.wow=!!q.water&&q.name==='냉탕'; }   /* 냉탕에 있는 동안은 놀란 눈 */
   Bath.frame(R,Online.img.data,[...Online.chars.values()],t,still);
   $('#bathRoom').getContext('2d').putImageData(Online.img,0,0);
   if(moved) drawNames();
@@ -3797,27 +3808,42 @@ function keyBath(e){
 }
 function saySync(){ $('#saySend').disabled=!$('#sayIn').value.trim(); }
 /* 폰 키보드 : 글칸을 누르면 화면이 줄어드는 만큼을 보고 키보드가 올라왔는지 안다.
-   올라와 있는 동안 주접 쓰기 단추를 숨기고, 한마디 칸이면 키보드 바로 위에 오게 맞춘다. */
-const Kb={w:0,base:0,up:false,soon:false,timer:0,seat:0};
+   올라와 있는 동안 주접 쓰기 단추를 숨긴다. 한마디 칸이면 방을 보면서 칠 수 있게 자리를 잡는다 :
+   방 크기는 그대로 두고, 입력칸은 키보드 바로 위에, 남는 자리에는 지난 말을 세 줄까지 보여준다.
+   그래도 모자라면 방 위쪽이 가려진다. 손으로 화면을 밀면 더는 안 건드리고, 키보드를 닫으면 원래대로 돌아간다. */
+const Kb={w:0,base:0,up:false,soon:false,timer:0,seat:0,say:false,free:false,from:0,till:0};
 const viewBox=()=>{ const v=window.visualViewport; return v?{top:v.offsetTop,h:v.height*v.scale}:{top:0,h:innerHeight}; };
 function typingNow(){ const e=document.activeElement; return !!e&&e.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=date])')&&!e.closest('dialog'); }
 function kbSync(){
   const h=viewBox().h, on=typingNow(); if(Kb.w!==innerWidth){ Kb.w=innerWidth; Kb.base=h; }
   const was=Kb.up; Kb.up=(on||was)&&h<Kb.base-140; if(!Kb.up&&(!on||h>Kb.base)) Kb.base=h;
   document.body.classList.toggle('typing',Kb.up||Kb.soon);
-  if(Kb.up&&document.activeElement===$('#sayIn')){ clearTimeout(Kb.seat); Kb.seat=setTimeout(saySeat,140); }
+  if(Kb.up&&document.activeElement===$('#sayIn')){ if(!Kb.say){ Kb.say=true; Kb.free=false; } Kb.till=Date.now()+1200; seatSoon(); }
+  else if(Kb.say&&(!Kb.up||on)) sayDone(!Kb.up);
 }
-/** 한마디 칸을 키보드 바로 위에 두어 방도 같이 보이게 한다. 이미 다 보이면 그대로 둔다. */
+function seatSoon(){ clearTimeout(Kb.seat); Kb.seat=setTimeout(saySeat,140); }
 function saySeat(){
-  if(document.activeElement!==$('#sayIn')) return;
-  const {top,h}=viewBox(), r=$('#sayForm').getBoundingClientRect(), low=r.bottom-(top+h-8), high=$('#bathWrap').getBoundingClientRect().top-(top+8);
+  if(!Kb.say||Kb.free||document.activeElement!==$('#sayIn')) return;
+  const {top,h}=viewBox(), log=$('#bathLog'), box=q=>$(q).getBoundingClientRect();
+  if(Kb.base>innerWidth){   /* 세워서 볼 때만. 방과 입력칸이 먼저고 지난 말은 남는 만큼 */
+    const lh=parseFloat(getComputedStyle(log).lineHeight)||21, now=box('#bathLog').height, rest=box('#sayForm').bottom-box('#bathStage').top-(now?now+6:0);
+    const n=Math.max(0,Math.min(3,Math.floor((h-12-rest-6)/lh))), low=log.scrollHeight-log.scrollTop-log.clientHeight<30;
+    log.classList.toggle('none',!n); log.style.maxHeight=n?n*lh+'px':''; if(low||!now) log.scrollTop=log.scrollHeight;
+  }
+  const low=box('#sayForm').bottom-(top+h-8), high=box('#bathStage').top-(top+4);
   const dy=low>0?low:high<0?Math.max(high,low):0; if(Math.abs(dy)>1) scrollBy(0,Math.round(dy));
 }
+function sayDone(back){
+  const log=$('#bathLog'); Kb.say=false; clearTimeout(Kb.seat);
+  log.classList.remove('none'); log.style.maxHeight=''; log.scrollTop=log.scrollHeight; if(back&&!Kb.free) scrollTo(0,Kb.from);
+}
 function watchKeyboard(){
-  const touch=matchMedia('(pointer:coarse)'), later=(ms,f)=>{ clearTimeout(Kb.timer); Kb.timer=setTimeout(f,ms); };
-  document.addEventListener('focusin',()=>{ if(!typingNow()) return; if(touch.matches&&!Kb.up) Kb.soon=true; kbSync(); later(800,()=>{ Kb.soon=false; kbSync(); }); });
+  const touch=matchMedia('(pointer:coarse)'), later=(ms,f)=>{ clearTimeout(Kb.timer); Kb.timer=setTimeout(f,ms); }, v=window.visualViewport;
+  document.addEventListener('focusin',e=>{ if(!typingNow()) return; if(e.target===$('#sayIn')&&!Kb.up) Kb.from=scrollY; if(touch.matches&&!Kb.up) Kb.soon=true; kbSync(); later(800,()=>{ Kb.soon=false; kbSync(); }); });
   document.addEventListener('focusout',()=>later(500,()=>{ Kb.soon=false; if(!typingNow()) Kb.up=false; kbSync(); }));
-  (window.visualViewport||window).addEventListener('resize',kbSync); kbSync();
+  (v||window).addEventListener('resize',kbSync); kbSync();
+  if(v) v.addEventListener('scroll',()=>{ if(Kb.say&&Date.now()<Kb.till) seatSoon(); });   /* 아이폰은 키보드가 뜬 뒤에 화면을 스스로 민다 */
+  for(const n of ['touchmove','wheel']) document.addEventListener(n,e=>{ if(Kb.say&&!(e.target.closest&&e.target.closest('#bathLog'))) Kb.free=true; },{passive:true});
 }
 watchKeyboard();
 async function sayBath(){
