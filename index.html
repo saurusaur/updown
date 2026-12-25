@@ -943,11 +943,11 @@ input[type=date]{width:100%;}
       <span class="hint">2~12자 · 한글, 영문, 숫자와 . _ - 만 쓸 수 있어요</span>
     </div>
     <div class="field">
-      <label for="pinIn">비밀번호 네 자리</label>
+      <label for="pinIn" id="pinLabel">비밀번호 네 자리</label>
       <input id="pinIn" type="password" inputmode="numeric" maxlength="4"
              autocomplete="off" placeholder="1234" enterkeyhint="done"
              style="letter-spacing:.5em;text-align:center;font-size:20px">
-      <span class="hint">다른 기기에서 이 이름표로 들어올 때 씁니다. 복구가 안 되니 기억해두세요.</span>
+      <span class="hint" id="pinHint">다른 기기에서 이 이름표로 들어올 때 씁니다. 복구가 안 되니 기억해두세요.</span>
       <span class="hint" id="nickErr" style="color:var(--red)"></span>
       <button class="btn btn--sm btn--ghost" type="button" id="forgotBtn"
               style="margin-top:var(--s2);align-self:start">비번 까먹었어요</button>
@@ -2700,10 +2700,17 @@ async function needFull(gateMsg){
 async function reload(){ if(Api.mode==='supabase'){ try{ await Api.refresh(); renderAll(); }catch(e){} } }
 
 /* --- 이름표 달기 ------------------------------------------------- */
+const PIN_HINT=$('#pinHint').textContent;
+function eightHint(){
+  const raw=$('#nickIn').value.replace(/\s+/g,''), v=raw?checkNick($('#nickIn').value):{}, eight=!!v.admin&&v.nick!=='범쨩';
+  $('#pinIn').hidden=eight; $('#pinLabel').textContent=eight?'비밀번호 8자리':'비밀번호 네 자리';
+  $('#pinHint').textContent=eight?v.nick+'님 비밀번호는 8자리예요. 들어가기를 누르시면 8자리를 넣는 창이 떠요.'
+    :raw==='빵야'?'운영자 빵야씨시면 이름을 빵야씨로 적어주세요. 비밀번호는 8자리예요.':PIN_HINT;
+}
 function openNick(){
   return new Promise(res=>{
     const d=$('#dlgNick'), inp=$('#nickIn'), pin=$('#pinIn'), err=$('#nickErr');
-    inp.value=''; pin.value=''; err.textContent=''; drawFirstColor(); d.returnValue='';
+    inp.value=''; pin.value=''; err.textContent=''; drawFirstColor(); d.returnValue=''; inp.oninput=eightHint; eightHint();
     const forgot=$('#forgotBtn');
     forgot.hidden=!canReset();
     forgot.onclick=()=>{ const n=inp.value; d.close('cancel'); askHelp(n); };
