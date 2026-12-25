@@ -723,6 +723,7 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
 #noticeSlot{display:flex;flex-direction:column;gap:var(--s2);}
 #noticeSlot:empty{display:none;}
 #noticeSlot:not(:empty)+#qAlarmSlot:not(:empty){margin-top:var(--s3);}
+.board-rule{word-break:keep-all;}
 /* --- 18. 모션 줄이기 --------------------------------------------- */
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;
@@ -3715,6 +3716,35 @@ async function openMember(key){
 /* 넓은 화면이면 가로 보드에 넷을 다 펼치고, 아니면 세로 보드에서 탭을 넘긴다 */
 const boardMq=matchMedia('(min-width:1000px) and (min-height:560px)'); let boardDots={};
 let boardTab='notice', calMonth=null, events=[];
+/* 금샘탕에 붙어 있는 이용 수칙. 관리 화면에서 저장한 글이 있으면 그 글이 먼저다. 한 줄 띄우면 종이가 나뉜다 */
+const HOUSE_RULES={at:Date.UTC(2026,11,25,3,16), body:`금샘탕 이용 수칙
+안전! 청결! 매너!
+
+입욕 중 마사지 및 몸을 문지르지 마세요!
+타인에게 불쾌감을 주고 탕 오염 및 물 낭비의 원인으로 공중 입욕 매너를 지켜주세요.
+
+염색 후 입장 금지! 염색 샴푸 사용 금지!
+타인에게 불쾌감을 주거나 욕실 환경을 저해하는 각종 용품 사용을 금지합니다!
+
+각종 오일 사용 금지!
+탕을 오염시키는 각종 미용용품 사용 또는 안전사고를 유발하는 각종 용품 사용 시 경고 후 영구 퇴출 조치!
+미끄럼 및 안전사고 예방!
+
+실내) 녹화 / 촬영 / 휴대전화 X
+통화는 짧고 소리는 작게 O
+CCTV 미설치
+
+절대! 물을 재탕하여 쓰지 않습니다!
+매일! 모든 물을 버린 후 청소하고 있습니다!
+약속) 물을 매일 간다는 건 금샘탕의 기본 원칙으로 매일 깨끗한 관리를 위해 최선을 다하겠습니다!
+경고) 확인되지 않은 허위 사실을 생성 및 유포할 때, 영업 방해로 반드시 법적 책임을 묻겠습니다.
+
+질문) 냉탕 온도가 종종 다르게 느껴지는 이유?
+금샘탕은 별도의 냉각장치를 사용하지 않으며, 지하 200m에서 끌어올린 100% 천연암반수만을 사용하고 있습니다.
+따라서 일정한 수압을 위해 옥상을 거쳐 목욕탕으로 공급하고 있어 날씨에 영향을 받습니다. 기온이 높은 날 비교적 물이 덜 차가우며, 추운 날 더 차갑습니다.
+
+서기집문
+좋은 일이 대문 앞에 줄지어 모이다.`};
 const Board={on:false, notices:[], pins:new Map(), rules:null, sig:''};
 const ms=t=>t?Date.parse(t)||0:0;
 const canKeep=()=>Board.on&&!Me.banned&&(meIsOwner()||meIsBum());
@@ -3737,7 +3767,7 @@ async function loadEvents(){
     Board.on=true;
     Board.notices=bd.filter(x=>x.kind==='notice').map(x=>({kind:'notice',id:x.id,title:x.title,body:x.body||'',day:x.day?String(x.day).slice(0,10):'',pin:ms(x.pinned_at),at0:ms(x.created_at),at:ms(x.updated_at)})).sort(byPin);
     Board.pins=new Map(bd.filter(x=>x.kind==='question').map(x=>[+x.id,ms(x.pinned_at)]));
-    const r=bd.find(x=>x.kind==='rules'); Board.rules=r?{body:r.body,at:ms(r.updated_at)}:null;
+    const r=bd.find(x=>x.kind==='rules'); Board.rules=r?{body:r.body,at:ms(r.updated_at)}:HOUSE_RULES;
   }
   const sig=JSON.stringify([Board.on,Board.notices,[...Board.pins],Board.rules]);
   if(sig!==Board.sig){ Board.sig=sig; paintSoon(); }
