@@ -754,6 +754,8 @@ input[type=date]{width:100%;}
 #noticeSlot:empty{display:none;}
 #noticeSlot:not(:empty)+#qAlarmSlot:not(:empty){margin-top:var(--s3);}
 .board-rule{word-break:keep-all;}
+/* 픽셀 글씨체의 8은 알아보기 어려워서, 8자리 안내만 또렷한 글씨로 */
+#dlgNick .eight,#pinDesc.eight{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:16px;line-height:1.5;}
 /* --- 18. 모션 줄이기 --------------------------------------------- */
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;
@@ -1445,7 +1447,6 @@ function bake(mode){
   box(a,a+.72,2.72,3.42,.36,.46,['white',.1],o); box(a,a+.72,2.68,2.8,.46,1.2,(q,b,z)=>['white',z<1.08&&fr(q-a,.2)<.07&&q-a>.1?-.14:.12],o); box(a,a+.09,2.8,3.35,.72,.8,'white',o); box(a+.63,a+.72,2.8,3.35,.72,.8,'white',o); }
  /* 목욕 의자와 바가지 */
  [[1.3,Math.max(4.4,sb+.95)],[1.3,6.5],[1.3,8.1],[1.3,9.9],[9.0,5.2],[9.0,6.6]].forEach(([a,b],i)=>cyl(a,b,.36,0,.35,i%2?'p1':'p2',{top:[i%2?'p1':'p2',.14]}));
- cyl(1.25,7.15,.27,0,.2,'red',{hole:.2,top:['red',.12]}); cur++; top(.9,1.6,6.8,7.5,.1,['white',.1],(a,b)=>(a-1.25)**2+(b-7.15)**2<.04);
  /* 칸막이, 아래쪽 세면대, 등밀이기계, 쌓인 바가지 */
  box(9.45,10.05,4.2,7.5,0,.6,'gran',{top:['gran',.14]}); box(10.05,10.2,0,7.6,0,.8,'marble',{top:['white',.08]}); box(10.05,10.2,9.15,12,0,.8,'marble',{top:['white',.08]});
  box(9.3,9.85,10.8,11.5,0,1.1,'mint',{top:['mint',.12],right:(a,b,z)=>(b-11.15)**2+(z-.72)**2<.045?['white',.2]:['mint',0]});
@@ -2309,7 +2310,7 @@ function confirmBox(title,msg,yes,no){
 function pinBox(n,{title,desc,warn,okLabel}){
   return new Promise(res=>{
     const d=$('#dlgPin'), box=$('#pinBoxes');
-    $('#pinTitle').textContent=title; $('#pinDesc').textContent=desc||'';
+    $('#pinTitle').textContent=title; $('#pinDesc').textContent=desc||''; $('#pinDesc').classList.toggle('eight',/8자리/.test(desc||''));
     $('#pinWarn').textContent=warn||''; $('#pinErr').textContent='';
     $('#pinOk').textContent=okLabel||'확인';
     box.innerHTML='';
@@ -2703,7 +2704,8 @@ async function reload(){ if(Api.mode==='supabase'){ try{ await Api.refresh(); re
 const PIN_HINT=$('#pinHint').textContent;
 function eightHint(){
   const raw=$('#nickIn').value.replace(/\s+/g,''), v=raw?checkNick($('#nickIn').value):{}, eight=!!v.admin&&v.nick!=='범쨩';
-  $('#pinIn').hidden=eight; $('#pinLabel').textContent=eight?'비밀번호 8자리':'비밀번호 네 자리';
+  $('#pinIn').hidden=eight; for(const id of ['#pinLabel','#pinHint']) $(id).classList.toggle('eight',eight||raw==='빵야');
+  $('#pinLabel').textContent=eight?'비밀번호 8자리':'비밀번호 네 자리';
   $('#pinHint').textContent=eight?v.nick+'님 비밀번호는 8자리예요. 들어가기를 누르시면 8자리를 넣는 창이 떠요.'
     :raw==='빵야'?'운영자 빵야씨시면 이름을 빵야씨로 적어주세요. 비밀번호는 8자리예요.':PIN_HINT;
 }
