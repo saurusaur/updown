@@ -548,7 +548,9 @@ dialog::backdrop{
 .wb{--ink:#0f1626;--line:#0f1626;--card:#fff;--card-2:#eef1f3;--grey:#4e5f78;--grey-line:#c3cdd9;--yolk:#ffc90e;
   position:fixed;inset:0;margin:auto;width:min(94vw,400px);height:fit-content;max-height:min(90svh,760px);display:flex;flex-direction:column;
   padding:13px;color:#0f1626;color-scheme:light;background:linear-gradient(#8d8269,#756b55 45%,#665d49);border:3px solid #0f1626;border-radius:20px;box-shadow:var(--sh-lg);}
-.wb *{font-family:'Noto Sans KR',sans-serif;}
+/* 글씨체 : 페이지 기본(Do Hyeon). 일정은 손글씨, 이용 수칙은 금샘탕 안내문처럼 고딕 */
+.wb,.wb *{font-family:'Do Hyeon','Noto Sans KR',sans-serif;}
+.wb .board-rule *,.wb .wb-x,.wb-note .wb-x{font-family:'Noto Sans KR',sans-serif;}
 dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .wb>i{position:absolute;width:30px;height:30px;background:#6f706c;}
 .wb>i:nth-of-type(1){left:0;top:0;border-radius:16px 0 14px 0;}
@@ -556,21 +558,20 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .wb>i:nth-of-type(3){left:0;bottom:0;border-radius:0 14px 0 16px;}
 .wb>i:nth-of-type(4){right:0;bottom:0;border-radius:14px 0 16px 0;}
 .wb-face{position:relative;display:flex;flex-direction:column;min-height:0;border:2px solid #3b3729;border-radius:5px;padding:8px 0 10px;
-  background:#f1f4f4 linear-gradient(115deg,#f1f4f4 30%,#fcfdfd 30%,#fcfdfd 44%,#f1f4f4 44%);font-size:15px;line-height:1.65;font-weight:500;word-break:keep-all;overflow-wrap:anywhere;}
+  background:#f1f4f4 linear-gradient(115deg,#f1f4f4 30%,#fcfdfd 30%,#fcfdfd 44%,#f1f4f4 44%);font-size:16px;line-height:1.6;font-weight:400;word-break:keep-all;overflow-wrap:anywhere;}
 .wb-face p,.wb-face h2,.wb-face h3{margin:0;color:inherit;}
 .wb-top{display:flex;align-items:center;min-height:48px;padding:0 6px 0 12px;flex:none;}
-.wb-top h2,.wb-tabs button,.wb-h h3{font-family:'Gaegu','Do Hyeon',sans-serif;}
-.wb-top h2{font-size:38px;line-height:1;font-weight:700;color:#1c2f86;}
+.wb-top h2{font-size:34px;line-height:1.1;font-weight:400;color:#1c2f86;}
 .wb-x{width:44px;height:44px;margin-left:auto;padding:0;border:0;background:transparent;color:inherit;font-size:30px;line-height:1;cursor:pointer;}
 .wb-tabs{display:flex;justify-content:space-between;gap:4px;padding:0 12px;margin:2px 0 8px;flex:none;}
-.wb-tabs button{flex:auto;min-height:44px;padding:4px 0;border:0;border-bottom:4px solid transparent;background:transparent;color:#3c4a66;font-size:20px;line-height:1.2;font-weight:700;white-space:nowrap;cursor:pointer;}
+.wb-tabs button{flex:auto;min-height:44px;padding:4px 0;border:0;border-bottom:4px solid transparent;background:transparent;color:#3c4a66;font-size:18px;line-height:1.2;font-weight:400;white-space:nowrap;cursor:pointer;}
 .wb-tabs [aria-selected="true"]{color:#1c4fb8;border-color:#1c4fb8;border-radius:0 0 40% 60%/0 0 5px 3px;}
 .wb-tabs [hidden],.wide .wb-tabs{display:none;}
 .wb .new{display:inline-block;width:8px;height:8px;margin-left:3px;border-radius:50%;background:#d42121;vertical-align:super;}
 .wb-body{scrollbar-width:thin;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 8px;}
 .wb-foot{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:6px 12px 0;flex:none;}
 #boardPic{display:block;width:62px;height:52px;margin:-6px auto -10px 0;image-rendering:pixelated;flex:none;}
-.wb-btn{min-height:44px;padding:6px 14px;border:2px solid #0f1626;border-radius:8px;background:#fff;color:#0f1626;font-size:15px;line-height:1.2;font-weight:700;cursor:pointer;}
+.wb-btn{min-height:44px;padding:6px 14px;border:2px solid #0f1626;border-radius:8px;background:#fff;color:#0f1626;font-size:15px;line-height:1.2;font-weight:400;cursor:pointer;}
 .wb-btn[hidden]{display:none;}
 .wb button:focus-visible,.wb section:focus-visible,.wb-body:focus-visible{outline:3px solid #0f5fb0;outline-offset:-3px;}
 /* 코팅한 종이와 자석 두 개 */
@@ -578,17 +579,16 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
   background:radial-gradient(circle 5px at 14px 13px,#34332f 86%,transparent),radial-gradient(circle 5px at calc(100% - 14px) 13px,#34332f 86%,transparent),#fff;}
 .board-item+.board-item{margin-top:12px;}
 .board-item .who{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;}
-.board-item .nick,.board-item .t-meta{font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.6;font-weight:500;color:#4e5f78;}
-.board-item .ttl{font-size:18px;line-height:1.45;font-weight:700;overflow-wrap:anywhere;}
+.board-item .nick,.board-item .t-meta{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:14px;line-height:1.6;font-weight:400;color:#4e5f78;}
+.board-item .ttl{font-size:20px;line-height:1.4;font-weight:400;overflow-wrap:anywhere;}
 .board-item .body{font-size:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:anywhere;}
 .board-item .ans{margin-top:8px;color:#1c4fb8;}
-.board-item .badge{padding:0 8px;border:2px solid #d42121;border-radius:12px;background:#fff;color:#c01d1d;font-size:12px;line-height:1.6;font-weight:700;box-shadow:none;}
+.board-item .badge{padding:0 8px;border:2px solid #d42121;border-radius:12px;background:#fff;color:#c01d1d;font-size:12px;line-height:1.6;font-weight:400;box-shadow:none;}
 .board-rule{text-align:center;}
 .board-rule h3{font-size:21px;line-height:1.4;font-weight:700;color:#b45c00;white-space:pre-wrap;text-wrap:balance;}
 .board-rule:first-child h3{color:#0f6fae;}
 .board-rule .body{font-size:14px;line-height:1.75;font-weight:700;}
 .board-rule h3+.body{margin-top:8px;}
-.board-rule.plain{text-align:left;}
 /* 제목과 프로그램은 손글씨 */
 .cal-head{display:flex;align-items:center;justify-content:space-between;}
 .cal-head h3,.cal-head h3 small,.cal-head button,.cal-list li,.cal-ev,.cal-ev span,.cal td,.cal td *{font-family:'Gaegu','Do Hyeon',sans-serif;}
@@ -618,27 +618,35 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .cal td.today{background:#fff3b8;}
 .cal td small{display:block;max-height:2.1em;font-size:13px;line-height:1.05;color:#2a4fa8;word-break:break-all;overflow:hidden;}
 /* 넓은 화면 : 화면을 거의 채우는 가로 보드 */
-.wb.wide{width:min(94vw,1320px);max-height:min(92svh,860px);padding:18px;border-radius:26px;}
+.wb.wide{width:min(94vw,1320px);height:min(92svh,860px);max-height:none;padding:18px;border-radius:26px;}
 .wide>i{width:42px;height:42px;}
 .wide .wb-face{padding:10px 0 18px;font-size:17px;}
 .wide .wb-top{min-height:64px;padding:0 20px 0 28px;}
-.wide .wb-top h2{font-size:54px;}
+.wide .wb-top h2{font-size:48px;}
 .wide .wb-x{width:56px;height:56px;font-size:38px;}
 .wide #boardPic{width:84px;height:70px;margin:0 0 0 18px;}
-.wide .wb-body{display:grid;grid-template-columns:minmax(300px,400fr) minmax(0,570fr) minmax(230px,350fr);grid-template-rows:minmax(0,1fr);gap:22px;overflow:hidden;padding:0 24px;}
-.wide .wb-body.two{grid-template-columns:minmax(300px,400fr) minmax(0,920fr);}
-.wide section{margin:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 8px;scrollbar-width:thin;}
+.wide .wb-body{display:grid;grid-template-columns:minmax(300px,390fr) minmax(0,400fr) minmax(0,400fr);grid-template-rows:minmax(0,1fr) min(262px,32svh);gap:12px 22px;overflow:hidden;padding:0 24px;}
+.wide .wb-body.two{grid-template-rows:minmax(0,1fr) 0;row-gap:0;}
+.wide section{margin:0;min-width:0;min-height:0;display:flex;flex-direction:column;}
+.wide .wb-cal{grid-area:1/1/3/2;}.wide .wb-notice{grid-area:1/2/2/3;}.wide .wb-qna{grid-area:1/3/2/4;}.wide .wb-rules{grid-area:2/2/3/4;}
 .wb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:6px;}
-.board-item+.wb-h{margin-top:14px;}
-.wb-h h3{font-size:30px;line-height:1.2;font-weight:700;color:#1c4fb8;}
+.wb-h h3{font-size:26px;line-height:1.3;font-weight:400;color:#1c4fb8;}
 .wb-h .wb-btn{min-height:36px;padding:2px 12px;font-size:14px;}
+.wide .wb-h{flex:none;}
+.wb-pane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 8px;scrollbar-width:thin;}
+.wb-rules .wb-pane{display:flex;gap:12px;overflow:auto hidden;}
+.wb-rules .board-item{flex:none;width:270px;margin:0!important;overflow-y:auto;scrollbar-width:thin;}
+.wb-rules .board-item.mid{width:350px;}.wb-rules .board-item.long{width:560px;}
+.wb-go{width:44px;padding:0!important;font-size:22px!important;}.wb-go:disabled{opacity:.35;cursor:default;}
 .wide .wb-foot{padding:10px 28px 0;}
 .wide .wb-foot:not(:has(button:not([hidden]))){display:none;}
 .wide .board-item{padding:28px 18px 16px;}
 .wide .board-item .ttl{font-size:22px;}
 .wide .board-item .nick,.wide .board-item .t-meta{font-size:14px;}
-.wide .board-rule h3{font-size:22px;}
-.wide .board-rule .body{font-size:15px;line-height:1.65;}
+.wide .board-rule h3{font-size:19px;}
+.wide .board-rule .body{font-size:14px;line-height:1.6;}
+.wide .board-rule .body{margin-top:4px;}
+.wide .board-rule{padding:24px 16px 10px;}
 .wide .board-cal{background-color:#8ecbe9;}
 .wide .board-cal>div{padding:6px 12px 12px;border-radius:8px;background:#fff;}
 .wide .cal-head h3{font-size:26px;font-size:min(31px,calc((100cqi - 92px)/5.6));line-height:38px;}
@@ -661,7 +669,7 @@ dialog[open] .wb-note{animation:boardpop .2s steps(4,end);}
 .wb-note h3{font-size:28px;line-height:1.25;color:inherit;}
 .wb-note p{margin-top:6px;font-size:20px;line-height:1.45;white-space:pre-wrap;}
 .wb-note .wb-x{position:absolute;top:4px;right:4px;margin:0;}
-.wb-note .wb-link,.wb-note .wb-link small{font-family:'Noto Sans KR',sans-serif;}
+.wb-note .wb-link,.wb-note .wb-link small{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;}
 .day-item{margin-top:4px;}
 .day-item+.day-item{margin-top:16px;padding-top:14px;border-top:2px dashed #c3cdd9;}
 .wb-note button:focus-visible,.wb-note a:focus-visible,.wb a:focus-visible{outline:3px solid #0f5fb0;outline-offset:-3px;}
@@ -670,7 +678,7 @@ dialog[open] .wb-note{animation:boardpop .2s steps(4,end);}
 @media(max-height:480px){ .wb-face{overflow-y:auto;} .wb-body{overflow:visible;flex:none;} }
 
 /* 게시판 관리 창 */
-.board-pop{--ink:#0f1626;--line:#0f1626;--card:#fff;--card-2:#eef1f3;--grey:#4e5f78;--grey-line:#c3cdd9;--yolk:#ffc90e;
+.board-pop{--font-head:'Do Hyeon','Noto Sans KR',sans-serif;--font-body:'Do Hyeon','Noto Sans KR',sans-serif;font-family:var(--font-body);--ink:#0f1626;--line:#0f1626;--card:#fff;--card-2:#eef1f3;--grey:#4e5f78;--grey-line:#c3cdd9;--yolk:#ffc90e;
   position:fixed;inset:0;margin:auto;width:min(94vw,480px);height:fit-content;max-height:88svh;overflow:auto;
   overscroll-behavior:contain;padding:var(--s3) var(--s3) var(--s4);color:var(--ink);border:var(--bd-thick);box-shadow:var(--sh-lg);
   background:#f7f8f6;}
@@ -680,7 +688,7 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
 .board-sign h2{margin:0;color:#fff;font:400 26px/1.1 var(--font-head);}
 .board-pop .sheet-close{background:#fff;border:var(--bd);top:var(--s3);right:var(--s3);}
 .board-pop .tabs{justify-content:center;margin:var(--s4) 0 var(--s3);}
-.board-pop .tab{min-height:40px;padding:8px 12px;background:#fff;color:#0f1626;font-size:var(--t-ui);}
+.board-pop .tab{font-weight:400!important;min-height:40px;padding:8px 12px;background:#fff;color:#0f1626;font-size:var(--t-ui);}
 .board-pop .tab[aria-selected="true"]{background:#0f1626;color:#fff;}
 .board-pop .actions{display:flex;justify-content:center;gap:var(--s2);margin-top:var(--s3);}
 .board-pop .actions .btn{background:#fff;color:#0f1626;}
@@ -710,6 +718,16 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
 .mg-body>.btn--primary,.mg-btns .btn--primary{background:var(--yolk);color:#141414;}
 .mg-body details summary{cursor:pointer;padding:8px 0;font:500 var(--t-ui)/1.4 var(--font-body);}
 .mg-body details .mg-row{margin-top:var(--s2);}
+.mg-rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s3);}
+.mg-rule-top{display:flex;align-items:center;gap:var(--s2);}.mg-rule-top .num{flex:1;font:400 var(--t-h3)/1.2 var(--font-head);}.mg-rule-top .btn{background:#fff;color:#0f1626;}
+.grip{width:48px;height:44px;margin:-4px 0 -4px -6px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.grip i{display:block;width:24px;height:16px;background:linear-gradient(currentColor 0 0) 0 0/100% 3px,linear-gradient(currentColor 0 0) 0 50%/100% 3px,linear-gradient(currentColor 0 0) 0 100%/100% 3px;background-repeat:no-repeat;}
+.grip:focus-visible{outline:3px solid #0f5fb0;outline-offset:-3px;}
+.mg-f{display:flex;flex-direction:column;gap:4px;font:400 var(--t-ui)/1.4 var(--font-body);}
+.mg-f textarea{resize:vertical;}
+.moving .mg-rule{gap:4px;}.moving .mg-rule .btn,.moving .mg-f:nth-of-type(2),.moving .mg-f span{display:none;}.moving .mg-f input{padding:0;border:0;background:transparent;pointer-events:none;}
+.moving .grip{cursor:grabbing;}.held{background:#ffe98a;box-shadow:0 4px 0 #0f1626;position:relative;z-index:1;}
+.mg-foot{display:flex;flex-wrap:wrap;gap:var(--s2);}.mg-foot .btn{background:#fff;color:#0f1626;}.mg-foot .btn--primary{background:var(--yolk);color:#141414;margin-left:auto;}
 .post-fields{display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3);}
 .post-fields .tabs{align-items:flex-start;justify-content:flex-start;margin:4px 0 0;}
 .board-pop .tab[aria-checked="true"]{background:#0f1626;color:#fff;}
@@ -988,7 +1006,7 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
   <div class="board-sign"><h2>게시판 관리</h2></div>
   <div class="tabs" role="tablist" aria-label="게시판 관리">
     <button class="tab" type="button" role="tab" id="mgTabposts" data-mtab="posts" aria-controls="mgBody">공지와 일정</button>
-    <button class="tab" type="button" role="tab" id="mgTabqna" data-mtab="qna" aria-controls="mgBody">Q&amp;A 고정</button>
+    <button class="tab" type="button" role="tab" id="mgTabqna" data-mtab="qna" aria-controls="mgBody">Q&amp;A</button>
     <button class="tab" type="button" role="tab" id="mgTabrules" data-mtab="rules" aria-controls="mgBody">탕 이용 수칙</button>
   </div>
   <div class="mg-body" id="mgBody" role="tabpanel" aria-labelledby="mgTabposts"></div>
@@ -3805,7 +3823,7 @@ function openBoard(tab){
 function drawBoard(tab){
   if(tab==='rules'&&!Board.on) tab='notice';
   const box=$('#boardBody'), wide=boardMq.matches, wb=$('#dlgBoard .wb');
-  const at=wide===wb.classList.contains('wide')&&(wide||tab===boardTab)?[box,...box.querySelectorAll('section')].map(x=>x.scrollTop):[];
+  const at=wide===wb.classList.contains('wide')&&(wide||tab===boardTab)?[box,...box.querySelectorAll('.wb-pane')].map(x=>[x.scrollTop,x.scrollLeft]):[];
   boardTab=tab; box.textContent=''; wb.classList.toggle('wide',wide); box.classList.toggle('two',!Board.on);
   $('#boardTabrules').hidden=!Board.on;
   $$('#dlgBoard [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
@@ -3818,26 +3836,34 @@ function drawBoard(tab){
   if(wide) drawWide(box); else BOARD_DRAW[tab](box);
   const seen=wide?['notice','cal','qna',...(Board.on?['rules']:[])]:[tab], m=boardMarks(), s=boardSeen(); seen.forEach(k=>{ s[k]=m[k]; });
   try{ localStorage.setItem('udfc.bseen',JSON.stringify(s)); }catch(e){}
-  [box,...box.querySelectorAll('section')].forEach((x,i)=>{ if(at[i]) x.scrollTop=at[i]; });
+  [box,...box.querySelectorAll('.wb-pane')].forEach((x,i)=>{ if(at[i]) [x.scrollTop,x.scrollLeft]=at[i]; });
   drawBoardNew();
 }
 const BOARD_NAME={notice:'공지',cal:'일정',qna:'Q&A',rules:'이용 수칙'};
 const BOARD_DRAW={notice:b=>drawNoticeTab(b),cal:b=>drawCalTab(b),qna:b=>drawQnaTab(b),rules:b=>drawRulesTab(b)};
 const boardHasMore=k=>k==='qna'||(k==='notice'&&!!allNotices().length);
-/** 가로 보드. 일정 / 공지와 Q&A / 이용 수칙 세 칸이고, 칸마다 따로 내려 본다. */
+/** 가로 보드. 일정, 공지, Q&A, 이용 수칙이 한눈에 보인다. 칸마다 따로 내려 보고, 이용 수칙은 옆으로 넘긴다. */
 function drawWide(box){
   const f=boardFresh(); for(const k in f) if(f[k]) boardDots[k]=true;     /* 여는 동안에는 새 소식 점을 남겨둔다 */
-  [['cal'],['notice','qna'],...(Board.on?[['rules']]:[])].forEach(ks=>{
-    const sec=el('section'); sec.tabIndex=0; sec.setAttribute('aria-label',ks.map(k=>BOARD_NAME[k]).join(', '));
-    ks.forEach(k=>{
-      const h=el('div','wb-h'), t=el('h3','',BOARD_NAME[k]);
-      if(boardDots[k]){ const i=el('i','new'); i.setAttribute('role','img'); i.setAttribute('aria-label','새 소식'); t.append(i); }
-      h.append(t);
-      if(boardHasMore(k)){ const b=el('button','wb-btn','더 보기'); b.type='button'; b.setAttribute('aria-label',BOARD_NAME[k]+' 더 보기'); b.addEventListener('click',()=>boardMore(k)); h.append(b); }
-      sec.append(h); BOARD_DRAW[k](sec);
-    });
-    box.append(sec);
+  ['cal','notice','qna',...(Board.on?['rules']:[])].forEach(k=>{
+    const sec=el('section','wb-'+k), h=el('div','wb-h'), t=el('h3','',BOARD_NAME[k]), pane=el('div','wb-pane');
+    pane.tabIndex=0; pane.setAttribute('role','group'); pane.setAttribute('aria-label',BOARD_NAME[k]+(k==='rules'?', 옆으로 넘겨요':''));
+    if(boardDots[k]){ const i=el('i','new'); i.setAttribute('role','img'); i.setAttribute('aria-label','새 소식'); t.append(i); }
+    h.append(t);
+    if(boardHasMore(k)){ const b=el('button','wb-btn','더 보기'); b.type='button'; b.setAttribute('aria-label',BOARD_NAME[k]+' 더 보기'); b.addEventListener('click',()=>boardMore(k)); h.append(b); }
+    BOARD_DRAW[k](pane); sec.append(h,pane); box.append(sec); if(k==='rules') sideways(h,pane);
   });
+}
+/** 옆으로 넘기는 칸 : 화살표 단추와 마우스 휠로도 넘어간다. 다 보이면 단추를 숨긴다. */
+function sideways(head,pane){
+  const go=(t,name,d)=>{ const b=el('button','wb-btn wb-go',t); b.type='button'; b.setAttribute('aria-label',name); b.addEventListener('click',()=>pane.scrollBy({left:d*pane.clientWidth*.8,behavior:stillMq.matches?'auto':'smooth'})); return b; };
+  const back=go('‹','이전 수칙',-1), next=go('›','다음 수칙',1); head.append(back,next);
+  const sync=()=>{ const max=pane.scrollWidth-pane.clientWidth; back.hidden=next.hidden=max<4; back.disabled=pane.scrollLeft<4; next.disabled=pane.scrollLeft>max-4; };
+  pane.addEventListener('scroll',sync,{passive:true}); requestAnimationFrame(sync);
+  pane.addEventListener('wheel',e=>{
+    if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; const max=pane.scrollWidth-pane.clientWidth;
+    if(max<4||(e.deltaY<0?pane.scrollLeft<=0:pane.scrollLeft>=max-1)) return; e.preventDefault(); pane.scrollLeft+=e.deltaMode?e.deltaY*32:e.deltaY;
+  },{passive:false});
 }
 /** 게시판에 앉아 있는 노란 사장님 슬라임 */
 function paintBoardPic(){
@@ -3875,14 +3901,15 @@ function drawNoticeTab(box){
 /** 이용 수칙. 빈 줄로 나눈 덩어리마다 종이 한 장이고, 여러 장이면 첫 줄을 크게 적는다. */
 function drawRulesTab(box){
   if(!Board.rules){ box.append(paperNote('아직 적어둔 이용 수칙이 없어요.')); return; }
-  const l=Board.rules.body.split(/\n[^\S\n]*\n\s*/).map(x=>x.trim()).filter(Boolean);
-  l.forEach(x=>{
-    const n=x.indexOf('\n'), d=el('div','board-item board-rule'+(l.length<2?' plain':''));
-    if(l.length<2) d.append(el('div','body',x));
-    else{ d.append(el('h3','',n<0?x:x.slice(0,n))); if(n>=0) d.append(el('div','body',x.slice(n+1).trim())); }
-    box.append(d);
+  splitRules(Board.rules.body).forEach(([h,b])=>{
+    const d=el('div','board-item board-rule'); d.append(el('h3','',h)); if(b) d.append(el('div','body',b)); if(b.length>70) d.classList.add(b.length>130?'long':'mid'); box.append(d);
   });
 }
+/** 저장된 글 한 덩어리를 카드로 나눈다. 빈 줄이 카드 사이, 카드의 첫 줄이 강조, 나머지가 설명이다. */
+function splitRules(body){
+  return (body||'').split(/\n[^\S\n]*\n\s*/).map(x=>x.trim()).filter(Boolean).map(x=>{ const n=x.indexOf('\n'); return n<0?[x,'']:[x.slice(0,n).trim(),x.slice(n+1).trim()]; });
+}
+const joinRules=l=>l.map(([h,b])=>[h.replace(/\s+/g,' ').trim(),b.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')]).filter(x=>x[0]||x[1]).map(x=>x[1]?x[0]+'\n'+x[1]:x[0]).join('\n\n');
 function drawQnaTab(box){
   const qs=DB.questions.filter(q=>!q.hidden).sort(byQ), pins=qs.filter(qPin).length;
   if(!qs.length) box.append(paperNote('아직 올라온 질문이 없어요.'));
@@ -3968,7 +3995,7 @@ async function dropBpost(e){
 }
 
 /* 게시판 관리 : 사장님과 범쨩. 공지와 일정은 한 서식(#dlgBpost)으로 올린다 */
-let mgTab='posts', bpNow=null, bpBusy=false;
+let mgTab='posts', ruleDraft=null, bpNow=null, bpBusy=false;
 function openManage(tab){
   if(!canKeep()) return;
   mgTab=tab||mgTab; if(mgTab==='rules') $('#mgBody').textContent='';
@@ -3978,8 +4005,8 @@ function openManage(tab){
 function drawManage(force){
   const d=$('#dlgManage'); if(!d.open) return;
   if(!canKeep()){ d.close(); return; }
-  const box=$('#mgBody'), ta=$('#mgRules');
-  if(!force&&mgTab==='rules'&&ta) return;                  /* 적고 있는 수칙을 덮어쓰지 않는다 */
+  const box=$('#mgBody');
+  if(!force&&mgTab==='rules'&&$('#mgRules')) return;                  /* 적고 있는 수칙을 덮어쓰지 않는다 */
   $$('#dlgManage [data-mtab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mtab===mgTab)));
   box.setAttribute('aria-labelledby','mgTab'+mgTab); box.textContent='';
   ({posts:mgPosts,qna:mgQna,rules:mgRules})[mgTab](box);
@@ -4010,18 +4037,65 @@ function mgQna(box){
   const qs=DB.questions.filter(q=>!q.hidden).sort(byQ);
   box.append(el('p','t-meta',qs.length?'고정한 질문은 게시판과 팬미팅 칸에서 맨 위에 보여요.':'아직 올라온 질문이 없어요.'));
   qs.forEach(q=>{ const on=!!qPin(q); box.append(mgRow({pin:on,meta:q.nick+' · '+q.day.replace(/-/g,'.')+(q.answer?' · 답변 도착':' · 답변 대기'),title:q.body,body:q.answer||'',
-    btns:[mgButton(on?'고정 풀기':'고정하기','',()=>setPin('question',+q.id,!on))]})); });
+    btns:[mgButton(q.answer?'답변 고치기':'답변 달기',q.answer?'':'btn--primary',async()=>{ await answerQ(q); drawManage(true); }),
+      mgButton(on?'고정 풀기':'고정하기','',()=>setPin('question',+q.id,!on))]})); });
 }
+/** 이용 수칙 : 카드 한 장에 강조와 설명. 저장하기 전에 적던 것은 탭을 옮기거나 창을 닫아도 남겨둔다. */
 function mgRules(box){
-  const f=el('div','field'), l=el('label','','이용 수칙'), ta=el('textarea'); ta.id='mgRules'; ta.rows=12; ta.maxLength=2000; l.htmlFor='mgRules';
-  ta.value=Board.rules?Board.rules.body:''; ta.placeholder='입욕 전에 꼭 샤워해주세요\n비누로 깨끗하게 씻고 들어가요\n\n(한 줄 띄우면 다음 종이로 넘어가요)';
-  const save=el('button','btn btn--primary','저장'); save.type='button';
-  save.addEventListener('click',async()=>{
+  const saved=splitRules(Board.rules&&Board.rules.body), list=el('ol','mg-rules'); list.id='mgRules';
+  const read=()=>[...list.children].map(c=>[c.querySelector('input').value,c.querySelector('textarea').value]);
+  const note=el('p','t-meta'), err=el('p','post-err'), undo=mgButton('되돌리기','',()=>{ ruleDraft=null; drawManage(true); });
+  err.setAttribute('role','alert'); note.setAttribute('role','status');
+  const sync=()=>{
+    const now=read(), dirty=JSON.stringify(now)!==JSON.stringify(saved); ruleDraft=dirty?now:null; err.textContent='';
+    note.textContent=dirty?'아직 저장하지 않았어요.':'왼쪽 손잡이를 끌면 순서가 바뀌어요.'; undo.hidden=!dirty;
+    [...list.children].forEach((c,i)=>{ const h=c.querySelector('input').value.trim(), n=i+1; c.querySelector('.num').textContent=n; c.querySelector('.grip').setAttribute('aria-label',n+'번 순서 바꾸기. 끌거나 위아래 화살표를 누르세요'); c.querySelector('.btn').setAttribute('aria-label',n+'번 지우기'+(h?': '+h:'')); });
+  };
+  const card=([h,b])=>{
+    const c=el('li','mg-row mg-rule'), top=el('div','mg-rule-top'), grip=el('button','grip'), num=el('span','num'), i=el('input','input'), ta=el('textarea','input');
+    grip.type='button'; grip.append(el('i')); i.type='text'; i.maxLength=60; i.value=h; i.placeholder='입욕 전에 꼭 샤워해주세요'; ta.rows=3; ta.maxLength=400; ta.value=b; ta.placeholder='비누로 깨끗하게 씻고 들어가요';
+    top.append(grip,num,mgButton('지우기','',()=>{ const to=c.nextElementSibling||c.previousElementSibling; c.remove(); sync(); (to?to.querySelector('.grip'):add).focus(); }));
+    const f=(t,x)=>{ const l=el('label','mg-f'); l.append(el('span','',t),x); return l; };
+    c.append(top,f('강조',i),f('설명',ta)); c.addEventListener('input',sync); dragRule(list,c,grip,sync); return c;
+  };
+  const add=mgButton('수칙 카드 추가','',()=>{ const c=card(['','']); list.append(c); sync(); c.querySelector('input').focus(); });
+  const save=mgButton('저장','btn--primary',async()=>{
+    const l=read().filter(x=>x[0].trim()||x[1].trim()), body=joinRules(l), bad=[...list.children].find(c=>!c.querySelector('input').value.trim()&&c.querySelector('textarea').value.trim());
+    if(bad){ err.textContent='강조 칸이 빈 카드가 있어요. 크게 보일 문구를 적어주세요.'; bad.querySelector('input').focus(); return; }
+    if(!l.length){ err.textContent='수칙을 한 장은 남겨주세요.'; return; }
+    if(body.length>2000){ err.textContent=ERR.RULES_LONG||'글이 너무 길어요. 모두 합쳐 2000자까지예요.'; return; }
     save.disabled=true;
-    try{ await Api.saveRules(ta.value.trim()); toast('이용 수칙을 저장했어요','good'); await loadEvents(); }
-    catch(x){ toast(errMsg(x),'bad'); } save.disabled=false;
+    try{ await Api.saveRules(body); ruleDraft=null; toast('이용 수칙을 저장했어요','good'); await loadEvents(); if(mgTab==='rules') drawManage(true); }
+    catch(x){ err.textContent=errMsg(x); save.disabled=false; }
   });
-  f.append(l,ta,el('span','hint','한 줄 띄우면 종이가 나뉘고, 종이마다 첫 줄이 크게 보여요. 비우고 저장하면 수칙이 내려가요. 사장님과 범쨩만 고칠 수 있어요.')); box.append(f,save);
+  (ruleDraft||saved).forEach(x=>list.append(card(x))); const foot=el('div','mg-foot'); foot.append(add,undo,save);
+  box.append(note,list,err,foot); sync();
+}
+/** 손잡이를 끌어 카드 순서를 바꾼다. 끄는 동안은 카드를 접어서 한눈에 보이게 한다. */
+function dragRule(list,c,grip,done){
+  const pane=()=>list.closest('.board-pop');
+  grip.addEventListener('keydown',e=>{
+    const up=e.key==='ArrowUp', to=up?c.previousElementSibling:e.key==='ArrowDown'?c.nextElementSibling:null; if(!to) return;
+    e.preventDefault(); up?to.before(c):to.after(c); done(); grip.focus();
+  });
+  grip.addEventListener('pointerdown',e=>{
+    if(e.button||list.classList.contains('moving')) return; e.preventDefault();
+    const p=pane(), id=e.pointerId; let y=e.clientY, on=true;
+    try{ grip.setPointerCapture(id); }catch(x){}
+    list.classList.add('moving'); c.classList.add('held'); p.scrollTop+=grip.getBoundingClientRect().top+grip.offsetHeight/2-y;
+    const place=()=>{
+      const mid=x=>{ const q=x.getBoundingClientRect(); return q.top+q.height/2; };
+      for(let a=c.previousElementSibling;a&&y<mid(a);a=c.previousElementSibling) a.before(c);
+      for(let a=c.nextElementSibling;a&&y>mid(a);a=c.nextElementSibling) a.after(c);
+    };
+    const roll=()=>{ if(!on) return; const q=p.getBoundingClientRect(), k=y<q.top+60?-9:y>q.bottom-60?9:0; if(k){ p.scrollTop+=k; place(); } requestAnimationFrame(roll); };
+    const move=v=>{ if(v.pointerId===id){ y=v.clientY; place(); } };
+    const end=v=>{
+      if(v.pointerId!==id) return; on=false; ['pointerup','pointercancel','lostpointercapture'].forEach(n=>grip.removeEventListener(n,end)); grip.removeEventListener('pointermove',move);
+      list.classList.remove('moving'); c.classList.remove('held'); done(); c.scrollIntoView({block:'nearest'});
+    };
+    grip.addEventListener('pointermove',move); ['pointerup','pointercancel','lostpointercapture'].forEach(n=>grip.addEventListener(n,end)); requestAnimationFrame(roll);
+  });
 }
 /** 공지와 일정이 같이 쓰는 서식. e 가 없으면 새 공지로 시작한다. */
 function openBpost(e){
