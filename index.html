@@ -557,6 +557,15 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
   background:radial-gradient(circle 5px at 14px 13px,#34332f 86%,transparent),radial-gradient(circle 5px at calc(100% - 14px) 13px,#34332f 86%,transparent),#fff;}
 .board-item+.board-item{margin-top:12px;}
 .board-item .who{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;}
+/* 질문 카드 오른쪽 위의 작은 단추. 보이는 것보다 넓게 눌린다 */
+.board-item.can-ans{position:relative;}
+.board-item.can-ans .who{padding-right:84px;min-height:24px;}
+.board-item.can-ans .nick{overflow-wrap:anywhere;}
+.board-item .q-ans{position:absolute;top:21px;right:14px;padding:2px 9px;border:2px solid #0f1626;border-radius:7px;background:#ffcb12;color:#0f1626;font:inherit;font-size:13px;line-height:1.5;font-weight:700;white-space:nowrap;cursor:pointer;}
+.wide .board-item .q-ans{top:25px;right:18px;}
+.board-item .q-ans::after{content:'';position:absolute;inset:-12px -12px -10px -14px;}
+.board-item .q-ans:active{transform:translateY(1px);}
+.board-item .q-ans:focus-visible{outline:3px solid #1c4fb8;outline-offset:2px;}
 .board-item .nick,.board-item .t-meta{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:14px;line-height:1.6;font-weight:400;color:#4e5f78;}
 .board-item .ttl{font-size:20px;line-height:1.4;font-weight:400;overflow-wrap:anywhere;}
 .board-item .body{font-size:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:anywhere;}
@@ -4040,6 +4049,10 @@ function drawQnaTab(box){
   qs.slice(0,pins+5).forEach(q=>{
     const d=el('div','board-item'), who=el('div','who'); if(qPin(q)) who.append(pinBadge());
     who.append(el('span','nick',q.nick),el('span','t-meta',q.day.replace(/-/g,'.')));
+    if(!q.answer&&canKeep()){   /* 매니저님과 범쨩은 카드에서 바로 답한다. 고치기는 관리 창에서 */
+      const b=el('button','q-ans','답변 달기'); b.type='button'; b.setAttribute('aria-label',q.nick+'님 질문에 답변 달기');
+      b.addEventListener('click',async()=>{ await answerQ(q); if($('#dlgBoard').open) drawBoard(boardTab); }); d.classList.add('can-ans'); d.append(b);
+    }
     d.append(who,el('div','body',q.body));
     if(q.answer) d.append(el('div','body ans','매니저님: '+q.answer));
     else d.append(el('p','t-meta','답변을 기다리는 중이에요.'));
