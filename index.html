@@ -499,7 +499,7 @@ dialog::backdrop{
 /* 보이는 단추는 작게, 누르는 자리는 위로 넉넉하게. 이름과 말풍선은 이 위에 그려진다 */
 .char-btn{position:absolute;right:0;bottom:0;padding:10px 5px 5px;border:0;background:transparent;line-height:0;cursor:pointer;}
 .char-btn .btn{min-height:26px;padding:1px 8px 0;font-size:13px;line-height:1;font-weight:400;white-space:nowrap;}
-.chat-btn{left:0;right:auto;}.group-btn{bottom:33px;padding-bottom:2px;}.group-btn:not([hidden])+.char-btn{padding-top:2px;}.char-btn[hidden]{display:none;}
+.group-btn{bottom:33px;padding-bottom:2px;}.group-btn:not([hidden])+.char-btn{padding-top:2px;}.char-btn[hidden]{display:none;}
 .char-btn:focus-visible{outline:none;}.char-btn:focus-visible .btn{background:var(--yolk);color:#141414;}
 @media(max-width:350px){.char-btn .btn{padding-inline:5px;font-size:12px;}.group-btn{bottom:31px;}.group-btn .btn,.group-btn:not([hidden])+.char-btn .btn{min-height:24px;}}
 @media(min-width:560px){.group-btn{bottom:38px;}.bath-note,.bath-tip,.bath-count{font-size:16px;top:12px;}.bath-tip{right:14px;}.bath-note{left:12px;}.bath-count{left:14px;}.char-btn{padding:8px;}.char-btn .btn{min-height:30px;padding-inline:10px;font-size:15px;}}
@@ -818,6 +818,31 @@ input[type=date]{width:100%;}
 /* 픽셀 글씨체의 8은 알아보기 어려워서, 8자리 안내만 또렷한 글씨로 */
 #dlgNick .eight,#pinDesc.eight{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:16px;line-height:1.5;}
 
+#txDesc{white-space:pre-line;}
+/* 고정 공지 : 방 바로 위, 방과 같은 폭 */
+#noticeSlot{max-width:640px;margin:var(--s4) auto 0;}
+/* 관리 : 방과 채팅 바로 아래 줄, 운영자에게만. 아래에 자리가 없으면 메뉴가 위로 열린다 */
+.ops{position:relative;display:inline-flex;}.ops[hidden]{display:none;}.ops .btn[aria-expanded="true"]{background:#ffc90e;color:#0f1626;}
+.ops .op-menu{z-index:31;top:calc(100% + 4px);right:0;white-space:nowrap;}.ops .op-menu.up{top:auto;bottom:calc(100% + 4px);}
+/* 방 오른쪽 위 : 알림 종(운영자만), 소리. 방 그림이 없는 모서리라 아무도 안 가린다 */
+.room-ops{position:absolute;z-index:4;top:2px;right:3px;display:flex;line-height:1;}
+.op-btn{position:relative;border:0;padding:0;width:36px;height:40px;display:grid;place-items:center;background:transparent;color:#0f1626;cursor:pointer;font:400 13px/1 'Do Hyeon','Noto Sans KR',sans-serif;}
+.op-btn[hidden],.op-menu[hidden],.op-menu [hidden]{display:none;}
+.op-btn i{display:grid;place-items:center;width:28px;height:28px;border:2px solid #0f1626;background:#fff;font-style:normal;}
+.op-btn svg,.op-menu svg{width:18px;height:18px;display:block;shape-rendering:crispEdges;}
+.op-btn[aria-expanded="true"] i{background:#ffc90e;}
+.op-btn:focus-visible{outline:none;}.op-btn:focus-visible i{box-shadow:0 0 0 3px #0f5fb0;}
+.op-n{position:absolute;top:0;right:-1px;min-width:18px;height:18px;padding:3px 4px 0;background:#d42121;color:#fff;border:2px solid #fff;font:400 12px/1 'Do Hyeon',sans-serif;text-align:center;}.op-n[hidden]{display:none;}
+.op-menu{position:absolute;z-index:5;top:40px;right:6px;display:grid;background:#fff;border:2px solid #0f1626;line-height:1;}
+.op-menu button{min-height:40px;padding:2px 14px 0;border:0;border-top:1px solid #b9c2d0;background:#fff;color:#0f1626;font:400 15px/1 'Do Hyeon','Noto Sans KR',sans-serif;text-align:left;cursor:pointer;}
+.op-menu button:first-child{border-top:0;}.op-menu button:focus-visible{outline:3px solid #0f5fb0;outline-offset:-3px;}
+.op-vol{display:flex;}.op-vol button{display:grid;justify-items:center;align-content:center;gap:4px;width:50px;height:52px;padding:0;border-top:0;border-left:1px solid #b9c2d0;}.op-vol button:first-child{border-left:0;}.op-vol button[aria-pressed="true"]{background:#ffc90e;}
+.bath-stage .bath-tip{right:44px;}.bath-stage.staff .bath-tip{display:none;}
+@media(min-width:560px){.room-ops{top:4px;right:6px;}.bath-stage .bath-tip{right:52px;}.bath-stage.staff .bath-tip{display:block;right:88px;}}
+.bell-float{position:fixed;z-index:30;top:calc(6px + env(safe-area-inset-top,0px));right:8px;width:44px;height:44px;}.bell-float i{width:36px;height:36px;box-shadow:0 0 0 3px rgba(0,0,0,.25);}
+.in-row{display:flex;align-items:center;gap:var(--s2);padding-bottom:var(--s3);border-bottom:1px dashed var(--grey);}.in-row>div{flex:1 1 auto;min-width:0;}.in-row p{margin:0;overflow-wrap:anywhere;font:400 var(--t-body)/1.4 var(--font-body);}.in-row .btn{flex:none;}.in-row .new{display:inline-block;margin-left:6px;padding:2px 5px 0;background:#d42121;color:#fff;font:400 12px/1.2 'Do Hyeon',sans-serif;}
+.inbox-pc{margin-top:var(--s4);}.inbox-pc .btn{margin-left:var(--s2);}
+
 /* ?kb=1 일 때만 뜨는 키보드 숫자판 */
 .kb-note{position:fixed;left:4px;z-index:60;margin:0;padding:4px 6px;background:rgba(0,0,0,.6);color:#fff;font:10px/1.35 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none;}
 /* 관리모드 켜고 끄기 : 페이지 맨 아래 왼쪽, 운영자에게만 */
@@ -843,6 +868,8 @@ input[type=date]{width:100%;}
     </div>
     <p class="hero-sub">금샘탕과 강다운 매니저님을 좋아하는<br>사람들이 모여 주접떠는 곳이에요.</p>
 
+    <div id="noticeSlot"></div>
+
     <!-- 온라인 목욕탕. 서버에 supabase/online.sql 이 들어가기 전에는 숨어 있다 -->
     <div class="card-wrap bath-wrap" id="bathWrap" hidden>
       <div class="card bath">
@@ -855,10 +882,14 @@ input[type=date]{width:100%;}
           <h2 class="bath-count" id="bathTitle">탕 문을
 여는 중이에요</h2>
           <span class="bath-tip">가고싶은 곳 터치!</span>
-          <button class="char-btn chat-btn" type="button" id="chatBtn" hidden><span class="btn btn--sm">채팅 관리</span></button>
           <button class="char-btn group-btn" type="button" id="groupBtn" hidden><span class="btn btn--sm">그룹 해산</span></button>
           <button class="char-btn" type="button" id="charBtn"><span class="btn btn--sm" id="charText">내 캐릭터</span></button>
           <div class="bath-names" id="bathNames" aria-hidden="true"></div>
+          <div class="room-ops">
+            <button class="op-btn" type="button" id="bellBtn" hidden><i><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M5 0h2v1H5zM4 1h4v1H4zM3 2h6v5H3zM2 7h8v1H2zM1 8h10v1H1zM5 10h2v1H5z"/></svg></i><b class="op-n" hidden></b></button>
+            <button class="op-btn" type="button" id="sndBtn" aria-expanded="false" aria-controls="sndMenu"><i></i></button>
+          </div>
+          <div class="op-menu op-vol" id="sndMenu" role="group" aria-label="소리 크기" hidden></div>
         </div>
         <div class="bath-foot">
           <div class="say-log" id="bathLog" role="log" aria-live="polite" aria-label="오간 채팅" tabindex="0"></div>
@@ -879,10 +910,18 @@ input[type=date]{width:100%;}
       <button class="btn btn--sm" type="button" id="rulesBtn">활동 규칙</button>
       <button class="btn btn--sm" type="button" id="jumpHello">인사해요</button>
       <button class="btn btn--sm" type="button" id="meBtn">이름표 달기</button>
+      <span class="ops" id="adminCard" hidden>
+        <button class="btn btn--sm" type="button" id="opsBtn" aria-expanded="false" aria-controls="opsMenu">관리</button>
+        <div class="op-menu" id="opsMenu" hidden>
+          <button type="button" id="chatBtn" hidden>채팅 관리</button>
+          <button type="button" id="noticeBtn">공지 올리기</button>
+          <button type="button" id="manageBtn" hidden>게시판 관리</button>
+          <button type="button" id="reportBtn">신고함 열기</button>
+          <button type="button" id="memberBtn">회원 관리</button>
+        </div>
+      </span>
     </div>
 
-    <div id="noticeSlot"></div>
-    <div id="qAlarmSlot"></div>
 
     <div class="cols">
       <div>
@@ -974,17 +1013,6 @@ input[type=date]{width:100%;}
             <dl class="stack" style="gap:var(--s1);margin:0" id="statList"></dl>
           </div>
         </div>
-        <div class="card-wrap">
-          <div class="card" id="adminCard" hidden>
-            <h3 style="font:400 var(--t-h3)/1.3 var(--font-head);margin-bottom:var(--s2)">운영 패널</h3>
-            <div class="stack" style="gap:var(--s2)">
-              <button class="btn btn--sm" type="button" id="noticeBtn">공지 올리기</button>
-              <button class="btn btn--sm" type="button" id="manageBtn" hidden>게시판 관리</button>
-              <button class="btn btn--sm" type="button" id="reportBtn">신고함 열기</button>
-              <button class="btn btn--sm" type="button" id="memberBtn">회원 관리</button>
-            </div>
-          </div>
-        </div>
       </aside>
     </div>
 
@@ -994,6 +1022,7 @@ input[type=date]{width:100%;}
         이상한 글을 보셨다면 글마다 있는 신고 버튼을 눌러주세요. 운영진이 확인하고 치웁니다.</p>
       <p class="t-meta" style="margin-top:var(--s2)" id="modeNote"></p>
     </footer>
+    <button class="op-btn bell-float" type="button" id="bellFloat" hidden></button>
     <div class="view-mode" hidden><button type="button" id="viewMode" role="switch" aria-checked="true">관리모드 <b>on</b></button></div>
   </div>
 </main>
@@ -1073,6 +1102,13 @@ input[type=date]{width:100%;}
 </div></dialog>
 
 <!-- 채팅 관리. 매니저, 빵야씨, 범쨩에게만 열리고, 되는지는 서버가 한 번 더 본다 -->
+<dialog id="dlgInbox"><div class="sheet">
+  <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
+  <h2>알림</h2>
+  <div class="body" id="inboxBody"></div>
+  <p class="t-meta inbox-pc" id="inboxPc" hidden></p>
+</div></dialog>
+
 <dialog id="dlgChats"><div class="sheet">
   <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
   <h2>채팅 관리</h2>
@@ -1137,7 +1173,7 @@ input[type=date]{width:100%;}
     <div class="field"><label for="bpLink">링크</label>
       <input id="bpLink" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://">
       <span class="hint">신청 페이지나 인스타그램 글 주소. 버튼으로 보여요</span></div>
-    <label class="post-pin" id="bpPinRow"><input id="bpPin" type="checkbox"><span>맨 위에 고정하기</span></label>
+    <label class="post-pin" id="bpPinRow"><input id="bpPin" type="checkbox"><span>메인 맨 위에 띄우기<span class="hint" style="display:block">안 켜면 게시판에만 올라가요</span></span></label>
     <p class="post-err" id="bpErr" role="alert"></p>
   </div>
   <div class="actions">
@@ -1668,6 +1704,7 @@ function sprite(buf,W,H,o,depth){
 /** t 초. chars:[{a,b,z,kind,color,type,flip,seed,hop}] */
 function pose(c,t,still){
  if(still) return {sx:1,sy:1,sway:0,up:0,blink:0};
+ if(c.away){ const q=Math.sin(t*1.5+(c.seed||0)), sy=1+q*.05; return {sx:1/Math.sqrt(sy),sy,sway:0,up:0,blink:1}; }   /* 다른 창을 보는 중 */
  const s=c.seed||0; let q=Math.sin(t*3.1+s*2.4), sy=1+q*.05, up=0, sway=Math.sin(t*3.1+s*2.4-1.1)*.03;
  const per=4.5+(s*1.7)%4, ph=fr(t+s*1.37,per); let p=c.jump!=null&&t-c.jump<1.25?t-c.jump:ph;
  if(p>=0&&p<1.25){ if(p<.16) sy=1-.3*Math.sin(p/.16*Math.PI/2); else if(p<.56){ const k=(p-.16)/.4; up=Math.sin(k*Math.PI)*.62; sy=1+.22*Math.cos(k*Math.PI*.9); sway=.07*Math.cos(k*Math.PI); } else { const k=p-.56; sy=1-.34*Math.exp(-k*5.2)*Math.cos(k*21); sway=.06*Math.exp(-k*4)*Math.sin(k*19); } }
@@ -2077,13 +2114,14 @@ const ApiSupabase={
   ackWarning(id){ return SB.rpc('fc_ack_warning',{p_token:this.token,p_id:id}); },
   clearReport(id){ return SB.rpc('fc_admin_clear_report',{p_token:this.token,p_id:id}); },
   /* 온라인 목욕탕. 이름표가 없거나 풀렸으면 구경만 한다 */
-  async online(to,rev){
+  async online(to,rev,away){
     if(this.token&&Me.row&&!Me.banned){
-      try{ return await SB.rpc('fc_bath',{p_token:this.token,p_a:to?to[0]:null,p_b:to?to[1]:null,p_rev:rev||null}); }
+      try{ return await SB.rpc('fc_bath',{p_token:this.token,p_a:to?to[0]:null,p_b:to?to[1]:null,p_rev:rev||null,...(away?{p_away:true}:{})}); }
       catch(e){ if(to||!/^(NO_SESSION|BANNED)$/.test(e.message)) throw e; }
     }
     return await SB.rpc('fc_bath',{p_rev:rev||null});
   },
+  inbox(){ return SB.rpc('fc_inbox',{p_token:this.token}); },
   say(t){ return SB.rpc('fc_say',{p_token:this.token,p_body:t}); },
   async chatReport(key,why){
     try{ return await SB.rpc('fc_chat_report',{p_token:this.token,p_key:key,p_why:why}); }
@@ -2700,36 +2738,7 @@ function drawQTabs(all){
   });
 }
 
-/* --- 새 질문 알림 띠 ----------------------------------------------
-   답변을 기다리는 질문이 있을 때, 사장님과 범쨩에게만 뜬다
-   (사장님은 답하시라고, 범쨩은 옮겨 적으라고). 빵야씨와 회원에게는 안 뜬다.
-   '나중에' 를 누르면 그때까지 온 질문 번호를 이 기기에 적어두고,
-   그보다 새 질문이 들어오면 다시 뜬다. */
-function qSeen(){ try{ return +localStorage.getItem(LS.qSeen)||0; }catch(e){ return 0; } }
-function markQSeen(n){ try{ localStorage.setItem(LS.qSeen,String(n)); }catch(e){} }
-
-function renderQAlarm(){
-  const slot=$('#qAlarmSlot'); slot.innerHTML='';
-  if(plainView||!meIsOwner()&&!meIsBum()) return;
-  const wait=DB.questions.filter(q=>!q.hidden&&!q.answer);
-  if(!wait.length) return;
-  const top=wait.reduce((m,q)=>Math.max(m,+q.id||0),0);
-  if(top<=qSeen()) return;
-
-  const d=el('div','qalarm');
-  const msg=el('span','msg'); msg.innerHTML='🔔 <strong>답변 기다리는 질문 '+wait.length+'개</strong>';
-  d.appendChild(msg);
-  const go=el('button','btn btn--sm','보러 가기'); go.type='button';
-  go.addEventListener('click',()=>{
-    qTab='wait'; renderQuestions();
-    $('#qTabs').scrollIntoView({behavior:'smooth',block:'center'});
-  });
-  d.appendChild(go);
-  const later=el('button','btn btn--sm later','나중에'); later.type='button';
-  later.addEventListener('click',()=>{ markQSeen(top); renderQAlarm(); });
-  d.appendChild(later);
-  slot.appendChild(d);
-}
+/* 새 질문, 비번 문의, 신고는 방 오른쪽 위의 종으로 알린다 : 아래쪽 '운영자 알림함' */
 function renderLinks(){
   const box=$('#linkList'); box.innerHTML='';
   const saved=DB.links[0]||{};
@@ -2760,9 +2769,8 @@ function renderNotice(){
     d.innerHTML=`<strong>공지</strong><span>${esc(n.body)}</span>`;
     slot.appendChild(d);
   }
-  /* 게시판 공지는 고정한 것, 없으면 가장 최근 것 하나만 제목으로 */
-  const live=Board.notices, pins=live.filter(x=>x.pin);
-  (pins.length?pins:live.slice(0,1)).forEach(b=>{
+  /* 게시판 공지는 메인에 띄우기로 고른 것만 제목으로 */
+  Board.notices.filter(x=>x.pin).forEach(b=>{
     const d=el('div','notice'); d.append(el('strong','','공지'),el('span','',b.title));
     const go=el('button','go','보기'); go.type='button'; go.setAttribute('aria-label',b.title+' 보기');
     go.addEventListener('click',()=>openBoard('notice')); d.append(go); slot.appendChild(d);
@@ -2840,7 +2848,7 @@ function renderMe(){
   renderMyStats(); syncOnline();
 }
 function renderAll(){ drawViewMode(); greetGate(); renderNotice();renderPosts();renderGreetings();renderQuestions();
-  renderQAlarm();renderLinks();renderStats();renderMe(); }
+  drawInbox();renderLinks();renderStats();renderMe(); }
 
 /* 지금 어딘가에 타이핑 중인가.
    다시 그리면 입력창이 새 것으로 바뀌어 포커스가 날아간다.
@@ -3261,8 +3269,8 @@ async function answerQ(q){
   const own=meIsOwner();
   const a=await textSure(
     own?'매니저님 답변 달기':'매니저님 답변 옮겨 적기',
-    own?'여기 쓰시면 질문 아래에 매니저님 답변으로 붙습니다. 안 쓰고 넘기셔도 괜찮아요.'
-       :'매니저님이 계정이나 다른 데 남기신 답을 그대로 옮겨주세요.',
+    q.nick+': '+q.body+'\n\n'+(own?'여기 쓰시면 질문 아래에 매니저님 답변으로 붙습니다. 안 쓰고 넘기셔도 괜찮아요.'
+       :'매니저님이 계정이나 다른 데 남기신 답을 그대로 옮겨주세요.'),
     q.answer||'',500,a=>a?[q.answer?'답변 고치기':'답변 달기','"'+cut(q.body)+'"\n이 질문에 이렇게 답할까요?\n\n'+cut(a,120),q.answer?'네, 저장할게요':'네, 답할게요']
       :['답변 지우기','"'+cut(q.body)+'"\n이 질문의 답변을 지울까요?','네, 지울게요',true]);
   if(a===null) return;
@@ -3683,7 +3691,8 @@ async function retryBoot(){
 const PING_BUSY=1000, PING_FAST=2000, PING_SLOW=5000, DROP_S=.7, WALK=5, SAY_MS=8000;
 const Online={started:false, off:false, key:null, rows:null, rev:null, chars:new Map(), says:new Map(), lastSay:0,
   want:null, news:null, stir:0, seq:0, fails:0, timer:0, sayTimer:0, shown:true, front:null, room:null, img:null, raf:0, last:0};
-const stillMq=matchMedia('(prefers-reduced-motion:reduce)'), darkMq=matchMedia('(prefers-color-scheme:dark)');
+/* 방 안의 움직임은 '동작 줄이기' 를 켠 기기에서도 다 보여준다. 화면을 스르륵 미는 것만 그 설정을 따른다 */
+const stillMq={matches:false}, calmMq=matchMedia('(prefers-reduced-motion:reduce)'), darkMq=matchMedia('(prefers-color-scheme:dark)');
 const bathNow=()=>performance.now()/1000;
 const myKey=()=>Me.row?(Me.row.nickKey||Me.key):null;
 const myRow=()=>Online.rows&&Online.rows.find(r=>r.nick_key===myKey());
@@ -3692,12 +3701,113 @@ const bathMode=()=>{ const t=document.documentElement.dataset.theme;
 /* 캐릭터 모양은 사장님이 그리신 두 가지. 이름마다 하나로 정해져 있고, 사장님은 늘 세 귀(a)다. 방 안에서는 1.2배로 그려서 큰 슬라임(b)보다 겨우 티나게 크다 */
 const bathShape=(key,owner)=>owner||hash32(key)%2?'a':'b';
 
+/* --- 소리 : 음원 파일 없이 그 자리에서 만든다. 브라우저는 한 번 누른 뒤부터 소리를 내준다 --- */
+const Snd=(()=>{
+  const VOL={off:0,low:.35,mid:1,high:2}, GAP={in:.22,say:.13,al:.4}, next={in:0,say:0,al:0}; let ctx=null, out=null, vol='mid';
+  try{ const v=localStorage.getItem('udfc.vol'); if(v in VOL) vol=v; }catch(e){}
+  /* 한 음 : pts=[[초,높이]..], a 올라오는 시간, d 길이, g 크기 */
+  function tone(o,t,{pts,a=.004,d,g}){
+    const s=ctx.createOscillator(), v=ctx.createGain(); s.frequency.setValueAtTime(pts[0][1],t);
+    for(const [at,f] of pts.slice(1)) s.frequency.exponentialRampToValueAtTime(f,t+at);
+    v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g,t+a); v.gain.exponentialRampToValueAtTime(g*.001,t+d); v.gain.linearRampToValueAtTime(0,t+d+.01);
+    s.connect(v).connect(o); s.start(t); s.stop(t+d+.02);
+  }
+  const spring=(o,t,f,d,g)=>tone(o,t,{pts:[[0,f*.72],[.028,f*1.06],[.055,f*.98],[.08,f]],d,g});
+  const MAKE={
+    in:[.4,(o,t,p)=>{ spring(o,t,1175*p,.13,.75); spring(o,t+.11,880*p,.2,.75); }],                                          /* 누가 들어올 때 : 통통 딩동 */
+    say:[.62,(o,t,p)=>tone(o,t,{pts:[[0,380*p],[.08,540*p],[.14,1100*p]],a:.012,d:.2,g:.9})],                                 /* 말풍선 : 뽀옥 */
+    al:[.45,(o,t,p)=>[[0,1047],[.09,784],[.18,1047]].forEach(([s,f])=>{ tone(o,t+s,{pts:[[0,f*p]],a:.002,d:.2,g:.7}); tone(o,t+s,{pts:[[0,f*3.93*p]],a:.001,d:.04,g:.12}); })]};   /* 운영자 알림 : 도로롱 */
+  /* 여러 소리가 겹쳐도 찌그러지지 않게 끝을 둥글게 누른다 */
+  function open(){
+    const A=window.AudioContext||window.webkitAudioContext; if(!A) return; ctx=new A();
+    const pre=ctx.createGain(), w=ctx.createWaveShaper(), n=2049, c=new Float32Array(n), K=4; for(let i=0;i<n;i++){ const x=(i/(n-1)*2-1)*K, a=Math.abs(x); c[i]=Math.sign(x)*(a<.6?a:.6+.35*Math.tanh((a-.6)/.35)); }
+    pre.gain.value=1/K; w.curve=c; out=ctx.createGain(); out.gain.value=VOL[vol]; out.connect(pre).connect(w).connect(ctx.destination);
+  }
+  return {VOL,get vol(){ return vol; },
+    /** 누를 때마다 부른다. 아이폰은 전화가 오거나 다른 앱에 다녀오면 다시 깨워야 한다 */
+    wake(){ try{ if(!ctx) open(); if(ctx&&ctx.state!=='running') ctx.resume().catch(()=>{}); }catch(e){} },
+    set(v){ vol=v; if(out) out.gain.value=VOL[v]; try{ localStorage.setItem('udfc.vol',v); }catch(e){} },
+    /** 하나에 한 번씩, 한꺼번에 와도 조금씩 띄워서 다 울린다. mine 은 내가 낸 소리라 작고 낮게 */
+    ring(k,mine){ if(vol==='off'||!ctx||ctx.state!=='running') return; const g=ctx.createGain(), at=Math.max(ctx.currentTime+.005,next[k]); next[k]=at+GAP[k];
+      g.gain.value=MAKE[k][0]*(mine?.45:1); g.connect(out); MAKE[k][1](g,at,(mine?.85:1)*(.98+Math.random()*.04)); }};
+})();
+const VOL_NAME={off:'끄기',low:'작게',mid:'보통',high:'크게'}, VOL_WAVE={off:'M7 4h1v1H7zM8 5h1v2H8zM7 7h1v1H7zM9 7h1v1H9zM9 4h1v1H9z',low:'M7 5h1v2H7z',mid:'M7 5h1v2H7zM8 3h1v1H8zM9 4h1v4H9zM8 8h1v1H8z',high:'M7 5h1v2H7zM8 3h1v1H8zM9 4h1v4H9zM8 8h1v1H8zM9 1h1v1H9zM10 2h1v1h-1zM11 3h1v6h-1zM10 9h1v1h-1zM9 10h1v1H9z'};
+const volIcon=v=>`<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z"/><path d="${VOL_WAVE[v]}"/></svg>`;
+function drawVol(){ $('#sndBtn i').innerHTML=volIcon(Snd.vol); $('#sndBtn').setAttribute('aria-label','소리 크기, 지금 '+VOL_NAME[Snd.vol]); $$('#sndMenu button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vol===Snd.vol))); }
+/** 소리와 관리의 작은 메뉴. 바깥을 누르거나 고르면 닫힌다 */
+function opMenu(id,on){ for(const [b,m] of [['#opsBtn','#opsMenu'],['#sndBtn','#sndMenu']]){ const o=m===id&&on; $(m).hidden=!o; $(b).setAttribute('aria-expanded',String(o)); }
+  const m=$('#opsMenu'); m.classList.remove('up'); if(!m.hidden&&m.getBoundingClientRect().bottom>innerHeight-8) m.classList.add('up'); }
+function startOps(){
+  for(const k of ['pointerup','touchend','click','keydown']) document.addEventListener(k,Snd.wake,{capture:true,passive:true});
+  $('#sndMenu').innerHTML=Object.keys(VOL_NAME).map(v=>`<button type="button" data-vol="${v}">${volIcon(v)}${VOL_NAME[v]}</button>`).join(''); drawVol();
+  $('#sndMenu').addEventListener('click',e=>{ const b=e.target.closest('[data-vol]'); if(!b) return; Snd.set(b.dataset.vol); drawVol(); Snd.ring('say'); });
+  $('#sndBtn').addEventListener('click',()=>opMenu('#sndMenu',$('#sndMenu').hidden)); $('#opsBtn').addEventListener('click',()=>opMenu('#opsMenu',$('#opsMenu').hidden));
+  $('#opsMenu').addEventListener('click',()=>opMenu()); document.addEventListener('click',e=>{ if(!e.target.closest('.room-ops,.ops,.op-menu')) opMenu(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&(!$('#opsMenu').hidden||!$('#sndMenu').hidden)) opMenu(); });
+  $('#bellFloat').innerHTML=$('#bellBtn').innerHTML; for(const q of ['#bellBtn','#bellFloat']) $(q).addEventListener('click',openInbox);
+  $('#dlgInbox').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });
+}
+
+/* --- 다른 창을 볼 때 : 가려진 화면의 타이머는 브라우저가 1분에 한 번으로 늦추지만 Worker 의 타이머는 그대로다.
+   매니저님은 방에 남아서 5초마다 들여다본다(말은 서버가 8초 동안만 주니까 더 길면 놓친다). 다른 운영자는 방에서는 나가고 알림만 받는다.
+   그 밖의 사람은 지금처럼 멈추고, 45초 뒤에 서버가 뺀다 --- */
+const PING_AWAY=5000, PING_INBOX=15000, BACK_MS=3e5;
+const Away={w:null,
+  go(){ const own=meIsOwner(); if(this.w||Online.off||!own&&!(isStaff()&&Online.box)||!window.Worker) return;
+    try{ this.w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),'+(own?PING_AWAY:PING_INBOX)+')']))); this.w.onmessage=()=>{ if(document.hidden) meIsOwner()?pollOnline():pollInbox(); }; }catch(e){ this.w=null; }
+    if(own&&this.w) pollOnline(); },
+  stop(){ if(this.w){ this.w.terminate(); this.w=null; } }};
+async function pollInbox(){ if(!isStaff()) return; try{ setInbox(await Api.inbox()); }catch(e){} }
+
+/* --- 운영자 알림함 : 새 질문(매니저님, 범쨩), 비번 문의(범쨩), 신고(세 운영자). 답하거나 처리하면 저절로 빠지고, 종의 숫자는 아직 안 열어본 것만 센다 --- */
+const Inbox={list:[],known:null,who:null,heard:0};
+const INBOX_KIND={q:['새 질문','답하기'],help:['비번 문의','회원 관리'],rep:['글 신고','신고함'],chat:['채팅 신고','신고함']};
+const inboxSeen=()=>{ try{ return +localStorage.getItem('udfc.inseen')||0; }catch(e){ return 0; } };
+const inKey=x=>x.k+x.id+(x.k==='help'?'/'+x.at:'');   /* 비번 문의는 한 사람에 한 줄이라, 다시 물으면 시각만 바뀐다 */
+function setInbox(l){ const box=Array.isArray(l); if(box!==!!Online.box) Inbox.known=null; Online.box=box; Inbox.list=l||[]; drawInbox(); }
+function drawInbox(){
+  const on=isStaff()&&!plainView&&!Me.banned; if(Inbox.who!==myKey()){ Inbox.who=myKey(); Inbox.known=null; }
+  /* 서버에 알림함이 아직 없으면 답을 기다리는 질문만이라도 */
+  if(!Online.box) Inbox.list=on&&(meIsOwner()||meIsBum())?DB.questions.filter(q=>!q.hidden&&!q.answer).map(q=>({k:'q',id:q.id,at:q.createdAt,t:q.nick+': '+cut(q.body)})).sort((a,b)=>b.at-a.at):[];
+  const l=on?Inbox.list:[], seen=inboxSeen(), n=l.filter(x=>x.at>seen).length, old=Inbox.known;
+  $('#bathStage').classList.toggle('staff',on); $('#bellBtn').hidden=!on; $('#bellFloat').hidden=!n||Online.shown;
+  for(const q of ['#bellBtn','#bellFloat']){ const b=$(q), c=b.querySelector('.op-n'); if(!c) continue; c.hidden=!n; c.textContent=n>99?'99+':n; b.setAttribute('aria-label',n?'새 알림 '+n+'개':'알림'); }
+  if(on&&Online.started){ Inbox.known=new Set(l.map(x=>inKey(x))); if(old) for(const x of l) if(!old.has(inKey(x))){ Snd.ring('al'); pcNote(x); } }
+  drawTitle(n); if($('#dlgInbox').open) fillInbox();
+}
+/** 탭 이름 앞의 숫자 : 안 열어본 알림과, 매니저님이 다른 창을 보는 동안 올라온 말 */
+function drawTitle(n){ const t=document.title.replace(/^\(\d+\) /,''), k=(n==null?drawTitle.n||0:drawTitle.n=n)+Inbox.heard; document.title=(k?'('+k+') ':'')+t; }
+function fillInbox(){
+  const box=$('#inboxBody'), was=fillInbox.seen||0; box.textContent=''; if(!Inbox.list.length) box.append(el('p','t-ui','밀린 알림이 없어요.'));
+  for(const x of Inbox.list){ const [name,go]=INBOX_KIND[x.k]||[], d=el('div','in-row'), m=el('div'); if(!name) continue;
+    const h=el('span','t-meta',name+' · '+ago(x.at)); if(x.at>was) h.append(el('b','new','NEW')); m.append(h); if(x.k==='q'||x.k==='help') m.append(el('p','',x.k==='q'?x.t:x.t+'님'));
+    d.append(m,smallBtn(go,()=>inboxGo(x))); box.append(d); }
+  const p=$('#inboxPc'), pc='Notification' in window&&matchMedia('(pointer:fine)').matches; p.hidden=!pc; if(!pc) return; p.textContent='';
+  if(Notification.permission==='granted') p.textContent='PC 알림창이 켜져 있어요. 다른 창에서 일하실 때 화면 구석에 떠요.';
+  else if(Notification.permission==='denied') p.textContent='PC 알림창이 막혀 있어요. 주소창 왼쪽 아이콘에서 알림을 허용해 주세요.';
+  else p.append('다른 창에서 일하실 때 화면 구석에도 띄울까요?',smallBtn('PC 알림창 켜기',()=>{ const f=()=>fillInbox(), q=Notification.requestPermission(f); if(q&&q.then) q.then(f,f); }));
+}
+function openInbox(){
+  fillInbox.seen=inboxSeen(); try{ localStorage.setItem('udfc.inseen',String(Inbox.list.reduce((m,x)=>Math.max(m,x.at),fillInbox.seen))); }catch(e){}
+  if(!$('#dlgInbox').open) $('#dlgInbox').showModal(); drawInbox();
+}
+async function inboxGo(x){
+  $('#dlgInbox').close(); if(x.k==='help'){ openMembers(); return; } if(x.k!=='q'){ openReports(); return; }
+  let q=DB.questions.find(q=>+q.id===+x.id); if(!q){ await reload(); q=DB.questions.find(q=>+q.id===+x.id); } if(q) answerQ(q); else toast('그 질문은 지워졌거나 이미 답했어요.');
+}
+/** 컴퓨터에서 다른 창을 보고 있을 때만 화면 구석에 띄운다. 폰에서는 안 띄운다 */
+function pcNote(x){
+  if(!('Notification' in window)||Notification.permission!=='granted'||!matchMedia('(pointer:fine)').matches||!document.hidden&&document.hasFocus()) return;
+  try{ const n=new Notification((INBOX_KIND[x.k]||['알림'])[0],{body:x.k==='q'?x.t:x.k==='help'?x.t+'님이 비번을 잊으셨대요.':'신고함을 확인해 주세요.',icon:'icon-192.png',tag:'udfc'+x.k+x.id}); n.onclick=()=>{ window.focus(); n.close(); openInbox(); }; }catch(e){}
+}
+
 function startOnline(){
   if(!Online.started){
     Online.started=true;
     let seen=false; try{ seen=localStorage.getItem('udfc.bath')==='1'; }catch(e){}
+    startOps();
     if(seen) showBath();      /* 지난번에 열려 있었으면 자리를 먼저 잡아 화면이 덜 밀린다 */
-    document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pollOnline(); else keepHeat(); bathRun(); });
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ Away.stop(); Inbox.heard=0; drawTitle(); pollOnline(); } else{ keepHeat(); Away.go(); } bathRun(); });
     window.addEventListener('pagehide',()=>{ keepHeat(); Api.leave(); });
     window.addEventListener('pageshow',e=>{ if(e.persisted) pollOnline(); });
     $('#bathRoom').addEventListener('click',tapBath);
@@ -3726,9 +3836,8 @@ function startOnline(){
     $('#dlgDay').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });
     $('#dlgBoard').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });   /* 바깥을 누르면 닫힌다 */
     darkMq.addEventListener('change',()=>{ if(Online.room){ bakeBath(); paintBath(true); } });
-    stillMq.addEventListener('change',()=>paintBath(true));
     if(window.IntersectionObserver) new IntersectionObserver(es=>{
-      Online.shown=es[es.length-1].isIntersecting; bathRun(); }).observe($('#bathStage'));
+      Online.shown=es[es.length-1].isIntersecting; drawInbox(); bathRun(); }).observe($('#bathStage'));
     if(window.ResizeObserver) new ResizeObserver(()=>drawNames()).observe($('#bathStage'));
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>drawNames());
   }
@@ -3744,12 +3853,13 @@ function syncOnline(){
 }
 async function pollOnline(){
   clearTimeout(Online.timer);
-  if(Online.off||document.hidden) return;   /* 돌아오면 visibilitychange 가 다시 부른다 */
+  if(Online.off||document.hidden&&!(Away.w&&meIsOwner())) return;   /* 돌아오면 visibilitychange 가 다시 부른다 */
   const n=++Online.seq, want=Online.want; let slow;
   try{
-    const res=await Promise.race([Api.online(want,Online.rev),
+    const res=await Promise.race([Api.online(want,Online.rev,document.hidden&&Online.canAway),
       new Promise((_,no)=>{ slow=setTimeout(()=>no(new Error('TIMEOUT')),10000); })]);
     if(n!==Online.seq) return;
+    const quiet=Date.now()-(Online.okAt||0)>15000; Online.okAt=Date.now();   /* 오래 안 보다가 돌아오면 그새 들어온 사람은 안 울린다 */
     if(Online.fails){ Online.fails=0; drawBathText(); }
     if(stillMq.matches&&Online.room) paintBath(true);   /* 움직임을 줄인 화면도 체온은 바뀐다 */
     if(Online.want===want) Online.want=null;
@@ -3757,10 +3867,11 @@ async function pollOnline(){
     Online.rev=res.rev;
     if(Board.today!==kstDay()){ const first=!Board.today; Board.today=kstDay(); if(!first){ paintSoon(); drawBoardNew(); if($('#dlgBoard').open) drawBoard(boardTab); } }   /* 자정이 지나면 기간을 다시 본다 */
     if(res.news!=null&&res.news!==Online.news){ const known=Online.news!=null; Online.news=res.news; if(known) pullNews(); else loadEvents(); }
-    if(res.online){ const first=!Online.rows; Online.rows=res.online;
+    if('inbox' in res) setInbox(res.inbox);
+    if(res.online){ const first=!Online.rows; Online.rows=res.online; Online.canAway=Online.rows.some(r=>'away' in r);
       if(res.now) for(const r of Online.rows) if(r.heat_at!=null) r.warmAt=bathNow()-Math.max(0,res.now-r.heat_at)/1000;
       Online.mod=Array.isArray(res.gone);   /* 서버에 신고와 채팅 관리가 있는지 */
-      Online.stir=Date.now(); hearBath(res.chats||[]); dropSays(res.gone||[]); setMute(res.muted); placeOnline(first); if($('#dlgChats').open) loadChats(); }
+      Online.stir=Date.now(); hearBath(res.chats||[]); dropSays(res.gone||[]); setMute(res.muted); placeOnline(first,quiet); if($('#dlgChats').open) loadChats(); }
   }catch(e){
     if(kbShow) Online.err=String(e&&e.message||e).slice(0,90)+' '+String(e&&e.stack||'').split('\n').slice(0,2).join(' ').slice(-70);
     if(n!==Online.seq) return;
@@ -3775,7 +3886,7 @@ async function pollOnline(){
   }finally{
     clearTimeout(slow);
     /* 방금 누가 움직이거나 말했으면 1초, 같이 있기만 하면 2초, 혼자거나 끊겼으면 느긋하게 */
-    if(n===Online.seq&&!Online.off){
+    if(n===Online.seq&&!Online.off&&!document.hidden){
       const others=Online.rows&&Online.rows.some(r=>r.nick_key!==myKey());
       Online.timer=setTimeout(pollOnline,!others||Online.fails?PING_SLOW:Date.now()-Online.stir<20000?PING_BUSY:PING_FAST);
     }
@@ -3795,17 +3906,20 @@ function bakeBath(){
 }
 
 /** 서버가 준 위치로 캐릭터를 보낸다. 새로 온 사람은 위에서 떨어지고, 옮긴 사람은 걸어간다. */
-function placeOnline(first){
+function placeOnline(first,quiet){
+  const left=Online.left||(Online.left=new Map());
   const mine=myKey(), t=bathNow(), next=new Map(), past=first?pastHeat():null, moved=new Map();
   for(const r of Online.rows){
     const to=Bath.settle(+r.a,+r.b), was=Online.chars.get(r.nick_key), h=hash32(r.nick_key);
     const c=was||{key:r.nick_key,seed:h%97/7,flip:!!(h&2),a:to[0],b:to[1],lift:0,to,type:bathShape(r.nick_key,r.is_owner)};
-    Object.assign(c,{name:r.nick,color:Bath.colorOf(r.color),owner:!!r.is_owner,me:r.nick_key===mine});
+    Object.assign(c,{name:r.nick,color:Bath.colorOf(r.color),owner:!!r.is_owner,me:r.nick_key===mine,away:!!r.away});
+    if(!was&&!first&&!quiet&&!c.me&&Date.now()-(left.get(c.key)||0)>BACK_MS) Snd.ring('in');   /* 5분 안에 다시 온 사람은 조용히 */
     if(!was){ ground(c,true); c.warmAt=t; if(past&&past.h[c.key]){ c.heat=+past.h[c.key]||0; c.warmAt=t-past.ago; } if(!first&&!stillMq.matches) c.go={t,len:DROP_S,drop:true,from:to}; }
     else if(Math.hypot(to[0]-c.to[0],to[1]-c.to[1])>.05){ if(r.follow) moved.set(r.nick_key,to); else{ moved.set(r.nick_key,null); walkTo(c,to); } }
     if(!moved.get(r.nick_key)) heatFrom(c,r);
     next.set(r.nick_key,c);
   }
+  for(const k of Online.chars.keys()) if(!next.has(k)) left.set(k,Date.now());
   Online.chars=next;
   /* 따라가는 사람은 맨 앞사람이 걷기 시작한 바로 그때 같이 떠나서, 앞사람이 간 길을 줄지어 간다 */
   for(const r of Online.rows) if(!r.follow){ const go=moved.has(r.nick_key); lineOf(r.nick_key).forEach((q,i)=>{ const to=moved.get(q.nick_key); if(to||go) trailTo(next.get(q.nick_key),next.get(r.nick_key),i+1,to||next.get(q.nick_key).to); }); }
@@ -3875,6 +3989,7 @@ function hearBath(chats){
     if(m.id<=Online.lastSay) continue; Online.lastSay=m.id;
     const r=Online.rows.find(q=>q.nick_key===m.nick_key); if(!r) continue;
     Online.says.set(m.nick_key,{id:m.id,body:m.body,until:Date.now()+Math.max(1500,SAY_MS-m.age)});
+    Snd.ring('say',m.nick_key===myKey()); if(document.hidden){ Inbox.heard++; drawTitle(); }
     const log=$('#bathLog'), low=log.scrollHeight-log.scrollTop-log.clientHeight<30, line=el('p'); line.dataset.id=m.id; line.append(el('b','',r.nick),m.body);
     log.append(line); while(log.childElementCount>30) log.firstChild.remove(); if(low) log.scrollTop=log.scrollHeight;   /* 위로 올려 보는 중이면 그대로 둔다 */
   }
@@ -3923,13 +4038,13 @@ function drawNames(){
   box.textContent='';
   const rank=c=>c.key===Online.front?3:c.me?2:c.owner?1:0;
   [...Online.chars.values()].sort((p,q)=>rank(q)-rank(p)||(q.a+q.b)-(p.a+p.b)).forEach(c=>{
-    const tw=g.measureText(c.name).width+(c.me?10:5), head=S*1.95*(c.owner?1.2:1)*((c.type==='b'?1:.74)-(c.kind==='w'?.2:0))+(c.go?c.lift*R.Hz*.6:0);
+    const label=c.name+(c.away?' zZ':''), tw=g.measureText(label).width+(c.me?10:5), head=S*1.95*(c.owner?1.2:1)*((c.type==='b'?1:.74)-(c.kind==='w'?.2:0))+(c.go?c.lift*R.Hz*.6:0);
     const x=Math.max(2,Math.min(w-tw-2,R.X(c.a,c.b)*k-tw/2)), y0=(R.Y(c.a,c.b,c.z)-head)*k-lh-1;
     for(const d of [0,.4,.8,1.2,1.6]){
       const y=y0-d*lh; if(y<1) break;
       if(done.some(p=>x<p[0]+p[2]+1&&x+tw+1>p[0]&&y<p[1]+lh&&y+lh>p[1])) continue;
       done.push([x,y,tw]);
-      const e=el('span',c.me?'me':c.owner?'own':'',c.name);
+      const e=el('span',c.me?'me':c.owner?'own':'',label);
       e.style.cssText=`font-size:${fs}px;line-height:${lh}px;transform:translate(${Math.round(x)}px,${Math.round(y)}px)`;
       box.append(e); break;
     }
@@ -4361,7 +4476,7 @@ function drawBoard(tab){
 }
 const BOARD_NAME={notice:'공지',cal:'일정',qna:'Q&A',rules:'이용 수칙'};
 const BOARD_DRAW={notice:b=>drawNoticeTab(b),cal:b=>drawCalTab(b),qna:b=>drawQnaTab(b),rules:b=>drawRulesTab(b)};
-const boardHasMore=k=>k==='qna'||(k==='notice'&&!!allNotices().length);
+const boardHasMore=k=>k==='qna'||(k==='notice'&&!!$('#noticeSlot').children.length);   /* 메인에 띄운 공지가 없으면 데려갈 칸이 없다 */
 /** 가로 보드. 일정, 공지, Q&A, 이용 수칙이 한눈에 보인다. 칸마다 따로 내려 보고, 이용 수칙은 옆으로 넘긴다. */
 function drawWide(box){
   const f=boardFresh(); for(const k in f) if(f[k]) boardDots[k]=true;     /* 여는 동안에는 새 소식 점을 남겨둔다 */
@@ -4376,7 +4491,7 @@ function drawWide(box){
 }
 /** 옆으로 넘기는 칸 : 화살표 단추와 마우스 휠로도 넘어간다. 다 보이면 단추를 숨긴다. */
 function sideways(head,pane){
-  const go=(t,name,d)=>{ const b=el('button','wb-btn wb-go',t); b.type='button'; b.setAttribute('aria-label',name); b.addEventListener('click',()=>pane.scrollBy({left:d*pane.clientWidth*.8,behavior:stillMq.matches?'auto':'smooth'})); return b; };
+  const go=(t,name,d)=>{ const b=el('button','wb-btn wb-go',t); b.type='button'; b.setAttribute('aria-label',name); b.addEventListener('click',()=>pane.scrollBy({left:d*pane.clientWidth*.8,behavior:calmMq.matches?'auto':'smooth'})); return b; };
   const back=go('‹','이전 수칙',-1), next=go('›','다음 수칙',1); head.append(back,next);
   const sync=()=>{ const max=pane.scrollWidth-pane.clientWidth; back.hidden=next.hidden=max<4; back.disabled=pane.scrollLeft<4; next.disabled=pane.scrollLeft>max-4; };
   pane.addEventListener('scroll',sync,{passive:true}); requestAnimationFrame(sync);
@@ -4404,7 +4519,7 @@ function linkButton(link){
   const a=el('a','wb-btn wb-link','자세히 보기'); let host=''; try{ host=new URL(link).hostname.replace(/^www\./,''); }catch(e){ return ''; }
   a.href=link; a.target='_blank'; a.rel='noopener noreferrer nofollow'; a.append(el('small','',host)); return a;
 }
-const pinBadge=()=>el('span','badge badge--pin','고정');
+const pinBadge=t=>el('span','badge badge--pin',t||'고정');
 const dots=t=>kstDay(t).replace(/-/g,'.');
 const dayText=d=>`${+d.slice(5,7)}/${+d.slice(8)} (${'일월화수목금토'[new Date(d+'T00:00:00Z').getUTCDay()]})`;
 function drawNoticeTab(box){
@@ -4561,7 +4676,7 @@ async function confirmSave(title,msg,yes,red){
 const cut=(t,n=40)=>{ const a=[...String(t).replace(/\s+/g,' ').trim()]; return a.length>n?a.slice(0,n).join('')+'…':a.join(''); };
 function mgButton(text,cls,fn){ const b=el('button','btn btn--sm'+(cls?' '+cls:''),text); b.type='button'; b.addEventListener('click',fn); return b; }
 function mgRow({pin,meta,title,body,btns}){
-  const d=el('div','mg-row'), m=el('p','t-meta'); if(pin) m.append(pinBadge()); m.append(el('span','',meta)); d.append(m);
+  const d=el('div','mg-row'), m=el('p','t-meta'); if(pin) m.append(pinBadge(pin==='main'?'메인':'')); m.append(el('span','',meta)); d.append(m);
   if(title) d.append(el('div','ttl',title)); if(body) d.append(el('div','cut',body));
   const row=el('div','mg-btns'); row.append(...btns); d.append(row); return d;
 }
@@ -4570,6 +4685,10 @@ async function hideNotice(e,on){
   try{ await Api.hideNotice(e.id,on); toast(on?'공지를 숨겼어요':'공지가 다시 보여요','good'); await loadEvents(); }catch(x){ toast(errMsg(x),'bad'); }
 }
 async function setPin(kind,id,on,name){
+  if(kind==='notice'){   /* 공지는 메인 맨 위와 게시판 첫 줄을 한꺼번에 고른다 */
+    if(!await confirmSave(on?'메인에 띄우기':'메인에서 내리기','"'+cut(name)+'"\n'+(on?'메인 맨 위에 띄울까요? 게시판에서도 맨 앞에 보여요.':'메인에서 내릴까요? 게시판에는 그대로 남아요.'),on?'네, 띄울게요':'네, 내릴게요')) return;
+    try{ await Api.pinPost(kind,id,on); toast(on?'메인에 띄웠어요':'메인에서 내렸어요','good'); await loadEvents(); }catch(x){ toast(errMsg(x),'bad'); } return;
+  }
   if(!await confirmSave(on?'맨 위에 고정하기':'고정 풀기','"'+cut(name)+'"\n'+(on?'맨 위에 고정할까요?':'고정을 풀까요?'),on?'네, 고정할게요':'네, 풀게요')) return;
   try{ await Api.pinPost(kind,id,on); toast(on?'맨 위에 고정했어요':'고정을 풀었어요','good'); await loadEvents(); }
   catch(x){ toast(errMsg(x),'bad'); }
@@ -4584,9 +4703,9 @@ function monthHead(ym,what,set){
 function mgPosts(box){
   const add=el('button','btn btn--primary','새로 올리기'); add.type='button'; add.addEventListener('click',()=>openBpost(null)); box.append(add);
   const can=Board.hidden!==null;
-  const row=e=>mgRow({pin:e.pin&&!e.hidden,title:e.title,body:e.body,
+  const row=e=>mgRow({pin:e.pin&&!e.hidden&&'main',title:e.title,body:e.body,
     meta:e.kind==='event'?spanText(e):(e.hidden?'숨김 · ':'')+dots(e.at0),
-    btns:[...(e.kind==='notice'&&!e.hidden?[mgButton(e.pin?'고정 풀기':'고정하기','',()=>setPin('notice',e.id,!e.pin,e.title))]:[]),
+    btns:[...(e.kind==='notice'&&!e.hidden?[mgButton(e.pin?'메인에서 내리기':'메인에 띄우기','',()=>setPin('notice',e.id,!e.pin,e.title))]:[]),
       mgButton('고치기','',()=>openBpost(e)),e.kind==='notice'&&can?mgButton(e.hidden?'다시 보이기':'숨기기','',()=>hideNotice(e,!e.hidden)):mgButton('지우기','',()=>dropBpost(e))]});
   box.append(el('h3','','공지사항')); if(!Board.notices.length) box.append(el('p','t-meta','아직 올린 공지가 없어요.')); Board.notices.forEach(n=>box.append(row(n)));
   if(can) Board.hidden.forEach(n=>box.append(row(n)));
@@ -4720,7 +4839,7 @@ async function saveBpost(ev){
   if(link===null){ err.textContent='링크 주소를 다시 봐주세요. https:// 로 시작하는 주소를 붙여넣으시면 돼요.'; $('#bpLink').focus(); return; }
   if(body.length>1000){ err.textContent=ERR.BOARD_LONG; $('#bpText').focus(); return; }
   const what=p.kind==='event'?'일정':'공지';
-  if(!await confirmSave(what+(p.id?' 고치기':' 올리기'),(day?spanText({day,end:end||day})+'\n':'')+title+(p.id?'\n고친 내용으로 저장할까요?':'\n이대로 올릴까요?'),p.id?'네, 저장할게요':'네, 올릴게요')) return;
+  if(!await confirmSave(what+(p.id?' 고치기':' 올리기'),(day?spanText({day,end:end||day})+'\n':'')+title+(p.kind==='notice'?'\n'+($('#bpPin').checked?'메인 맨 위와 게시판에 보여요.':'게시판에만 보여요.'):'')+(p.id?'\n고친 내용으로 저장할까요?':'\n이대로 올릴까요?'),p.id?'네, 저장할게요':'네, 올릴게요')) return;
   bpBusy=true; $('#bpSave').disabled=true;
   try{
     await Api.saveBpost(p.kind,p.id,title,body,day||null,p.kind==='notice'&&$('#bpPin').checked);
@@ -4733,7 +4852,7 @@ async function saveBpost(ev){
 function boardMore(k){
   $('#dlgBoard').close(); const top=k==='notice';
   const to=top?$('#noticeSlot'):$('#fanmeeting');
-  setTimeout(()=>to.scrollIntoView({behavior:stillMq.matches?'auto':'smooth',block:top?'center':'start'}),0);
+  setTimeout(()=>to.scrollIntoView({behavior:calmMq.matches?'auto':'smooth',block:top?'center':'start'}),0);
 }
 
 /* 내 캐릭터 창 */

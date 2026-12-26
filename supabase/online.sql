@@ -31,6 +31,8 @@ create index if not exists fc_bathers_seen on fc_bathers (seen_at);
 -- 체온. heat_at 때의 값이고, 그 뒤로 얼마나 변했는지는 지금 자리와 지난 시간으로 셈한다. 1 이면 새빨갛고 -1 이면 새파랗다.
 alter table fc_bathers add column if not exists heat double precision not null default 0;
 alter table fc_bathers add column if not exists heat_at timestamptz not null default now();
+-- 다른 창을 보는 중인가. 매니저님만 다른 창을 봐도 방에 남고, 눈 감은 모습으로 보인다
+alter table fc_bathers add column if not exists away boolean not null default false;
 alter table fc_bathers enable row level security;
 revoke all on fc_bathers from anon, authenticated;
 
@@ -497,7 +499,8 @@ create or replace view v_bathers as
   select m.nick, m.nick_key, fc_color_of(m) as color, fc_is_owner(m) as is_owner, p.a, p.b,
          round(p.heat::numeric, 3) as heat, (extract(epoch from p.heat_at) * 1000)::bigint as heat_at,
          1 as pace, fc_heat_secs() as secs,   -- pace 는 예전 페이지가 보던 것. 지금은 secs 를 본다
-         w.nick_key as follow, case when w.id is not null then rank() over (order by p.follow_at, m.id) end as follow_no
+         w.nick_key as follow, case when w.id is not null then rank() over (order by p.follow_at, m.id) end as follow_no,
+         p.away
   from fc_bathers p join fc_members m on m.id = p.member_id
   left join fc_bathers q on q.member_id = p.follow_id and q.seen_at > now() - interval '45 seconds'
   left join fc_members w on w.id = q.member_id and (w.banned_until is null or w.banned_until <= now())
@@ -535,16 +538,39 @@ begin
   update fc_bathers set follow_id = null where follow_id is not null and member_id = any (v.id || fc_line(v.id));
 end $$;
 
+-- 운영자 알림함. 새 질문은 매니저님과 범쨩에게, 비번 문의는 범쨩에게, 신고는 세 운영자 모두에게. 처리하면 저절로 빠진다
+create or replace function fc_inbox_of(v fc_members)
+returns json language sql stable security definer
+set search_path = public, extensions as $$
+  select case when v.is_admin and v.nick_key = any (array[fc_norm('매니저'), fc_norm('빵야씨'), fc_norm('범쨩')]) then (
+    select coalesce(json_agg(json_build_object('k', x.k, 'id', x.id, 'at', (extract(epoch from x.at) * 1000)::bigint, 't', x.t) order by x.at desc), '[]'::json)
+      from (select * from (
+        select 'q' as k, q.id, q.created_at as at, m.nick || ': ' || left(q.body, 80) as t
+          from fc_questions q join fc_members m on m.id = q.member_id
+         where q.answer is null and not q.hidden and v.nick_key <> fc_norm('빵야씨')
+        union all select 'help', h.id, h.created_at, h.nick from fc_help h where v.nick_key = fc_norm('범쨩')
+        union all select 'rep', p.id, p.created_at, '글' from fc_reports p
+        union all select 'chat', c.id, c.created_at, '채팅' from fc_chat_reports c) y
+       order by at desc limit 40) x) end
+$$;
+revoke all on function fc_inbox_of(fc_members) from anon, authenticated, public;
+-- 다른 창을 보는 운영자가 방에는 안 들어가고 알림만 받을 때
+create or replace function fc_inbox(p_token uuid)
+returns json language plpgsql security definer
+set search_path = public, extensions as $$
+begin return fc_inbox_of(fc_need_admin(p_token)); end $$;
+
 -- 방 한 번 들여다보기. 토큰이 없으면 구경만 하고, 있으면 출석을 겸한다.
 -- p_a, p_b 를 보내면 그 위치로 옮긴다. 안 보내면 있던 곳, 처음이면 탕이나 평상 근처.
 -- p_rev 가 지금 모습과 같으면 짧게 rev 만 돌려줘서 전송량을 아낀다.
+drop function if exists fc_bath(uuid,real,real,text);   -- 칸이 하나 늘어서 예전 것을 내린다
 create or replace function fc_bath(
-  p_token uuid default null, p_a real default null, p_b real default null, p_rev text default null)
+  p_token uuid default null, p_a real default null, p_b real default null, p_rev text default null, p_away boolean default false)
 returns json language plpgsql security definer
 set search_path = public, extensions as $$
 declare
   v fc_members; na numeric; nb numeric; k int;
-  people json; chats json; r text; news bigint; gone json; mu timestamptz; fresh boolean; ids bigint[];
+  people json; chats json; r text; news bigint; gone json; mu timestamptz; fresh boolean; ids bigint[]; aw boolean := false; box json;
 begin
   if p_token is not null then
     v := fc_auth(p_token);
@@ -553,23 +579,24 @@ begin
       na := round(least(greatest(p_a, 0.6), 12.9)::numeric, 2);
       nb := round(least(greatest(p_b, 0.5), 11.5)::numeric, 2);
     end if;
+    aw := coalesce(p_away, false) and fc_is_owner(v);
     fresh := not exists (select 1 from fc_bathers where member_id = v.id and seen_at > now() - interval '45 seconds');
     -- 줄이 걸린 일은 한 번에 하나씩. 여러 사람 자리를 같이 옮기기 때문이다
     if na is not null or fresh then perform pg_advisory_xact_lock(hashtext('fc_follow')); end if;
     k := 1 + floor(random() * 6)::int;
-    insert into fc_bathers as p (member_id, a, b)
+    insert into fc_bathers as p (member_id, a, b, away)
     values (v.id,
       coalesce(na, (array[3.4, 6.9, 6.8, 11.9, 8.9, 2.0])[k] + round((random() * 0.8 - 0.4)::numeric, 2)),
-      coalesce(nb, (array[7.0, 5.6, 1.2,  6.0, 8.2, 11.0])[k] + round((random() * 0.8 - 0.4)::numeric, 2)))
+      coalesce(nb, (array[7.0, 5.6, 1.2,  6.0, 8.2, 11.0])[k] + round((random() * 0.8 - 0.4)::numeric, 2)), aw)
     on conflict (member_id) do update
-       set a = coalesce(na, p.a), b = coalesce(nb, p.b), seen_at = now(),
+       set a = coalesce(na, p.a), b = coalesce(nb, p.b), seen_at = now(), away = aw,
            came_at = case when p.seen_at > now() - interval '45 seconds' then p.came_at else now() end,
            -- 자리를 옮길 때 그때까지의 체온을 적어둔다. 나갔다 오면 처음부터
            heat = case when p.seen_at <= now() - interval '45 seconds' then 0 when na is null then p.heat
                   else fc_warm(p.heat, fc_heat_rate(p.a, p.b), extract(epoch from now() - p.heat_at)::float8) end,
            heat_at = case when na is null and p.seen_at > now() - interval '45 seconds' then p.heat_at else now() end,
            follow_id = case when na is null and p.seen_at > now() - interval '45 seconds' then p.follow_id end   -- 다른 곳을 누르면 그만 따라간다
-     where na is not null or p.seen_at < now() - interval '10 seconds';   -- 가만히 있으면 10초에 한 번만 적는다
+     where na is not null or p.seen_at < now() - interval '10 seconds' or p.away <> aw;   -- 가만히 있으면 10초에 한 번만 적는다
     if fresh then update fc_bathers set follow_id = null where follow_id = v.id;   -- 나갔다 온 사람 뒤에는 줄이 안 남는다
     elsif na is not null then ids := fc_line(v.id); if cardinality(ids) > 0 then perform fc_gather(v.id, ids); end if; end if;
   end if;
@@ -584,16 +611,17 @@ begin
      where c.created_at > now() - interval '1 day' and (c.hidden_at is not null or m.banned_until > now())
      order by c.id desc limit 300) q;
   -- 신고로 채팅을 쉬는 중인지는 본인에게만 알려준다
+  box := fc_inbox_of(v);
   select until into mu from fc_mutes where member_id = v.id and until > now();
   select coalesce(json_agg(json_build_object('id', c.id, 'nick_key', m.nick_key, 'body', c.body,
            'age', round(extract(epoch from now() - c.created_at) * 1000)) order by c.id), '[]'::json),
-         md5(people::text || coalesce(news, 0) || '/' || coalesce(string_agg(c.id::text, ',' order by c.id), '') || gone::text || coalesce(mu::text, ''))
+         md5(people::text || coalesce(news, 0) || '/' || coalesce(string_agg(c.id::text, ',' order by c.id), '') || gone::text || coalesce(mu::text, '') || coalesce(box::text, ''))
     into chats, r
     from fc_chats c join fc_members m on m.id = c.member_id
    where c.created_at > now() - interval '8 seconds' and c.hidden_at is null
      and (m.banned_until is null or m.banned_until <= now());
   if r = p_rev then return json_build_object('rev', r); end if;
-  return json_build_object('rev', r, 'online', people, 'chats', chats, 'news', news, 'gone', gone,
+  return json_build_object('rev', r, 'online', people, 'chats', chats, 'news', news, 'gone', gone, 'inbox', box,
     'muted', ceil(extract(epoch from mu - now()) * 1000)::bigint,
     'now', (extract(epoch from now()) * 1000)::bigint);
 end $$;
@@ -657,7 +685,7 @@ grant execute on function fc_board_hide(uuid,bigint,boolean) to anon, authentica
 grant execute on function fc_board_hidden(uuid) to anon, authenticated;
 grant execute on function fc_board_pin(uuid,text,bigint,boolean) to anon, authenticated;
 grant execute on function fc_board_rules(uuid,text) to anon, authenticated;
-grant execute on function fc_bath(uuid,real,real,text) to anon, authenticated;
+grant execute on function fc_bath(uuid,real,real,text,boolean), fc_inbox(uuid) to anon, authenticated;
 grant execute on function fc_say(uuid,text) to anon, authenticated;
 grant execute on function fc_chat_report(uuid,text,text), fc_chat_log(uuid), fc_chat_hide(uuid,bigint,boolean), fc_chat_unmute(uuid,bigint),
   fc_chat_reported(uuid), fc_chat_report_done(uuid,bigint) to anon, authenticated;
