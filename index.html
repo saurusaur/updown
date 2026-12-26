@@ -2055,7 +2055,7 @@ let Api=null;
 
 const ApiSupabase={
   mode:'supabase', token:null,
-  async init(){ try{ this.token=localStorage.getItem('udfc.token')||null; }catch(e){} return 'supabase'; },
+  async init(){ try{ this.token=localStorage.getItem('udfc.token')||null; if(this.token) localStorage.setItem('udfc.been','1'); }catch(e){} return 'supabase'; },
   _save(p){
     this.token=p.token;
     try{ localStorage.setItem('udfc.token',p.token); localStorage.setItem('udfc.been','1'); }catch(e){}
