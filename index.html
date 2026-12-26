@@ -205,7 +205,7 @@ section{margin-block:var(--sec);}
 /* --- 7. 버튼 ----------------------------------------------------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);
-  min-height:38px;padding:0 var(--s4);
+  min-height:34px;padding:0 11px;
   font:500 var(--t-ui)/1 var(--font-body);
   background:var(--card);color:var(--ink);
   border:var(--bd);border-radius:var(--r-pill);box-shadow:var(--sh-sm);
@@ -220,7 +220,7 @@ section{margin-block:var(--sec);}
 .btn--danger{background:var(--red);color:#fff;}
 .btn--ghost{background:transparent;box-shadow:none;border-style:dashed;}
 .btn--ghost:hover{background:var(--bg-soft);box-shadow:none;transform:none;}
-.btn--sm{min-height:32px;padding:0 var(--s3);font-size:var(--t-meta);}
+.btn--sm{min-height:30px;padding:0 9px;font-size:var(--t-meta);}
 .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:var(--sh-sm);}
 .btn{border-radius:0;}
 
@@ -282,7 +282,7 @@ input:focus,textarea:focus{background:var(--bg-soft);outline:3px solid var(--blu
 
 /* --- 13. 공감 버튼 ----------------------------------------------- */
 .like{position:relative;display:inline-flex;align-items:center;gap:6px;
-  min-height:38px;padding:0 var(--s3);cursor:pointer;
+  min-height:34px;padding:0 9px;cursor:pointer;
   background:var(--card-2);border:var(--bd);border-radius:var(--r-pill);
   box-shadow:var(--sh-sm);clip-path:var(--clip);
   font:500 var(--t-ui)/1 var(--font-body);font-variant-numeric:tabular-nums;}
@@ -337,7 +337,7 @@ dialog::backdrop{
 /* --- 16. FAB / 토스트 -------------------------------------------- */
 .fab{position:fixed;right:var(--gutter);z-index:30;
   bottom:calc(var(--s3) + env(safe-area-inset-bottom,0px));
-  min-height:46px;padding:0 var(--s4);font-weight:700;
+  min-height:42px;padding:0 13px;font-weight:700;
   background:var(--yolk);color:#141414;border:var(--bd-thick);
   border-radius:var(--r-pill);box-shadow:var(--sh-lg);clip-path:var(--clip);cursor:pointer;}
 .fab{border-radius:0;}
@@ -353,7 +353,7 @@ dialog::backdrop{
 /* 신고 사유 칩 */
 .field-label{font:500 var(--t-ui)/1.4 var(--font-body);}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s2);}
-.chip{min-height:36px;padding:0 var(--s3);cursor:pointer;
+.chip{min-height:32px;padding:0 9px;cursor:pointer;
   background:var(--card-2);color:var(--ink);border:var(--bd);border-radius:var(--r-pill);
   clip-path:var(--clip);font:500 var(--t-ui)/1 var(--font-body);}
 [data-skin="pixel"] .chip{border-radius:0;}
@@ -411,7 +411,7 @@ dialog::backdrop{
 
 /* 팬미팅 탭 */
 .tabs{display:flex;gap:var(--s2);margin:var(--s3) 0;flex-wrap:wrap;}
-.tab{font:500 var(--t-meta)/1 var(--font-body);padding:8px 11px;border:var(--bd);
+.tab{font:500 var(--t-meta)/1 var(--font-body);padding:7px 9px;border:var(--bd);
   background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--card);font-weight:700;}
 .tab .n{opacity:.65;margin-left:5px;}
@@ -588,7 +588,7 @@ dialog[open] .wb{animation:boardpop .24s steps(4,end);}
 .wb-body{scrollbar-width:thin;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 8px;}
 .wb-foot{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:6px 12px 0;flex:none;}
 #boardPic{display:block;width:62px;height:52px;margin:-6px auto -10px 0;image-rendering:pixelated;flex:none;}
-.wb-btn{min-height:44px;padding:6px 14px;border:2px solid #0f1626;border-radius:8px;background:#fff;color:#0f1626;font-size:15px;line-height:1.2;font-weight:400;cursor:pointer;}
+.wb-btn{min-height:38px;padding:4px 11px;border:2px solid #0f1626;border-radius:8px;background:#fff;color:#0f1626;font-size:15px;line-height:1.2;font-weight:400;cursor:pointer;}
 .wb-btn[hidden]{display:none;}
 .wb button:focus-visible,.wb section:focus-visible,.wb-body:focus-visible{outline:3px solid #0f5fb0;outline-offset:-3px;}
 /* 코팅한 종이와 자석 두 개 */
@@ -744,12 +744,12 @@ dialog[open] .wb-note{animation:boardpop .2s steps(4,end);}
 .sheet .actions{margin-top:var(--s3);}
 .sheet-close{top:var(--s1);right:var(--s1);}
 /* 입력창 : 안쪽 여백을 줄이고, 긴 글 칸은 적는 만큼만 늘어난다 */
-input[type=text],input[type=password],input[type=url],input[type=search],input[type=date],textarea{padding:7px 10px;line-height:1.4;}
-input[type=search],input[type=date]{width:100%;min-height:40px;background:var(--card-2);color:var(--ink);border:var(--bd);font-family:var(--font-body);font-size:var(--t-body);}
-textarea{display:block;min-height:64px!important;max-height:46vh;max-height:46svh;field-sizing:content;}
-.mg-f textarea{min-height:40px!important;}
+input[type=text],input[type=password],input[type=url],input[type=search],input[type=date],textarea{padding:4px 8px;line-height:1.4;}
+input[type=search],input[type=date]{width:100%;min-height:36px;background:var(--card-2);color:var(--ink);border:var(--bd);font-family:var(--font-body);font-size:var(--t-body);}
+textarea{display:block;min-height:58px!important;max-height:46vh;max-height:46svh;field-sizing:content;}
+.mg-f textarea{min-height:36px!important;}
 .sheet .field{gap:3px;}
-.pin input{flex:0 1 42px;width:42px;min-width:0;height:46px;padding:0;}   /* 여덟 칸이 폰 폭을 넘으면 칸이 같이 줄어든다 */
+.pin input{flex:0 1 42px;width:42px;min-width:0;height:42px;padding:0;}   /* 여덟 칸이 폰 폭을 넘으면 칸이 같이 줄어든다 */
 @media(max-width:460px){.pin:has(> :nth-child(7)){gap:4px;}}
 
 /* 게시판 관리 창 */
@@ -762,7 +762,7 @@ dialog[open] .board-pop{animation:boardpop .24s steps(4,end);}
 .board-sign h2{margin:0;color:#fff;font:400 22px/1.2 var(--font-head);}
 .board-pop .sheet-close{top:var(--s2);right:var(--s1);}
 .board-pop .tabs{justify-content:center;gap:6px;margin:var(--s3) 0 var(--s2);}
-.board-pop .tab{font-weight:400!important;min-height:36px;padding:6px 10px;font-size:var(--t-ui);}
+.board-pop .tab{font-weight:400!important;min-height:32px;padding:4px 9px;font-size:var(--t-ui);}
 .board-pop .tab[aria-checked="true"]{background:var(--ink);color:var(--card);}
 .board-pop .actions{display:flex;justify-content:center;gap:var(--s2);margin-top:var(--s3);}
 .board-new{position:absolute;z-index:1;pointer-events:none;transform:translate(-50%,-70%);padding:2px 5px;background:#d42121;color:#fff;
@@ -773,7 +773,7 @@ input[type=date]{width:100%;}
   background:var(--bg);border:var(--bd);}
 .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s2);}
 .swatches + .hint{margin-top:var(--s2);}
-.swatch{height:44px;padding:0;border:var(--bd);cursor:pointer;background:var(--c);position:relative;}
+.swatch{height:38px;padding:0;border:var(--bd);cursor:pointer;background:var(--c);position:relative;}
 .swatch[aria-checked="true"]{outline:3px solid var(--ink);outline-offset:2px;}
 .swatch[aria-checked="true"]::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;inset:0;margin:auto;width:14px;height:14px;
   background:#fff;border:3px solid #0f1626;}
@@ -835,7 +835,7 @@ input[type=date]{width:100%;}
 .op-btn:focus-visible{outline:none;}.op-btn:focus-visible i{box-shadow:0 0 0 3px #0f5fb0;}
 .op-n{position:absolute;top:0;right:-1px;min-width:18px;height:18px;padding:3px 4px 0;background:#d42121;color:#fff;border:2px solid #fff;font:400 12px/1 'Do Hyeon',sans-serif;text-align:center;}.op-n[hidden]{display:none;}
 .op-menu{position:absolute;z-index:5;top:40px;right:6px;display:grid;background:#fff;border:2px solid #0f1626;line-height:1;}
-.op-menu button{min-height:40px;padding:2px 14px 0;border:0;border-top:1px solid #b9c2d0;background:#fff;color:#0f1626;font:400 15px/1 'Do Hyeon','Noto Sans KR',sans-serif;text-align:left;cursor:pointer;}
+.op-menu button{min-height:38px;padding:2px 11px 0;border:0;border-top:1px solid #b9c2d0;background:#fff;color:#0f1626;font:400 15px/1 'Do Hyeon','Noto Sans KR',sans-serif;text-align:left;cursor:pointer;}
 .op-menu button:first-child{border-top:0;}.op-menu button:focus-visible{outline:3px solid #0f5fb0;outline-offset:-3px;}
 .op-vol{display:flex;}.op-vol button{display:grid;justify-items:center;align-content:center;gap:4px;width:50px;height:52px;padding:0;border-top:0;border-left:1px solid #b9c2d0;}.op-vol button:first-child{border-left:0;}.op-vol button[aria-pressed="true"]{background:#ffc90e;}
 .bath-stage .bath-tip{right:44px;}.bath-stage.staff .bath-tip{display:none;}
@@ -843,6 +843,19 @@ input[type=date]{width:100%;}
 .bell-float{position:fixed;z-index:30;top:calc(6px + env(safe-area-inset-top,0px));right:8px;width:44px;height:44px;}.bell-float i{width:36px;height:36px;box-shadow:0 0 0 3px rgba(0,0,0,.25);}
 .in-row{display:flex;align-items:center;gap:var(--s2);padding-bottom:var(--s3);border-bottom:1px dashed var(--grey);}.in-row>div{flex:1 1 auto;min-width:0;}.in-row p{margin:0;overflow-wrap:anywhere;font:400 var(--t-body)/1.4 var(--font-body);}.in-row .btn{flex:none;}.in-row .new{display:inline-block;margin-left:6px;padding:2px 5px 0;background:#d42121;color:#fff;font:400 12px/1.2 'Do Hyeon',sans-serif;}
 .inbox-pc{margin-top:var(--s4);}.inbox-pc .btn{margin-left:var(--s2);}
+
+.nick-head{display:flex;align-items:center;gap:10px;margin-bottom:var(--s2);padding-right:32px;}
+.nick-head h2{margin:0;padding:0;white-space:nowrap;}
+.nick-tabs{display:flex;flex:none;border:2px solid var(--ink);}
+.nick-tabs button{position:relative;height:26px;padding:1px 8px 0;border:0;background:transparent;color:var(--ink-soft);font:400 14px/1 'Do Hyeon','Noto Sans KR',sans-serif;white-space:nowrap;cursor:pointer;}
+.nick-tabs button::after{content:'';position:absolute;top:-9px;right:0;bottom:-9px;left:0;}   /* 보이는 것보다 넓게 눌린다 */
+.nick-tabs button[aria-selected="true"]{background:var(--ink);color:#fff;}
+.nick-tabs button:focus-visible{outline:3px solid var(--blue-ink);outline-offset:2px;}
+.nick-row{display:flex;gap:6px;}.nick-row input{flex:1;min-width:0;}.nick-row .btn{flex:none;min-height:0;background:var(--ink);color:#fff;font-weight:400;}
+.nick-row .btn[disabled]{opacity:.6;}
+#dlgNick .hint:empty{display:none;}#dlgNick .hint.ok{color:var(--leaf-ink);}#dlgNick .hint.no{color:var(--red);}
+#nickOk[aria-disabled="true"]{background:#e3e7ec;color:#4e5f78;}
+@media(max-width:335px){.nick-head{gap:6px;padding-right:26px;}.nick-head h2{font-size:21px;}.nick-tabs button{padding-inline:5px;}}
 
 /* ?kb=1 일 때만 뜨는 키보드 숫자판 */
 .kb-note{position:fixed;left:4px;z-index:60;margin:0;padding:4px 6px;background:rgba(0,0,0,.6);color:#fff;font:10px/1.35 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none;}
@@ -1035,29 +1048,29 @@ input[type=date]{width:100%;}
 
 <dialog id="dlgNick"><form method="dialog" class="sheet">
   <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
-  <h2>이름표 달기</h2>
-  <p class="t-meta" id="nickChat" hidden>채팅하려면 이름표가 필요해요. 처음 보는 이름이면 새로 만들고, 쓰시던 이름이면 비번으로 들어와요.</p>
-  <p class="t-meta" id="nickLead">구경은 이름표 없이도 되지만, 공감이나 주접은 이름이 있어야 해요.<br>
-     처음 보는 이름이면 새로 만들고, 쓰시던 이름이면 비번으로 들어옵니다.</p>
+  <div class="nick-head"><h2>이름표 달기</h2>
+    <div class="nick-tabs" id="nickTabs" role="tablist" aria-label="로그인 또는 신규가입"><button type="button" role="tab" id="tabIn">로그인</button><button type="button" role="tab" id="tabUp">신규가입</button></div></div>
+  <p class="t-meta" id="nickChat" hidden>채팅하려면 이름표가 필요해요.</p>
+  <p class="t-meta" id="nickLead" hidden>공감이나 주접은 이름표가 있어야 해요.</p>
   <div class="body">
     <div class="field">
-      <label for="nickIn">뭐라고 불러드릴까요?</label>
-      <input id="nickIn" type="text" maxlength="12" autocomplete="off"
-             placeholder="온탕러버" enterkeyhint="next">
-      <span class="hint">2~12자 · 한글, 영문, 숫자와 . _ - 만 쓸 수 있어요</span>
+      <label for="nickIn">아이디</label>
+      <div class="nick-row"><input id="nickIn" type="text" maxlength="12" autocomplete="off" placeholder="온탕러버"><button class="btn" type="button" id="dupBtn">중복확인</button></div>
+      <span class="hint" id="nickHint">2~12자 · 한글, 영문, 숫자와 . _ - 만 쓸 수 있어요</span>
+      <span class="hint" id="nickSay" role="status"></span>
+      <button class="btn btn--sm" type="button" id="swapBtn" style="align-self:start;margin-top:2px" hidden></button>
     </div>
-    <div class="field">
+    <div class="field" id="nickRest">
       <label for="pinIn" id="pinLabel">비밀번호 네 자리</label>
       <input id="pinIn" type="password" inputmode="numeric" maxlength="4"
              autocomplete="off" placeholder="1234" enterkeyhint="done"
              style="letter-spacing:.5em;text-align:center;font-size:20px">
-      <span class="hint" id="pinHint">다른 기기에서 이 이름표로 들어올 때 씁니다. 복구가 안 되니 기억해두세요.</span>
-      <span class="hint" id="nickErr" style="color:var(--red)"></span>
-      <button class="btn btn--sm btn--ghost" type="button" id="forgotBtn"
-              style="margin-top:var(--s2);align-self:start">비번 까먹었어요</button>
+      <span class="hint" id="pinHint"></span>
     </div>
+    <span class="hint t-meta no" id="nickErr" role="alert"></span>
+    <button class="btn btn--sm btn--ghost" type="button" id="forgotBtn" style="align-self:start">비번 까먹었어요</button>
   </div>
-  <div class="field" id="nickBath" style="margin-top:var(--s4)" hidden>
+  <div class="field" id="nickBath" style="margin-top:var(--s3)" hidden>
     <span class="field-label" id="nickColorL">최애 컬러</span>
     <div class="swatches" id="nickColors" role="radiogroup" aria-labelledby="nickColorL"></div>
     <span class="hint" id="nickColorNote"></span>
@@ -1818,8 +1831,8 @@ function checkNick(raw){
   const t=String(raw).normalize('NFC').trim();
   if(t.length<LIM.NICK_MIN) return{err:'두 글자는 넘겨주세요'};
   if(t.length>LIM.NICK_MAX) return{err:'열두 글자가 한계예요. 줄여주실 수 있죠?'};
-  if(!/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9._-]+$/.test(t)) return{err:'한글, 영문, 숫자랑 . _ - 만 쓸 수 있어요.'};
   if(isAdminNick(t)) return{admin:true,nick:isOwnerNick(t)?ownerNick():ADMIN_NICKS.find(a=>nickKey(a)===nickKey(t))};
+  if(!/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9._-]+$/.test(t)) return{err:'한글, 영문, 숫자랑 . _ - 만 쓸 수 있어요.'};
   const bare=nickKey(t).replace(/[._-]/g,'');
   if(bare.includes('매니저')) return{err:ERR.NICK_MANAGER};
   if(bare==='강다운') return{err:ERR.NICK_BANNED};
@@ -2045,7 +2058,7 @@ const ApiSupabase={
   async init(){ try{ this.token=localStorage.getItem('udfc.token')||null; }catch(e){} return 'supabase'; },
   _save(p){
     this.token=p.token;
-    try{ localStorage.setItem('udfc.token',p.token); }catch(e){}
+    try{ localStorage.setItem('udfc.token',p.token); localStorage.setItem('udfc.been','1'); }catch(e){}
     Me.nick=p.nick;
     Me.row={id:p.nickKey,nick:p.nick,nickKey:p.nickKey,joinedDay:kstDay(Date.parse(p.joinedAt)),
             greetedAt:p.greetedAt?Date.parse(p.greetedAt):null,isAdmin:!!p.isAdmin,
@@ -2553,6 +2566,7 @@ function pinBox(n,{title,desc,warn,okLabel}){
         if(inp.value&&i<n-1) ins[i+1].focus();
       });
       inp.addEventListener('keydown',e=>{
+        if(e.key==='Enter'){ e.preventDefault(); $('#pinOk').click(); return; }
         if(e.key==='Backspace'&&!inp.value&&i>0){ins[i-1].focus();ins[i-1].value='';e.preventDefault();}
       });
       inp.addEventListener('paste',e=>{
@@ -2897,43 +2911,83 @@ async function needFull(gateMsg,chat){
 async function reload(){ if(Api.mode==='supabase'){ try{ await Api.refresh(); renderAll(); }catch(e){} } }
 
 /* --- 이름표 달기 ------------------------------------------------- */
-const PIN_HINT=$('#pinHint').textContent;
-function eightHint(){
-  const raw=$('#nickIn').value.replace(/\s+/g,''), v=raw?checkNick($('#nickIn').value):{}, eight=!!v.admin&&v.nick!=='범쨩';
-  $('#pinIn').hidden=eight; for(const id of ['#pinLabel','#pinHint']) $(id).classList.toggle('eight',eight||raw==='빵야');
+/* 한 창을 둘로 나눠 쓴다. tab 은 in(로그인) 이나 up(신규가입),
+   chk 는 아이디 칸 아래에 띄울 말이다. 신규가입은 chk 가 ok 여야 나머지 칸이 열린다. */
+let Nick={tab:'in',chk:'',chat:false};
+const NICK_SAY={ok:'쓸 수 있는 아이디예요.',taken:'이미 있는 아이디예요. 본인이시면 로그인으로 들어와주세요.',
+  staff:'운영자 아이디라 쓸 수 없어요. 다른 걸로 부탁드려요!',again:'아이디가 바뀌었어요. 중복확인을 다시 눌러주세요.',need:'중복확인을 먼저 눌러주세요.',
+  none:'없는 아이디예요. 오타가 없는지 봐주시고, 처음 오셨으면 신규가입으로 만들어주세요.'};
+/** 이 기기에서 들어온 적이 있으면 로그인을, 처음이면 신규가입을 먼저 연다. */
+const beenHere=()=>{ try{ return !!localStorage.getItem('udfc.been'); }catch(e){ return false; } };
+function drawNick(){
+  const up=Nick.tab==='up', open=!up||Nick.chk==='ok', raw=$('#nickIn').value.replace(/\s+/g,''), v=raw?checkNick($('#nickIn').value):{}, eight=!up&&!!v.admin, pin=$('#pinIn'), len=eight?8:4;
+  $('#tabIn').setAttribute('aria-selected',!up); $('#tabUp').setAttribute('aria-selected',up);
+  $('#nickChat').hidden=!Nick.chat; $('#nickLead').hidden=Nick.chat||!up;
+  $('#dupBtn').hidden=!up; $('#nickHint').hidden=!up||!!Nick.chk; $('#nickIn').enterKeyHint=up?'search':'next';
+  const say=$('#nickSay'); say.textContent=NICK_SAY[Nick.chk]||Nick.chk; say.className='hint '+(Nick.chk==='ok'?'ok':'no');
+  const sw=$('#swapBtn'); sw.hidden=!(up?Nick.chk==='taken':Nick.chk==='none'); sw.textContent=up?'이 아이디로 로그인':'이 아이디로 신규가입';
+  $('#nickRest').hidden=!open; $('#nickBath').hidden=!up||!open||!firstColor; $('#forgotBtn').hidden=up||!canReset();
+  /* 관리자 이름이면 비번 칸이 8자리가 된다. 바뀔 때마다 적은 숫자는 비워서 한쪽 비번이 다른 쪽으로 안 간다 */
+  if(pin.maxLength!==len){ pin.maxLength=len; pin.value=''; pin.placeholder=eight?'12345678':'1234'; $('#nickErr').textContent=''; }
+  for(const id of ['#pinLabel','#pinHint']) $(id).classList.toggle('eight',eight||!up&&raw==='빵야');
   $('#pinLabel').textContent=eight?'비밀번호 8자리':'비밀번호 네 자리';
-  $('#pinHint').textContent=eight?v.nick+'님 비밀번호는 8자리예요. 들어가기를 누르시면 8자리를 넣는 창이 떠요.'
-    :raw==='빵야'?'운영자 빵야씨시면 이름을 빵야씨로 적어주세요. 비밀번호는 8자리예요.':PIN_HINT;
+  $('#pinHint').textContent=eight?v.nick+'님은 비밀번호 8자리로 들어와요.':up?'로그인할 때 써요. 복구가 안 되니 기억해두세요.'
+    :raw==='빵야'?'운영자 빵야씨시면 이름을 빵야씨로 적어주세요. 비밀번호는 8자리예요.':'';
+  $('#nickOk').textContent=up?'가입하기':'들어가기'; $('#nickOk').setAttribute('aria-disabled',!open);
+}
+function nickTab(tab){
+  if(Nick.tab===tab) return;
+  Nick.tab=tab; Nick.chk=''; $('#pinIn').value=''; $('#nickErr').textContent=''; drawNick();
+}
+/** 아이디 중복확인. 목록을 새로 받아 와서 본다. 차단 중인 사람은 목록에 없어서, 그 이름은 가입할 때 서버가 막는다. */
+async function dupCheck(){
+  const inp=$('#nickIn'), b=$('#dupBtn'), was=inp.value, v=checkNick(was); if(b.disabled) return;
+  $('#nickErr').textContent='';
+  if(v.admin) Nick.chk='staff'; else if(v.err) Nick.chk=v.err;
+  else{
+    b.disabled=true;
+    try{ await Api.refresh(); }catch(e){ b.disabled=false; Nick.chk=errMsg(e); return drawNick(); }
+    b.disabled=false; if(Nick.tab!=='up') return;
+    Nick.chk=inp.value!==was?'again':DB.members.some(m=>m.nickKey===nickKey(v.nick))?'taken':'ok';
+  }
+  drawNick(); if(Nick.chk==='ok') $('#pinIn').focus();
 }
 function openNick(chat){
-  chat=chat===true; $('#nickChat').hidden=!chat; $('#nickLead').hidden=chat;
   return new Promise(res=>{
     const d=$('#dlgNick'), inp=$('#nickIn'), pin=$('#pinIn'), err=$('#nickErr');
-    inp.value=''; pin.value=''; err.textContent=''; drawFirstColor(); d.returnValue=''; inp.oninput=eightHint; eightHint();
-    const forgot=$('#forgotBtn');
-    forgot.hidden=!canReset();
-    forgot.onclick=()=>{ const n=inp.value; d.close('cancel'); askHelp(n); };
-    const again=m=>{ err.textContent=m; toast(m,'bad'); setTimeout(()=>d.showModal(),0); };
+    Nick={tab:beenHere()?'in':'up',chk:'',chat:chat===true};
+    inp.value=''; pin.value=''; err.textContent=''; drawFirstColor(); d.returnValue=''; drawNick();
+    inp.oninput=()=>{ if(Nick.chk) Nick.chk=Nick.tab==='up'&&(Nick.chk==='ok'||Nick.chk==='again')?'again':''; drawNick(); };
+    $('#tabIn').onclick=()=>nickTab('in'); $('#tabUp').onclick=()=>nickTab('up'); $('#dupBtn').onclick=dupCheck;
+    $('#swapBtn').onclick=()=>{ const up=Nick.tab==='in'; nickTab(up?'up':'in'); if(up) dupCheck(); else pin.focus(); };
+    $('#forgotBtn').onclick=()=>{ const n=inp.value; d.close('cancel'); askHelp(n); };
+    /* 엔터(폰 자판의 완료)는 창의 첫 단추인 닫기를 누르게 되어 있어서 여기서 받는다 */
+    d.onkeydown=e=>{ if(e.key!=='Enter'||e.isComposing||e.keyCode===229||(e.target!==inp&&e.target!==pin)) return; e.preventDefault();
+      if(Nick.tab==='up'&&Nick.chk!=='ok') dupCheck(); else if(e.target===inp) pin.focus(); else $('#nickOk').click(); };
+    const back=()=>{ drawNick(); setTimeout(()=>{ d.showModal(); if(!$('#nickRest').hidden) pin.focus(); },0); };
+    const again=m=>{ err.textContent=m; toast(m,'bad'); back(); };
     d.onclose=async()=>{
       if(d.returnValue!=='ok') return res(false);
-      const v=checkNick(inp.value);
-      if(v.err) return again(v.err);
-      if(v.admin){ return res(await adminGate(v.nick)); }
-      const p=pin.value.trim();
-      if(!/^\d{4}$/.test(p)) return again('비밀번호는 숫자 네 자리로 해주세요.');
-      try{
-        await Api.join(v.nick,p); await paintFirst();
-        toast('입덕을 환영합니다. 오늘부터 01일째!','good');
-      }catch(ex){
-        if(String(ex.message)!=='NICK_TAKEN') return again(errMsg(ex));
-        /* 쓰던 이름이면 같은 비번으로 들어가 본다 */
-        try{ const me=await Api.login(v.nick,p);
-             toast(me.nick+'님, 다시 오셨네요! '+daysSince(me.joinedDay)+'일째입니다.'); }
-        catch(e2){
-          if(String(e2.message)==='NEED_RESET') return res(await openReset(v.nick,4));
-          return again(String(e2.message)==='BAD_PIN'
-            ? '그 이름은 이미 있어요. 본인이시면 비번을 다시 확인해주세요.'
-            : errMsg(e2));
+      const up=Nick.tab==='up', v=checkNick(inp.value), p=pin.value.trim(); err.textContent='';
+      if(up){
+        if(Nick.chk!=='ok'){ Nick.chk=Nick.chk||'need'; return back(); }
+        if(!/^\d{4}$/.test(p)) return again('비밀번호는 숫자 네 자리로 해주세요.');
+        try{ await Api.join(v.nick,p); await paintFirst(); toast('입덕을 환영합니다. 오늘부터 01일째!','good'); }
+        catch(ex){ if(String(ex.message)!=='NICK_TAKEN') return again(errMsg(ex)); Nick.chk='taken'; return back(); }
+      }else{
+        if(v.err){ Nick.chk=v.err; return back(); }
+        if(v.admin){   /* 비워 두고 누르면 여덟 칸 창이 뜬다 */
+          if(p&&!/^\d{8}$/.test(p)) return again('비밀번호는 숫자 여덟 자리로 해주세요.');
+          pin.value=''; const ok=await adminGate(v.nick,p); return typeof ok==='string'?again(ok):res(ok);
+        }
+        if(!/^\d{4}$/.test(p)) return again('비밀번호는 숫자 네 자리로 해주세요.');
+        try{ const me=await Api.login(v.nick,p); toast(me.nick+'님, 다시 오셨네요! '+daysSince(me.joinedDay)+'일째입니다.'); }
+        catch(ex){
+          const m=String(ex.message);
+          if(m==='NEED_RESET') return res(await openReset(v.nick,4));
+          if(m==='NO_MEMBER'){ Nick.chk='none'; return back(); }
+          if(m==='BAD_PIN') pin.value='';
+          return again(m==='BAD_PIN'?'비번이 달라요. 다시 넣어주세요.':errMsg(ex));
         }
       }
       await reload(); renderAll(); checkWarnings(); res(true);
@@ -2943,7 +2997,7 @@ function openNick(chat){
 }
 /** 운영자 이름은 예약어다. 처음이면 8자리를 정하고, 그 다음부터는 그 번호로 들어온다.
     비번을 코드에 두지 않는 이유 — 소스를 열면 누구나 보이니까. */
-async function adminGate(nick){
+async function adminGate(nick,given){   /* given 은 이름표 창에서 바로 적은 8자리. 틀리면 그 창에 띄울 말을 돌려준다 */
   const lk=lockGet('admin');
   if(lk.until>Date.now()){ toast('3번 틀렸어요. 10분 뒤에 다시 오세요. 그동안 냉탕이라도 다녀오시고요.','bad'); return false; }
   const exists=DB.members.some(m=>m.isAdmin&&nickKey(m.nick)===nickKey(nick));
@@ -2959,7 +3013,8 @@ async function adminGate(nick){
     toast(nick+' 등록 완료. 출근하셨습니다.','good'); await reload(); renderAll(); return true;
   }
   for(;;){
-    const a=await pinBox(8,{title:nick+' 확인',desc:nick+' 비밀번호 8자리를 넣어주세요.'});
+    const quick=given; given='';
+    const a=quick||await pinBox(8,{title:nick+' 확인',desc:nick+' 비밀번호 8자리를 넣어주세요.'});
     if(!a) return false;
     try{
       await Api.adminLogin(nick,a);
@@ -2970,7 +3025,8 @@ async function adminGate(nick){
       if(String(e.message)!=='BAD_PIN'){ toast(errMsg(e),'bad'); return false; }
       const l=lockHit('admin',TRIES,ADMIN_LOCK);
       if(l.until>Date.now()){ toast('3번 틀렸어요. 10분 뒤에 다시 오세요. 그동안 냉탕이라도 다녀오시고요.','bad'); return false; }
-      toast(nick+' 아니신 것 같은데요. 남은 시도 '+(TRIES-l.tries)+'번.','bad');
+      const say=nick+' 아니신 것 같은데요. 남은 시도 '+(TRIES-l.tries)+'번.'; if(quick) return say;
+      toast(say,'bad');
     }
   }
 }
@@ -4873,8 +4929,8 @@ const colorName=v=>(Bath.COLORS.find(c=>c[0]===v)||['',''])[1];
 /** 처음 이름표를 달 때 고르는 최애 컬러. 방이 켜져 있을 때만 보인다. */
 let firstColor=null;
 function drawFirstColor(){
-  $('#nickBath').hidden=!Online.room; if(!Online.room) { firstColor=null; return; }
-  const say=()=>{ $('#nickColorNote').textContent=colorName(firstColor)+' · 처음 만드는 이름표에 칠해져요. 나중에 내 캐릭터에서 바꿀 수 있어요.'; };
+  if(!Online.room) { firstColor=null; return; }
+  const say=()=>{ $('#nickColorNote').textContent=colorName(firstColor)+' · 나중에 내 캐릭터에서 바꿀 수 있어요.'; };
   firstColor=Bath.COLORS[Math.floor(Math.random()*Bath.COLORS.length)][0];
   colorBoxes($('#nickColors'),Bath.COLORS,firstColor,v=>{ firstColor=v; say(); }); say();
 }
