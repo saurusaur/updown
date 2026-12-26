@@ -752,6 +752,12 @@ textarea{display:block;min-height:58px!important;max-height:46vh;max-height:46sv
 .pin input{flex:0 1 42px;width:42px;min-width:0;height:42px;padding:0;}   /* 여덟 칸이 폰 폭을 넘으면 칸이 같이 줄어든다 */
 @media(max-width:460px){.pin:has(> :nth-child(7)){gap:4px;}}
 
+/* 코드 보내는 메일 */
+input[type=email]{width:100%;padding:4px 8px;background:var(--card-2);color:var(--ink);border:var(--bd);font:400 var(--t-body)/1.4 var(--font-body);}
+.link-steps{margin:0;padding:7px 9px 7px 27px;background:#f4f6f3;font:400 var(--t-ui)/1.5 var(--font-body);}.link-steps li+li{margin-top:5px;}
+.snd-state{padding:7px 9px;border:2px solid #0f1626;background:#f4f6f3;overflow-wrap:anywhere;}.snd-state b{display:block;font:400 var(--t-ui)/1.4 var(--font-body);}.snd-state.on b{color:#1e7a38;}.snd-state.off b{color:#c81e1e;}
+.snd-acts{display:flex;flex-wrap:wrap;gap:var(--s2);}
+
 /* 게시판 관리 창 */
 .board-pop{--font-head:'Do Hyeon','Noto Sans KR',sans-serif;--font-body:'Do Hyeon','Noto Sans KR',sans-serif;font-family:var(--font-body);
   position:fixed;top:0;right:0;bottom:0;left:0;inset:0;margin:auto;width:min(94vw,480px);height:fit-content;max-height:88vh;max-height:88svh;overflow:auto;
@@ -933,6 +939,7 @@ input[type=date]{width:100%;}
           <button type="button" id="manageBtn" hidden>게시판 관리</button>
           <button type="button" id="reportBtn">신고함 열기</button>
           <button type="button" id="memberBtn">회원 관리</button>
+          <button type="button" id="senderBtn" hidden>코드 보내는 메일</button>
         </div>
       </span>
     </div>
@@ -1230,6 +1237,34 @@ input[type=date]{width:100%;}
   <div class="actions">
     <button class="btn" value="cancel" type="submit">취소</button>
     <button class="btn btn--primary" value="ok" type="submit" id="pinOk">확인</button>
+  </div>
+</form></dialog>
+
+<!-- 코드 보내는 메일. 연결은 매니저님만, 상태 보기와 끊기는 범쨩도. 되는지는 서버가 한 번 더 본다 -->
+<dialog id="dlgSender"><div class="sheet">
+  <button class="sheet-close" type="button" data-close aria-label="닫기">&times;</button>
+  <h2>코드 보내는 메일</h2>
+  <div class="body" id="senderBody"></div>
+</div></dialog>
+
+<dialog id="dlgLink"><form method="dialog" class="sheet">
+  <button class="sheet-close" value="cancel" aria-label="닫기">&times;</button>
+  <h2>Gmail 연결하기</h2>
+  <p class="t-meta">이 메일함을 볼 수 있는 사람은 회원들의 비번 찾기 코드도 볼 수 있어요.</p>
+  <div class="body">
+    <ol class="link-steps">
+      <li>보낼 Gmail로 로그인하고 <a href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer">Google 계정 보안</a>에서 2단계 인증을 켜요.</li>
+      <li><a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">앱 비밀번호</a>에서 이름을 적고 만들면 열여섯 자가 나와요. 한 번만 보이니 바로 아래에 붙여넣어요.</li>
+    </ol>
+    <div class="field"><label for="lkAddr">보낼 Gmail 주소</label><input id="lkAddr" type="email" maxlength="254" autocomplete="off" inputmode="email" placeholder="주소@gmail.com"></div>
+    <div class="field"><label for="lkPass">앱 비밀번호 열여섯 자</label><input id="lkPass" type="password" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <span class="hint">평소 쓰는 Google 비밀번호가 아니에요. 저장하고 나면 아무도 다시 볼 수 없어요.</span></div>
+    <div class="field"><label for="lkPin">지금 비번 여덟 자리</label><input id="lkPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="letter-spacing:.4em;text-align:center"></div>
+    <span class="hint t-meta" id="lkErr" role="alert" style="color:var(--red)"></span>
+  </div>
+  <div class="actions">
+    <button class="btn" value="cancel" type="submit">취소</button>
+    <button class="btn btn--primary" value="ok" type="submit">시험 메일 보내고 연결</button>
   </div>
 </form></dialog>
 
@@ -1995,6 +2030,13 @@ const ERR={
   BAD_CODE:'리셋 코드가 맞지 않아요. 범쨩에게 다시 확인해주세요.',
   NO_RESET:'초기화된 이름표가 아니에요. 그냥 비번으로 들어오시면 됩니다.',
   NOT_RESETTER:'비번 리셋은 범쨩만 할 수 있어요.',
+  TOO_MANY:'비번이 여러 번 틀렸어요. 15분 뒤에 다시 해주세요.',
+  WAIT:'방금 보내드렸거나 오늘 보낼 수 있는 만큼 보냈어요. 1분 뒤에 다시 해보시고, 안 되면 내일 해주세요.',
+  APP_PASS:'Gmail 주소와 앱 비밀번호 열여섯 자를 다시 봐주세요. 평소 비밀번호가 아니라 Google이 만들어준 거예요.',
+  MAIL_AUTH:'Gmail이 받아주지 않았어요. 주소와 앱 비밀번호가 맞는지, 2단계 인증이 켜져 있는지 봐주세요.',
+  NO_SENDER:'코드 보내는 메일이 아직 연결되지 않았어요.',
+  NOT_OWNER:'메일 연결은 매니저님만 할 수 있어요.',
+  MAIL_FAIL:'지금은 메일을 못 보냈어요. 잠시 뒤에 다시 해주세요.',
   OWNER_COLOR:'노랑은 매니저님만 쓰는 색이라 바꿀 수 없어요.',
   BAD_COLOR:'그 색은 고를 수 없어요. 다른 색으로 해주세요.',
   BAD_EVENT:'날짜와 내용을 모두 적어주세요. 내용은 마흔 자까지예요.',
@@ -2123,6 +2165,13 @@ const ApiSupabase={
   resetPin:async (nick,code,pin)=>Api._save(await SB.rpc('fc_reset_pin',
     {p_nick:nick,p_code:code,p_new:pin})),
   adminResetPin(id){ return SB.rpc('fc_admin_reset_pin',{p_token:this.token,p_member_id:id}); },
+  /* 코드 보내는 메일. 틀린 횟수를 서버가 세야 해서 틀려도 오류가 아니라 {ok:false} 로 답한다 */
+  async _ok(x){ x=await x; if(!x||!x.ok) throw new Error(x&&x.error||'BAD_CODE'); return x; },
+  mailReady(){ return SB.rpc('fc_mail_ready').then(x=>x===true); },
+  senderState(){ return SB.rpc('fc_sender_state',{p_token:this.token}); },
+  senderOff(pin){ return this._ok(SB.rpc('fc_sender_off',{p_token:this.token,p_pin:pin})); },
+  senderLink(x){ return this._ok(SB.call('/functions/v1/mail',{method:'POST',body:JSON.stringify(Object.assign({a:'link',token:this.token},x))})); },
+  senderTest(){ return this._ok(SB.call('/functions/v1/mail',{method:'POST',body:JSON.stringify({a:'test',token:this.token})})); },
   listHelp(){ return SB.rpc('fc_admin_help',{p_token:this.token}); },
   clearHelp(id){ return SB.rpc('fc_admin_help_clear',{p_token:this.token,p_id:id}); },
   myWarnings(){ return SB.rpc('fc_my_warnings',{p_token:this.token}); },
@@ -2860,6 +2909,7 @@ function renderStats(){
 function renderMe(){
   $('#meBtn').textContent = Me.row ? '로그아웃' : '이름표 달기';
   $('#adminCard').hidden=!Me.can('moderate');
+  $('#senderBtn').hidden=!canReset()||!canKeep(); $('#senderBtn').textContent='코드 보내는 메일'+(mailOn?'':' (연결 안 됨)'); if(mailOn===null&&!$('#senderBtn').hidden) loadReady();
   $('#manageBtn').hidden=!canKeep(); $('#noticeBtn').hidden=canKeep();
   renderMyStats(); syncOnline();
 }
@@ -3074,6 +3124,46 @@ async function askHelp(nick){
   try{ await Api.helpPin(v.nick,memo);
        toast('범쨩에게 전했습니다. 초기화되면 리셋 코드를 알려드려요.','good'); }
   catch(e){ toast(errMsg(e),'bad'); }
+}
+
+/* --- 코드 보내는 메일 : 매니저님이 연결하고, 바뀌면 범쨩이 안다 --- */
+const mailLike=t=>t.length<=254&&/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>".]+$/.test(t);
+/** 코드 보내는 메일이 연결돼 있나. 아직 이 기능이 없는 서버면 없는 걸로 본다. null 은 아직 안 물어본 것. */
+let mailOn=null;
+async function loadReady(){ mailOn=false; if(canReset()) try{ mailOn=await Api.mailReady(); }catch(e){} renderMe(); return mailOn; }
+/** 메일 함수가 없거나 안 닿을 때는 알아들을 말로 */
+const mailErr=e=>ERR[e.message]||'메일 서버에 닿지 못했어요. 조금 뒤에 다시 해보시고, 계속 안 되면 범쨩에게 알려주세요.';
+async function openSender(){
+  const box=$('#senderBody'); box.textContent='불러오는 중…'; if(!$('#dlgSender').open) $('#dlgSender').showModal();
+  let s; try{ s=await Api.senderState(); }catch(e){ box.textContent=e.status===404?'아직 준비 중이에요. 조금 뒤에 다시 열어주세요.':errMsg(e); return; }
+  loadReady(); box.textContent='';
+  const own=meIsOwner(), day=t=>{ const d=new Date(Date.parse(t)+KST); return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일'; };
+  const st=el('div','snd-state '+(s.addr&&!s.broken?'on':'off')); st.append(el('b','',!s.addr?'연결 안 됨':s.broken?'연결이 끊겼어요':'연결됨'),el('span','',s.addr?s.addr+' · '+day(s.since)+'부터':'지금은 비번 찾기 코드를 메일로 못 보내요.'));
+  box.append(st,el('p','t-meta',s.broken?'Google 비밀번호를 바꾸면 앱 비밀번호도 없어져요. 새로 만들어서 다시 연결해주세요.':own?'준비 중인 비번 찾기가 열리면, 여섯 자리 코드가 이 Gmail에서 나가요.':'연결은 매니저님만 하실 수 있어요. 연결이 바뀌면 종으로 알려드려요.'));
+  const acts=el('div','snd-acts'), btn=(t,f,k)=>{ const b=el('button','btn '+(k||''),t); b.type='button'; b.addEventListener('click',()=>f(b)); acts.append(b); };
+  if(own) btn(s.addr?(s.broken?'다시 연결하기':'다른 Gmail로 바꾸기'):'Gmail 연결하기',()=>{ $('#dlgSender').close(); linkSender(); },!s.addr||s.broken?'btn--primary':'');
+  if(s.addr){
+    btn('시험 메일 보내기',async b=>{ b.disabled=true; try{ await Api.senderTest(); toast(s.addr+'로 시험 메일을 보냈습니다','good'); }catch(e){ toast(mailErr(e),'bad'); } openSender(); });
+    btn('연결 끊기',async()=>{ const p=await pinBox(8,{title:'연결 끊기',desc:'끊으면 비번 찾기 코드를 메일로 못 보내요. 지금 비번 8자리를 넣어주세요.',okLabel:'끊기'}); if(!p) return;
+      try{ await Api.senderOff(p); toast('연결을 끊었습니다. Google 계정에서도 앱 비밀번호를 지워주세요.','good'); }catch(e){ toast(errMsg(e),'bad'); } openSender(); });
+  }
+  box.append(acts);
+  if(s.log&&s.log.length){ box.append(el('span','field-label','바뀐 기록')); for(const l of s.log) box.append(el('p','t-meta',day(l.at)+' · '+l.nick+' · '+l.what+' · '+l.addr)); }
+}
+function linkSender(){
+  const d=$('#dlgLink'), v=k=>$(k).value.trim(), err=$('#lkErr'), all=['#lkAddr','#lkPass','#lkPin'];
+  for(const k of all) $(k).value=''; err.textContent='';
+  const open=()=>{ d.returnValue=''; d.showModal(); setTimeout(()=>$(all.find(k=>!$(k).value)||'#lkAddr').focus(),60); }, again=t=>{ err.textContent=t; setTimeout(open,0); };
+  d.onclose=async()=>{
+    if(d.returnValue!=='ok'){ for(const k of all) $(k).value=''; return openSender(); }
+    const x={addr:v('#lkAddr'),pass:v('#lkPass').replace(/\s/g,''),pin:v('#lkPin')};
+    if(!mailLike(x.addr)||!/^[a-z0-9]{16}$/i.test(x.pass)) return again(ERR.APP_PASS);
+    if(!/^\d{8}$/.test(x.pin)) return again('지금 쓰시는 비번 8자리를 넣어주세요.');
+    toast('시험 메일을 보내고 있어요…');
+    try{ await Api.senderLink(x); }catch(e){ return again(mailErr(e)); }
+    for(const k of all) $(k).value=''; toast('연결했습니다. '+x.addr+'에 시험 메일이 왔는지 봐주세요.','good'); await openSender(); await loadReady();
+  };
+  open();
 }
 
 /* --- 인사해요 ---------------------------------------------------- */
@@ -3824,7 +3914,7 @@ async function pollInbox(){ if(!isStaff()) return; try{ setInbox(await Api.inbox
 
 /* --- 운영자 알림함 : 새 질문(매니저님, 범쨩), 비번 문의(범쨩), 신고(세 운영자). 답하거나 처리하면 저절로 빠지고, 종의 숫자는 아직 안 열어본 것만 센다 --- */
 const Inbox={list:[],known:null,who:null,heard:0};
-const INBOX_KIND={q:['새 질문','답하기'],help:['비번 문의','회원 관리'],rep:['글 신고','신고함'],chat:['채팅 신고','신고함']};
+const INBOX_KIND={q:['새 질문','답하기'],help:['비번 문의','회원 관리'],rep:['글 신고','신고함'],chat:['채팅 신고','신고함'],mail:['코드 보내는 메일','보러 가기']};
 const inboxSeen=()=>{ try{ return +localStorage.getItem('udfc.inseen')||0; }catch(e){ return 0; } };
 const inKey=x=>x.k+x.id+(x.k==='help'?'/'+x.at:'');   /* 비번 문의는 한 사람에 한 줄이라, 다시 물으면 시각만 바뀐다 */
 function setInbox(l){ const box=Array.isArray(l); if(box!==!!Online.box) Inbox.known=null; Online.box=box; Inbox.list=l||[]; drawInbox(); }
@@ -3843,7 +3933,7 @@ function drawTitle(n){ const t=document.title.replace(/^\(\d+\) /,''), k=(n==nul
 function fillInbox(){
   const box=$('#inboxBody'), was=fillInbox.seen||0; box.textContent=''; if(!Inbox.list.length) box.append(el('p','t-ui','밀린 알림이 없어요.'));
   for(const x of Inbox.list){ const [name,go]=INBOX_KIND[x.k]||[], d=el('div','in-row'), m=el('div'); if(!name) continue;
-    const h=el('span','t-meta',name+' · '+ago(x.at)); if(x.at>was) h.append(el('b','new','NEW')); m.append(h); if(x.k==='q'||x.k==='help') m.append(el('p','',x.k==='q'?x.t:x.t+'님'));
+    const h=el('span','t-meta',name+' · '+ago(x.at)); if(x.at>was) h.append(el('b','new','NEW')); m.append(h); if(x.k==='q'||x.k==='help'||x.k==='mail') m.append(el('p','',x.k==='help'?x.t+'님':x.t));
     d.append(m,smallBtn(go,()=>inboxGo(x))); box.append(d); }
   const p=$('#inboxPc'), pc='Notification' in window&&matchMedia('(pointer:fine)').matches; p.hidden=!pc; if(!pc) return; p.textContent='';
   if(Notification.permission==='granted') p.textContent='PC 알림창이 켜져 있어요. 다른 창에서 일하실 때 화면 구석에 떠요.';
@@ -3855,13 +3945,13 @@ function openInbox(){
   if(!$('#dlgInbox').open) $('#dlgInbox').showModal(); drawInbox();
 }
 async function inboxGo(x){
-  $('#dlgInbox').close(); if(x.k==='help'){ openMembers(); return; } if(x.k!=='q'){ openReports(); return; }
+  $('#dlgInbox').close(); if(x.k==='help'){ openMembers(); return; } if(x.k==='mail'){ openSender(); return; } if(x.k!=='q'){ openReports(); return; }
   let q=DB.questions.find(q=>+q.id===+x.id); if(!q){ await reload(); q=DB.questions.find(q=>+q.id===+x.id); } if(q) answerQ(q); else toast('그 질문은 지워졌거나 이미 답했어요.');
 }
 /** 컴퓨터에서 다른 창을 보고 있을 때만 화면 구석에 띄운다. 폰에서는 안 띄운다 */
 function pcNote(x){
   if(!('Notification' in window)||Notification.permission!=='granted'||!matchMedia('(pointer:fine)').matches||!document.hidden&&document.hasFocus()) return;
-  try{ const n=new Notification((INBOX_KIND[x.k]||['알림'])[0],{body:x.k==='q'?x.t:x.k==='help'?x.t+'님이 비번을 잊으셨대요.':'신고함을 확인해 주세요.',icon:'icon-192.png',tag:'udfc'+x.k+x.id}); n.onclick=()=>{ window.focus(); n.close(); openInbox(); }; }catch(e){}
+  try{ const n=new Notification((INBOX_KIND[x.k]||['알림'])[0],{body:x.k==='q'||x.k==='mail'?x.t:x.k==='help'?x.t+'님이 비번을 잊으셨대요.':'신고함을 확인해 주세요.',icon:'icon-192.png',tag:'udfc'+x.k+x.id}); n.onclick=()=>{ window.focus(); n.close(); openInbox(); }; }catch(e){}
 }
 
 function startOnline(){
@@ -5056,9 +5146,12 @@ $('#memberBtn').addEventListener('click',openMembers);
 $('#memberSearch').addEventListener('input',()=>{ memberShown=50; drawMembers(); });
 $('#memberSearch').addEventListener('search',()=>{ memberShown=50; drawMembers(); });
 $('#pinBtn').addEventListener('click',changePin);
+$('#senderBtn').addEventListener('click',openSender);
 $('#linkEditBtn').addEventListener('click',openLinkEditor);
 $('#postBody').addEventListener('input',()=>updCount('#postBody','#postCount',LIM.POST));
 $('#qBody').addEventListener('input',()=>updCount('#qBody','#qCount',LIM.Q));
+/* 폰 자판의 완료나 엔터는 닫기가 아니라 노란 단추다 */
+for(const k of ['#dlgLink']) $(k).addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){ e.preventDefault(); $(k+' .btn--primary').click(); } });
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 
 

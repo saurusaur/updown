@@ -14,6 +14,8 @@
 | `index.html` | 페이지 전체. HTML·CSS·JS가 한 파일에 들어 있고 빌드 과정이 없습니다. |
 | `supabase/schema.sql` | 데이터베이스 스키마. 테이블·뷰·함수·권한 전부. |
 | `supabase/online.sql` | 온라인 목욕탕용 추가 스키마. `schema.sql` 다음에 실행합니다. |
+| `supabase/mail-sender.sql` | 코드 보내는 Gmail 을 매니저님이 페이지에서 연결하는 데 필요한 것. `online.sql` 다음에 실행합니다. |
+| `supabase/functions/mail/` | 메일을 보내는 Edge Function(이름 `mail`). 비밀번호는 여기에 없고 DB 의 Vault 에 있습니다. |
 | `supabase/README.md` | 수파베이스 연결 절차와 운영 안내. |
 | `docs/design-spec.md` | 디자인 토큰, 레터링, 픽셀 캐릭터 SVG. |
 | `docs/structure-spec.md` | 정보구조, 데이터 모델, 카피 확정본. |
