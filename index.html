@@ -823,7 +823,8 @@ input[type=date]{width:100%;}
 /* 고정 공지 : 방 바로 위, 방과 같은 폭 */
 #noticeSlot{max-width:640px;margin:var(--s4) auto 0;}
 /* 관리 : 방과 채팅 바로 아래 줄, 운영자에게만. 아래에 자리가 없으면 메뉴가 위로 열린다 */
-.ops{position:relative;display:inline-flex;}.ops[hidden]{display:none;}.ops .btn[aria-expanded="true"]{background:#ffc90e;color:#0f1626;}
+.ops{position:relative;display:inline-flex;}.ops[hidden]{display:none;}.ops .btn{background:#c9ddf7;}.ops .btn[aria-expanded="true"]{background:#ffc90e;color:#0f1626;}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ops .btn:not([aria-expanded="true"]){background:#2b3d78;}}:root[data-theme="dark"] .ops .btn:not([aria-expanded="true"]){background:#2b3d78;}
 .ops .op-menu{z-index:31;top:calc(100% + 4px);right:0;white-space:nowrap;}.ops .op-menu.up{top:auto;bottom:calc(100% + 4px);}
 /* 방 오른쪽 위 : 알림 종(운영자만), 소리. 방 그림이 없는 모서리라 아무도 안 가린다 */
 .room-ops{position:absolute;z-index:4;top:2px;right:3px;display:flex;line-height:1;}
@@ -3782,12 +3783,17 @@ const Snd=(()=>{
   }
   return {VOL,get vol(){ return vol; },
     /** 누를 때마다 부른다. 아이폰은 전화가 오거나 다른 앱에 다녀오면 다시 깨워야 한다 */
-    wake(){ try{ if(!ctx) open(); if(ctx&&ctx.state!=='running') ctx.resume().catch(()=>{}); }catch(e){} },
+    wake(){ try{ if(!ctx) open(); if(ctx) ctx.state==='running'?Hello.go():ctx.resume().then(Hello.go,()=>{}); }catch(e){} },
     set(v){ vol=v; if(out) out.gain.value=VOL[v]; try{ localStorage.setItem('udfc.vol',v); }catch(e){} },
     /** 하나에 한 번씩, 한꺼번에 와도 조금씩 띄워서 다 울린다. mine 은 내가 낸 소리라 작고 낮게 */
     ring(k,mine){ if(vol==='off'||!ctx||ctx.state!=='running') return; const g=ctx.createGain(), at=Math.max(ctx.currentTime+.005,next[k]); next[k]=at+GAP[k];
       g.gain.value=MAKE[k][0]*(mine?.45:1); g.connect(out); MAKE[k][1](g,at,(mine?.85:1)*(.98+Math.random()*.04)); }};
 })();
+/* 내가 들어올 때도 입장 소리를 한 번 낸다. 이름표를 달면 바로, 이미 단 채로 열면 방에 들어온 뒤 처음 누를 때(소리를 바로 내주는 브라우저면 그때).
+   한참 뒤에 누르면 뜬금없으니 1분이 지나면 그만둔다 */
+const Hello={ready:false,until:0,
+  come(ms){ Hello.ready=false; Hello.until=Date.now()+ms; Snd.wake(); },
+  go(){ if(!Hello.until) return; const ok=myKey()&&Date.now()<Hello.until; Hello.until=0; if(ok) Snd.ring('in'); }};
 const VOL_NAME={off:'끄기',low:'작게',mid:'보통',high:'크게'}, VOL_WAVE={off:'M7 4h1v1H7zM8 5h1v2H8zM7 7h1v1H7zM9 7h1v1H9zM9 4h1v1H9z',low:'M7 5h1v2H7z',mid:'M7 5h1v2H7zM8 3h1v1H8zM9 4h1v4H9zM8 8h1v1H8z',high:'M7 5h1v2H7zM8 3h1v1H8zM9 4h1v4H9zM8 8h1v1H8zM9 1h1v1H9zM10 2h1v1h-1zM11 3h1v6h-1zM10 9h1v1h-1zM9 10h1v1H9z'};
 const volIcon=v=>`<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z"/><path d="${VOL_WAVE[v]}"/></svg>`;
 function drawVol(){ $('#sndBtn i').innerHTML=volIcon(Snd.vol); $('#sndBtn').setAttribute('aria-label','소리 크기, 지금 '+VOL_NAME[Snd.vol]); $$('#sndMenu button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vol===Snd.vol))); }
@@ -3898,13 +3904,13 @@ function startOnline(){
     if(window.ResizeObserver) new ResizeObserver(()=>drawNames()).observe($('#bathStage'));
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>drawNames());
   }
-  Online.key=myKey(); pollOnline();
+  Online.key=myKey(); if(!Online.rows) Hello.ready=!!Online.key; pollOnline();
 }
 /** 이름표를 달거나 뗀 걸 알아채서 바로 방에 반영한다. renderMe 가 부른다. */
 function syncOnline(){
   drawBoardNew();
   if(!Online.started||Online.off||Online.key===myKey()) return;
-  const old=Online.key; Online.key=myKey(); Online.want=null; Online.rev=null; Online.seq++;
+  const old=Online.key; Online.key=myKey(); if(Online.key&&!old) Hello.come(5000); Online.want=null; Online.rev=null; Online.seq++;
   if(Online.rows){ Online.rows=Online.rows.filter(r=>r.nick_key!==old); placeOnline(); }
   clearTimeout(Online.timer); Online.timer=setTimeout(pollOnline,old?800:0);
 }
@@ -3971,6 +3977,7 @@ function placeOnline(first,quiet){
     const c=was||{key:r.nick_key,seed:h%97/7,flip:!!(h&2),a:to[0],b:to[1],lift:0,to,type:bathShape(r.nick_key,r.is_owner)};
     Object.assign(c,{name:r.nick,color:Bath.colorOf(r.color),owner:!!r.is_owner,me:r.nick_key===mine,away:!!r.away});
     if(!was&&!first&&!quiet&&!c.me&&Date.now()-(left.get(c.key)||0)>BACK_MS) Snd.ring('in');   /* 5분 안에 다시 온 사람은 조용히 */
+    if(!was&&c.me&&Hello.ready) Hello.come(60000);
     if(!was){ ground(c,true); c.warmAt=t; if(past&&past.h[c.key]){ c.heat=+past.h[c.key]||0; c.warmAt=t-past.ago; } if(!first&&!stillMq.matches) c.go={t,len:DROP_S,drop:true,from:to}; }
     else if(Math.hypot(to[0]-c.to[0],to[1]-c.to[1])>.05){ if(r.follow) moved.set(r.nick_key,to); else{ moved.set(r.nick_key,null); walkTo(c,to); } }
     if(!moved.get(r.nick_key)) heatFrom(c,r);
