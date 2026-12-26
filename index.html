@@ -749,7 +749,8 @@ input[type=search],input[type=date]{width:100%;min-height:40px;background:var(--
 textarea{display:block;min-height:64px!important;max-height:46vh;max-height:46svh;field-sizing:content;}
 .mg-f textarea{min-height:40px!important;}
 .sheet .field{gap:3px;}
-.pin input{width:42px;height:46px;padding:0;}
+.pin input{flex:0 1 42px;width:42px;min-width:0;height:46px;padding:0;}   /* 여덟 칸이 폰 폭을 넘으면 칸이 같이 줄어든다 */
+@media(max-width:460px){.pin:has(> :nth-child(7)){gap:4px;}}
 
 /* 게시판 관리 창 */
 .board-pop{--font-head:'Do Hyeon','Noto Sans KR',sans-serif;--font-body:'Do Hyeon','Noto Sans KR',sans-serif;font-family:var(--font-body);
